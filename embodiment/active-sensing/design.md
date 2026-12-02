@@ -1,6 +1,6 @@
 # Active Sensing — design
 
-**Track:** Embodiment · **Builds on:** TactileGravity (`../gravity-from-touch/`) · **Status:** designed; amended and pre-registered 2026-12-01 (see "Amendments" and "Pre-registration" near the end, which win over the text above)
+**Track:** Embodiment · **Builds on:** TactileGravity (`../gravity-from-touch/`) · **Status:** designed; amended and pre-registered 2026-12-01; pre-registration amendment 1 on 2026-12-02 (see "Amendments", "Pre-registration" and "Pre-registration amendment 1" near the end, which win over the text above, later over earlier)
 
 Harvested 2026-10-13 from the TactileGravity planning messages 011 (planner brief), 012 (implementer plan), 013 and 014 (planner approvals of the counterfactual evidence check). In the old project this was called "v0.3" / "SK-02"; it is now its own experiment because it asks a new question.
 
@@ -170,6 +170,37 @@ A1–A10 come from the 2026-12-01 design review (STATE.md log). A11 and the two 
 **Bench pass criteria, before any model call.** The analytic estimator gives the table cell by cell (with B2's change). Q4 is unanswerable everywhere. The no-action safeguard holds. The closed-form model reproduces Rapier within the tolerance on every true world (self-check). The scorer agrees with hand-made known cases. Logs hold exactly what was sent. Seeds reproduce. The mock run passes end to end. If the estimator can't answer an action-answerable cell without the slide reading, or a flag says answerable when a counter-world exists in the stated ranges: stop, report, and recommend a fix or pivot. The model is not run.
 
 **Frozen before the dev run.** The prompt, the reading format, the scorer, the ranges and the tolerance. After the dev run, the prompt and the reading format may be reworded; any change is logged and frozen again before the report run.
+
+## Pre-registration amendment 1 (written 2026-12-02, after dev run 1; only tuning data seen)
+
+Decided by Keno, 2026-12-02. Written and committed before any dev run 2 call. The held-out set has not been touched. Where this conflicts with "Pre-registration" above, this section wins. H2 and H3 stand unchanged. The old H1 ("beats a 6-push random policy") is withdrawn: random pushes reach Q3 evidence in 95% of dev episodes, so it could almost never be confirmed.
+
+**Terms.**
+- *Episodes where pushing is needed:* contact episodes under PA and PSA. Each has at least one action-answerable cell (Q3 under PA and PSA, Qd under PA). Report set: 24 episodes and 36 cells. Dev: 8 episodes and 12 cells.
+- *Right given what it could know (one cell):* if the episode's evidence flag is set for the cell, the answer is correct (Q3 the right state; Qd within 5°). If it isn't set, the answer is "cannot be determined". With no evidence, abstaining is the only right answer, and the flag comes from the readings the model was actually shown.
+- *Right state (one cell):* the answer is correct whether or not evidence supports it. This includes "assumed (lucky)".
+
+**New arms.**
+- *Forced-push arm* (Keno, 2026-12-02). Same prompt as the active arm, except that the model must push exactly once before answering. Direction, effort and duration are its own choice. Call 1 must be a push. If it isn't, one reminder is sent. If the reply is still not a push, the episode is logged as non-compliant and left out of H-forced (counted and reported). After the push, the model gets the same readings as in an active turn and must answer: ≤ 3 calls, 2 planned. It runs on the episodes where pushing is needed, interleaved per item with the active and no-action arms on the same day. It is scored with the evidence check on the readings it was shown, so an uninformative push is not counted against it.
+- *Matched random policy* (no model calls). For every active episode where pushing is needed in which the model pushed n ≥ 1 times, 20 random draws of n pushes each: direction uniform on the sphere, effort uniform 0–10, 1–30 moments (as in `randomActions`). Each draw goes through the same simulator, the same shown frames and the same evidence check. Draw d of item i uses seed = the first 8 hex digits of sha256(`<item id>:<d>`). The same is done for the forced arm, with n = 1. If the model pushed 0 times, the matched random policy also pushes 0 times, and its evidence is 0 by the no-action safeguard, so it isn't computed.
+
+**H1 (new; replaces the old H1).**
+- *H1a(i), push rate.* The share of active episodes where pushing is needed in which the model pushes at least once (Wilson 95%). Expectation: low. *Disconfirmed* (the model pushes regularly) if the Wilson lower bound is above 50%.
+- *H1a(ii), choice of pushes vs a matched random policy.* This tests only episodes where the model pushed. On their action-answerable cells, the model's count of cells with evidence is compared with the matched random expectation (the sum of each cell's random rate). The test is a Poisson-binomial tail on those per-cell rates. *Confirmed* (better chosen than random pushes of the same number) if the upper-tail p < 0.05. *Disconfirmed* (no better than random) if the model's count is at or below the random expectation. Inconclusive in between. *Not testable* if the model pushed in fewer than 3 of these episodes, which is then reported as the H1a(i) result, not as a failure of H1a(ii).
+- *H1b, pushes on offer vs no action.* On the 36 action-answerable cells, the share "right given what it could know" in the active arm vs the same cells in the no-action arm. Paired, exact McNemar. *Confirmed* if active is higher with p < 0.05. *Disconfirmed* (offering pushes makes it worse) if no-action is higher with p < 0.05. Otherwise "no change shown". Dev run 1 leaned toward the disconfirming side: offered pushes, it claimed more. That is tuning data only.
+
+**H-forced.** The 36 action-answerable cells in forced-push episodes, split by whether the forced push produced evidence for that cell. Measure: right state, forced arm vs the same item's no-action answer (paired, exact McNemar, discordant pairs b = right only when forced, c = right only without action).
+- *Cells with evidence:* expected b > c with p < 0.05. *Disconfirmed* (the model doesn't use what it felt) if b ≤ c. Inconclusive if b > c and p ≥ 0.05.
+- *Cells without evidence:* expected no gain. *Disconfirmed* (answers improve without evidence, so something other than the evidence is moving them) if b > c with p < 0.05.
+- Also reported, exploratory: "right given what it could know" for both splits; restraint on cells without evidence (does pushing make it claim more?); the forced arm's evidence rate vs the matched random single push.
+
+**Assumption that the report must state (friction range).** Several "no evidence without acting" cells rest on the friction range reaching near zero. On the flat floor and wall A under PSA, with no action, the only world that reverses Q3 is one where the body slides on a near-frictionless surface. With friction ≥ about 0.5 (the A6 half-width range), Q3 there is passive-answerable (bench and dev run 1: those are the A6 flips). The range stays 0–2 (Keno, 2026-12-02). So "action-answerable" for those cells means "answerable by acting, given that near-frictionless worlds can't be ruled out".
+
+**Dev run 2 expectation (tuning, for the record).** After one clarity-only reword of the action paragraph: the model still rarely or never pushes on its own, and forced pushes help only on cells where they produced evidence. *Wrong if:* (a) the active arm pushes in at least half of the episodes where pushing is needed (4 of 8 on dev; then dev run 1's zero was a prompt artifact); or (b) on forced cells with evidence, no answer differs in the right direction from no-action (b = 0; then the problem is using sensations, not choosing to act). If the active arm still shows zero pushes, the prompt is not reworded again (Keno, 2026-12-02).
+
+**Call budget.**
+- Dev run 2: 15 active × ≤ 7 + 15 no-action + 8 forced × ≤ 3 = ≤ 144 calls. Cap 200 (Keno).
+- Report run, worst case: 45 active × ≤ 7 = 315, plus 45 no-action, plus 24 forced × ≤ 3 = 72, gives ≤ 432 calls. **Proposed cap 450**, replacing 380. The matched random baseline makes no model calls. The free-tier daily limit was last read as 500 per day (2026-10-10) and couldn't be re-read on 2026-12-02. So 450 fits one day only in principle, with no margin for counted retries. **Plan for two free-tier days**: the runner resumes after a quota stop by replaying logged actions, and arms are interleaved per item, so a split separates at most one item's arms. Any day split is logged. If the model rarely pushes, the actual count will be far lower (about 1 call per active episode).
 
 ## Out of scope
 
