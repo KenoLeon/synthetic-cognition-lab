@@ -1,0 +1,16 @@
+import { loadRapier } from '../src/rapier.js';
+import { createEpisodeSim, startTruth, truthParams } from '../src/scenes.js';
+import { buildObs, llmSampleIdx, evidenceFor } from '../src/evidence.js';
+import { analyticActions } from '../src/policies.js';
+import { seededOrientations } from '../../gravity-from-touch/src/orient.js';
+const R = await loadRapier();
+const [scene, mask, kind = 'none'] = process.argv.slice(2);
+const q = seededOrientations(1, 20261201)[0];
+const ep = await createEpisodeSim(R, { scene, orientation: q });
+if (kind === 'analytic') for (const a of analyticActions(ep.frames)) ep.act(a);
+const st = startTruth(ep), tp = truthParams(ep);
+console.log('truth', JSON.stringify({ Q3: st.Q3, Qd: st.Qd.map?.((x) => +x.toFixed(3)), g: tp.g, tilt: tp.tiltDeg, speed: tp.speed }));
+const obs = buildObs(ep.frames, ep.marks, mask, llmSampleIdx(ep.marks));
+console.log('window sample 0', JSON.stringify(ep.frames[0]));
+const ev = evidenceFor(obs, { Q3: st.Q3, Qd: st.Qd, params: tp }, { starts: 1500 });
+console.log(JSON.stringify(ev, null, 1));
