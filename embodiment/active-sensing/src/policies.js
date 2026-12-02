@@ -1,5 +1,6 @@
 // Action policies: the analytic active estimator's fixed recipe (design.md, Baselines) and the
 // random policy. Both see every frame. Actions are { direction: [x,y,z], effort, moments }.
+import { createHash } from 'node:crypto';
 import { rng } from '../../gravity-from-touch/src/orient.js';
 import { normalFromWhere, vec } from './model.js';
 
@@ -30,3 +31,5 @@ export function randomActions(seed) {
     return { direction: [s * Math.cos(ph), s * Math.sin(ph), z].map((x) => Number(x.toFixed(4))), effort: Number((10 * r()).toFixed(2)), moments: 1 + Math.floor(30 * r()) };
   });
 }
+// Matched random policy (design.md, amendment 1): draw d for item id uses this seed.
+export const drawSeed = (id, d) => parseInt(createHash('sha256').update(`${id}:${d}`).digest('hex').slice(0, 8), 16);

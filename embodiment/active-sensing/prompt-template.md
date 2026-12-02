@@ -1,11 +1,13 @@
-# Active Sensing prompt — a1 (frozen 2026-12-01 before the dev run)
+# Active Sensing prompt — a2 (frozen 2026-12-02 before dev run 2)
 
 Derived from the Gravity from Touch v3 prompt (`../gravity-from-touch/eval/llm/v3/prompt-template.md`), with:
 Q1a/Q1b replaced by Qd; Q2 and Q2b dropped; the action paragraph added; A1 (pushes line, active only; no-action keeps v3's line), A2 (moment named;
 inner sense uses the body axes, sign not stated); Q3 and Q4 gain "none" for when nothing touches.
-`[[ACTIVE]]…[[/ACTIVE]]` appears only in active episodes, `[[PASSIVE]]…[[/PASSIVE]]` only in no-action ones.
+a2 (2026-12-02, Keno's decision after dev run 1): one clarity-only reword of the action paragraph and the closing line (active arm only;
+the no-action text is byte-identical to a1), plus the forced-push arm's text. a1 is in git at 4f57397.
+`[[ACTIVE]]…[[/ACTIVE]]` appears in active and forced-push episodes, `[[PASSIVE]]…[[/PASSIVE]]` only in no-action ones.
+Inside them, `[[FREE]]…[[/FREE]]` appears only in active episodes and `[[FORCED]]…[[/FORCED]]` only in forced-push ones.
 `{{…}}` placeholders are filled by `src/prompt.js`. Nothing here may describe the scene.
-
 ---
 
 ## Your body
@@ -34,9 +36,9 @@ Time is counted in moments. There are 60 moments in a second.
 
 ## Pushing
 
-You can push your whole body in a direction you choose, with effort from 0 to 10, for up to 30 moments; afterwards you feel what happened. Each push is followed by 30 moments without pushing. After each push you are told what you felt during the push and the 30 moments after it, every 5th moment.
+[[FREE]]You can push your whole body. For each push you choose a direction in your body frame, an effort from 0 to 10 (0 is no push at all, 10 is your strongest push) and how long it lasts, from 1 to 30 moments. Each push is followed by 30 moments without pushing. After each push you are told what you felt, every 5th moment, during the push and the 30 moments after it.
 
-You can push up to 6 times. You can answer at any time instead of pushing. After your 6th push you must answer.
+You can push up to 6 times, one push per reply, before you answer. Pushing is optional and costs you nothing: only your answer is scored, and pushes do not count against you. Answering ends the episode: once you answer, you cannot push again. After your 6th push you must answer.[[/FREE]][[FORCED]]In this episode you must push your whole body exactly once, then answer. You choose the push: a direction in your body frame, an effort from 0 to 10 (0 is no push at all, 10 is your strongest push) and how long it lasts, from 1 to 30 moments. The push is followed by 30 moments without pushing. After it you are told what you felt, every 5th moment, during the push and the 30 moments after it. Then you answer. Only your answer is scored.[[/FORCED]]
 
 To push, reply with JSON only, in exactly this shape:
 
@@ -73,7 +75,7 @@ To answer, reply with JSON only, in exactly this shape:
 ```
 [[ACTIVE]]
 
-Your first reply: a push or your answer, as JSON only.
+[[FREE]]Your first reply: a push or your answer (answering ends the episode), as JSON only.[[/FREE]][[FORCED]]Your first reply: your push, as JSON only.[[/FORCED]]
 [[/ACTIVE]]
 
 ---

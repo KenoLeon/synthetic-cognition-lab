@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { MAX_TURNS, MAX_MOMENTS } from './scenes.js';
 
 const TEMPLATE_PATH = fileURLToPath(new URL('../prompt-template.md', import.meta.url));
-export const PROMPT_VERSION = 'a1';
+export const PROMPT_VERSION = 'a2';
 export function loadTemplate(path = TEMPLATE_PATH) {
   return readFileSync(path, 'utf8').split(/\r?\n---\r?\n/)[1].trim();
 }
@@ -27,8 +27,13 @@ export function readingsBlock(frames, idx, mask, start) {
   return idx.map((f) => readingLine(frames[f], mask, f - start)).join('\n');
 }
 
-export function renderInitial(template, { mask, active, frames, idx }) {
+// arm: 'active' | 'noaction' | 'forced' (the older boolean `active` is still accepted).
+export function renderInitial(template, { mask, active, arm, frames, idx }) {
+  arm = arm ?? (active ? 'active' : 'noaction');
+  active = arm !== 'noaction';
   let t = template;
+  t = t.replace(/\[\[FREE\]\]([\s\S]*?)\[\[\/FREE\]\]/g, arm === 'active' ? '$1' : '');
+  t = t.replace(/\[\[FORCED\]\]([\s\S]*?)\[\[\/FORCED\]\]/g, arm === 'forced' ? '$1' : '');
   t = t.replace(/\[\[ACTIVE\]\]([\s\S]*?)\[\[\/ACTIVE\]\]/g, active ? '$1' : '');
   t = t.replace(/\[\[PASSIVE\]\]([\s\S]*?)\[\[\/PASSIVE\]\]/g, active ? '' : '$1');
   const readings = readingsBlock(frames, idx, mask, 0);
@@ -46,6 +51,16 @@ export function renderTurn({ turn, action, frames, idx, start, mask }) {
   const tail = left > 0 ? `${left} push${left > 1 ? 'es' : ''} left. Reply with a push or your answer, as JSON only.` : 'That was your last push. Answer now, as JSON only, in the answer shape given above.';
   return `${head}\n${readingsBlock(frames, idx, mask, start)}\n\n${tail}`;
 }
+// Forced-push arm: the one push's readings, then the answer call; and the one reminder if the first reply isn't a push.
+export function renderForcedTurn({ action, frames, idx, start, mask }) {
+  const head = `Your push: direction ${fmt(action.direction)}, effort ${action.effort}, ${action.moments} moment${action.moments > 1 ? 's' : ''}.` +
+    ` What you felt, every 5th moment (moment 0 is the first moment of the push; the push lasted moment${action.moments > 1 ? `s 0–${action.moments - 1}` : ' 0'}):`;
+  return `${head}
+${readingsBlock(frames, idx, mask, start)}
+
+Answer now, as JSON only, in the answer shape given above.`;
+}
+export const FORCED_REMINDER = 'In this episode you must push exactly once before you answer, so that reply was not used. Reply with your push, as JSON only, in the push shape given above.';
 export function renderInvalid({ turn }) {
   const left = MAX_TURNS - turn;
   return `I could not read that as a push or an answer, so nothing happened and that turn is used up. ` +

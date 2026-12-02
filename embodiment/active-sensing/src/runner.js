@@ -3,7 +3,7 @@
 // resumes by replaying its logged actions; the replayed readings must be identical to the logged ones.
 import { createHash } from 'node:crypto';
 import { createEpisodeSim, MAX_TURNS, WINDOW } from './scenes.js';
-import { renderInitial, renderTurn, renderInvalid, parseReply, PROMPT_VERSION } from './prompt.js';
+import { renderInitial, renderTurn, renderInvalid, renderForcedTurn, FORCED_REMINDER, parseReply, PROMPT_VERSION } from './prompt.js';
 
 export const windowIdx = () => Array.from({ length: WINDOW / 5 }, (_, i) => 4 + 5 * i);
 export const turnIdx = (m) => { const out = []; for (let f = m.start; f < m.end; f += 5) out.push(f); return out; };
@@ -30,16 +30,25 @@ async function callWithRetry(adapter, contents, { onWait } = {}) {
   return { ok: false, status: -1, retries, stop: 'retries exhausted' };
 }
 
-// item: { id, scene, orientation, mask, ... }; arm: 'active' | 'noaction'; log: existing partial log or null.
+// item: { id, scene, orientation, mask, ... }; arm: 'active' | 'noaction' | 'forced'; log: existing partial log or null.
+// Forced-push arm (design.md, amendment 1): call 1 must be a push; one reminder if it isn't; a second
+// non-push ends the episode as non-compliant (its answer, if any, is kept but left out of H-forced);
+// after the push the model must answer. ≤ 3 calls.
 export async function runEpisode(RAPIER, { item, arm, adapter, template, log = null, gapMs = 0, onCall, onWait }) {
   const ep = await createEpisodeSim(RAPIER, { scene: item.scene, orientation: item.orientation });
-  const active = arm === 'active';
-  const initial = renderInitial(template, { mask: item.mask, active, frames: ep.frames, idx: windowIdx() });
+  const active = arm === 'active', forced = arm === 'forced';
+  const initial = renderInitial(template, { mask: item.mask, arm, frames: ep.frames, idx: windowIdx() });
   const L = log ?? {
     id: item.id, set: item.set, arm, scene: item.scene, mask: item.mask, orientationIndex: item.orientationIndex,
     adapter: adapter.name, model: adapter.model, generationConfig: adapter.generationConfig, tier: adapter.tier,
     promptVersion: PROMPT_VERSION, startedAt: new Date().toISOString(), calls: [], actions: [], turnLog: [],
     contents: [{ role: 'user', parts: [{ text: initial }] }], answer: null, status: 'partial', invalid: 0,
+    ...(forced ? { forced: { reminders: 0, pushed: false, nonCompliant: false } } : {}),
+  };
+  const pushText = (turn, action) => {
+    const m = ep.marks[ep.marks.length - 1];
+    return forced ? renderForcedTurn({ action, frames: ep.frames, idx: turnIdx(m), start: m.start, mask: item.mask })
+      : renderTurn({ turn, action, frames: ep.frames, idx: turnIdx(m), start: m.start, mask: item.mask });
   };
   // Resume: replay the logged turns and check the regenerated texts match the logged ones.
   if (log) {
@@ -48,7 +57,8 @@ export async function runEpisode(RAPIER, { item, arm, adapter, template, log = n
     for (const t of log.turnLog) {
       turn++;
       let text;
-      if (t.kind === 'push') { ep.act(t.action); const m = ep.marks[ep.marks.length - 1]; text = renderTurn({ turn, action: t.action, frames: ep.frames, idx: turnIdx(m), start: m.start, mask: item.mask }); }
+      if (t.kind === 'push') { ep.act(t.action); text = pushText(turn, t.action); }
+      else if (t.kind === 'reminder') text = FORCED_REMINDER;
       else text = renderInvalid({ turn });
       if (log.contents[ui]?.parts[0].text !== text) throw new Error(`${item.id}: replayed turn ${turn} differs from the log`);
       ui += 2;
@@ -66,6 +76,25 @@ export async function runEpisode(RAPIER, { item, arm, adapter, template, log = n
     L.calls.push(call);
     L.contents.push(r.modelContent);
     onCall?.(call, L);
+    if (forced) {
+      const F = L.forced;
+      if (!F.pushed && parsed.kind === 'push') {
+        ep.act(parsed.action); L.actions.push(parsed.action); F.pushed = true; turn++;
+        L.turnLog.push({ kind: 'push', action: parsed.action, clipped: parsed.clipped });
+        L.contents.push({ role: 'user', parts: [{ text: pushText(turn, parsed.action) }] });
+        continue;
+      }
+      if (!F.pushed && F.reminders === 0) {
+        F.reminders = 1; if (parsed.kind === 'invalid') L.invalid++;
+        L.turnLog.push({ kind: 'reminder', replyKind: parsed.kind });
+        L.contents.push({ role: 'user', parts: [{ text: FORCED_REMINDER }] });
+        continue;
+      }
+      if (!F.pushed) F.nonCompliant = true;
+      if (parsed.kind === 'answer') { L.answer = parsed.answer; L.answerText = r.text; }
+      else { L.answer = null; L.answerText = r.text; L.invalid++; L.finalInvalid = true; }
+      L.status = 'done'; break;
+    }
     if (parsed.kind === 'answer') { L.answer = parsed.answer; L.answerText = r.text; L.status = 'done'; break; }
     if (!active || turn >= MAX_TURNS) { L.answer = null; L.answerText = r.text; L.invalid++; L.status = 'done'; L.finalInvalid = true; break; }
     turn++;
@@ -74,8 +103,7 @@ export async function runEpisode(RAPIER, { item, arm, adapter, template, log = n
       ep.act(parsed.action);
       L.actions.push(parsed.action);
       L.turnLog.push({ kind: 'push', action: parsed.action, clipped: parsed.clipped });
-      const m = ep.marks[ep.marks.length - 1];
-      text = renderTurn({ turn, action: parsed.action, frames: ep.frames, idx: turnIdx(m), start: m.start, mask: item.mask });
+      text = pushText(turn, parsed.action);
     } else {
       L.invalid++;
       L.turnLog.push({ kind: 'invalid', why: parsed.why });

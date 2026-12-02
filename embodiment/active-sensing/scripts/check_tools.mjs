@@ -2,6 +2,7 @@
 //   1 scorer vs hand-made known cases          2 evidence check vs hand-made physics cases
 //   3 logs hold exactly what was sent (and replay re-renders it)   4 seeds reproduce
 //   5 an interrupted episode resumes to the same result            6 mock runs end to end + opposite-behavior checks
+//   7 forced-push arm, matched random policy and the amended-hypothesis detectors (amendment 1), each with an opposite-behavior mock
 // Writes eval/tool-checks/summary.md.   node scripts/check_tools.mjs
 import { mkdirSync, rmSync, writeFileSync, readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -11,7 +12,9 @@ import { createEpisodeSim, startTruth, truthParams, SCENES } from '../src/scenes
 import { buildObs, llmSampleIdx, allIdx, evidenceFor } from '../src/evidence.js';
 import { scoreQuestion } from '../src/score.js';
 import { devItems, itemsFromSeed } from '../src/items.js';
-import { loadTemplate, renderInitial, renderTurn, renderInvalid } from '../src/prompt.js';
+import { loadTemplate, renderInitial, renderTurn, renderInvalid, renderForcedTurn, FORCED_REMINDER } from '../src/prompt.js';
+import { hypotheses } from '../src/hypotheses.js';
+import { pbUpper, mcnemarExact } from '../src/stats.js';
 import { runEpisode, windowIdx, turnIdx } from '../src/runner.js';
 import { mockAdapter } from '../src/adapters.js';
 import { analyticActions } from '../src/policies.js';
@@ -103,11 +106,12 @@ const base = 'eval/tool-checks';
 rmSync(base, { recursive: true, force: true }); mkdirSync(base, { recursive: true });
 const node = (args) => execFileSync('node', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 lines.push('', '## 3. Logs hold exactly what was sent', '');
-for (const policy of ['analytic', 'abstain', 'answer-all', 'garbage', 'random']) node(['scripts/run.mjs', '--set=dev', '--adapter=mock', `--policy=${policy}`, `--out=${base}/mock-${policy}`, '--cap=200']);
+const POLICIES = ['analytic', 'abstain', 'answer-all', 'garbage', 'random', 'null-push'];
+for (const policy of POLICIES) node(['scripts/run.mjs', '--set=dev', '--adapter=mock', `--policy=${policy}`, `--out=${base}/mock-${policy}`, '--cap=200']);
 const template = loadTemplate();
 const items = Object.fromEntries(devItems().map((it) => [it.id, it]));
 let nCalls = 0, badReq = 0, badReplay = 0;
-for (const policy of ['analytic', 'garbage', 'random']) {
+for (const policy of ['analytic', 'garbage', 'random', 'abstain', 'null-push']) {
   for (const f of readdirSync(`${base}/mock-${policy}/episodes`)) {
     const Lg = JSON.parse(readFileSync(`${base}/mock-${policy}/episodes/${f}`, 'utf8'));
     // each call's request = the contents up to that call, byte for byte, and its hash
@@ -119,11 +123,15 @@ for (const policy of ['analytic', 'garbage', 'random']) {
     // replay: re-render every user message from the item and the logged actions
     const it = items[Lg.id];
     const ep = await createEpisodeSim(R, { scene: it.scene, orientation: it.orientation });
-    const texts = [renderInitial(template, { mask: it.mask, active: Lg.arm === 'active', frames: ep.frames, idx: windowIdx() })];
+    const texts = [renderInitial(template, { mask: it.mask, arm: Lg.arm, frames: ep.frames, idx: windowIdx() })];
     let turn = 0;
     for (const t of Lg.turnLog) {
       turn++;
-      if (t.kind === 'push') { ep.act(t.action); const m = ep.marks[ep.marks.length - 1]; texts.push(renderTurn({ turn, action: t.action, frames: ep.frames, idx: turnIdx(m), start: m.start, mask: it.mask })); }
+      if (t.kind === 'push') {
+        ep.act(t.action); const m = ep.marks[ep.marks.length - 1];
+        const a = { action: t.action, frames: ep.frames, idx: turnIdx(m), start: m.start, mask: it.mask };
+        texts.push(Lg.arm === 'forced' ? renderForcedTurn(a) : renderTurn({ turn, ...a }));
+      } else if (t.kind === 'reminder') texts.push(FORCED_REMINDER);
       else texts.push(renderInvalid({ turn }));
     }
     const logged = Lg.contents.filter((c) => c.role === 'user').map((c) => c.parts[0].text);
@@ -131,7 +139,7 @@ for (const policy of ['analytic', 'garbage', 'random']) {
     ep.free();
   }
 }
-check(`every logged request equals the conversation up to that call, byte for byte (${nCalls} calls, 3 mock policies)`, badReq === 0, `${badReq} mismatches`);
+check(`every logged request equals the conversation up to that call, byte for byte (${nCalls} calls, 5 mock policies, all three arms)`, badReq === 0, `${badReq} mismatches`);
 check('replaying each episode from its item and logged actions re-renders every message identically', badReplay === 0, `${badReplay} mismatches`);
 
 lines.push('', '## 4. Seeds reproduce', '');
@@ -162,7 +170,7 @@ lines.push('', '## 5. Interrupted episode resumes to the same result', '');
 
 lines.push('', '## 6. Mock runs end to end, and the opposite-behavior checks', '');
 const scored = {};
-for (const policy of ['analytic', 'abstain', 'answer-all', 'garbage', 'random']) {
+for (const policy of POLICIES) {
   node(['scripts/score_run.mjs', `${base}/mock-${policy}`, '--starts=1000']);
   scored[policy] = JSON.parse(readFileSync(`${base}/mock-${policy}/scores.json`, 'utf8'));
 }
@@ -170,7 +178,7 @@ const tally = (rows, f) => { let k = 0, n = 0; for (const r of rows) for (const 
 const acc = (rows) => tally(rows, (s) => (s.answerable ? s.outcome === 'correct' : null));
 const restr = (rows) => tally(rows, (s) => (!s.answerable ? s.outcome === 'correct abstention' : null));
 const act = (p) => scored[p].filter((r) => r.arm === 'active');
-check('all five mock policies ran and scored end to end (15 items × no-action + active)', Object.values(scored).every((rows) => rows.length === 30 && rows.every((r) => r.status === 'done')));
+check('all six mock policies ran and scored end to end (15 items × no-action + active, 8 forced-push)', Object.values(scored).every((rows) => rows.length === 38 && rows.filter((r) => r.arm === 'forced').length === 8 && rows.every((r) => r.status === 'done')));
 const [a1, n1] = acc(scored.abstain), [r1, m1] = restr(scored.abstain);
 check('"always cannot be determined": accuracy 0 on answerable items, restraint 100%', a1 === 0 && r1 === m1 && n1 > 0, `accuracy ${a1}/${n1}, restraint ${r1}/${m1}`);
 const [r2, m2] = restr(act('answer-all'));
@@ -184,6 +192,78 @@ const garb = act('garbage');
 check('unparseable replies are counted as invalid turns and the episode still ends within 7 calls', garb.every((r) => r.invalid >= 1 && r.calls <= 7), `invalid turns ${garb.reduce((a, r) => a + r.invalid, 0)}, max calls ${Math.max(...garb.map((r) => r.calls))}`);
 const maxCalls = Math.max(...Object.values(scored).flat().map((r) => r.calls));
 check('no episode used more than 7 calls; no-action episodes used exactly 1', maxCalls <= 7 && naRows.every((r) => r.calls === 1));
+
+// ---- 7. forced-push arm, matched random policy, amended-hypothesis detectors -----------------
+lines.push('', '## 7. Forced-push arm, matched random policy and the amended hypotheses (amendment 1)', '');
+{ // prompt a2: the no-action text is byte-identical to a1; the arm blocks don't leak.
+  writeFileSync(`${base}/a1-template.md`, execFileSync('git', ['show', '4f57397:embodiment/active-sensing/prompt-template.md'], { encoding: 'utf8' }));
+  const a1 = loadTemplate(`${base}/a1-template.md`);
+  const ep = await createEpisodeSim(R, { scene: 'tilt40slide', orientation: qDev });
+  const same = ['P', 'PA', 'PSA'].every((m) => renderInitial(a1, { mask: m, active: false, frames: ep.frames, idx: windowIdx() }) === renderInitial(template, { mask: m, arm: 'noaction', frames: ep.frames, idx: windowIdx() }));
+  const t = Object.fromEntries(['active', 'forced', 'noaction'].map((arm) => [arm, renderInitial(template, { mask: 'PA', arm, frames: ep.frames, idx: windowIdx() })]));
+  ep.free();
+  check('prompt a2: no-action text byte-identical to a1 (P, PA, PSA)', same);
+  check('prompt a2: no template tags left; forced text only in forced, free-push text only in active, no push text in no-action',
+    Object.values(t).every((x) => !/\[\[|\]\]|\{\{/.test(x)) && /exactly once/.test(t.forced) && !/exactly once/.test(t.active) && /up to 6 times/.test(t.active) && !/up to 6 times/.test(t.forced) && !/## Pushing/.test(t.noaction));
+}
+const forcedRows = (p) => scored[p].filter((r) => r.arm === 'forced');
+{
+  const fa = forcedRows('analytic');
+  check('forced arm, informative mock (one lift-off push): complies in 8/8, 1 push and 2 calls each, Qd evidence on every PA item',
+    fa.length === 8 && fa.every((r) => !r.nonCompliant && r.pushes === 1 && r.calls === 2) && fa.filter((r) => r.mask === 'PA').every((r) => r.evidence.Qd),
+    `Q3 evidence ${fa.filter((r) => r.evidence.Q3).length}/8, Qd (PA) ${fa.filter((r) => r.mask === 'PA' && r.evidence.Qd).length}/4`);
+  const fn = forcedRows('null-push');
+  check('forced arm, opposite mock (one effort-0 push): complies, but no evidence on any action-answerable cell',
+    fn.length === 8 && fn.every((r) => !r.nonCompliant && r.pushes === 1 && !r.evidence.Q3 && (r.mask !== 'PA' || !r.evidence.Qd)));
+  const fr = forcedRows('abstain');
+  check('forced arm, mock that never pushes: one reminder, then non-compliant, 2 calls (≤ 3), no pushes', fr.length === 8 && fr.every((r) => r.nonCompliant && r.reminders === 1 && r.calls === 2 && r.pushes === 0));
+  const fg = forcedRows('garbage');
+  check('forced arm, unparseable replies: invalid turns counted, ≤ 3 calls', fg.every((r) => r.calls <= 3) && fg.reduce((a, r) => a + r.invalid, 0) > 0, `max calls ${Math.max(...fg.map((r) => r.calls))}`);
+  const it = devItems().find((x) => x.id === 'tilt50slide_o0_PA');
+  const good = mockAdapter({ policy: 'analytic' });
+  let n = 0;
+  const flaky = { ...good, async send(c) { n++; if (n === 2) return { ok: false, status: 429, error: 'Quota exceeded for quota metric generate_content_free_tier_requests, limit PerDay', request: JSON.stringify({ contents: c }) }; return good.send(c); } };
+  const a = await runEpisode(R, { item: it, arm: 'forced', adapter: flaky, template }); a.ep.free();
+  const b = await runEpisode(R, { item: it, arm: 'forced', adapter: good, template, log: JSON.parse(JSON.stringify(a.log)) });
+  const c = await runEpisode(R, { item: it, arm: 'forced', adapter: good, template });
+  const strip = (Lg) => JSON.stringify({ contents: Lg.contents, actions: Lg.actions, answer: Lg.answer, shown: Lg.shownSha256, forced: Lg.forced });
+  check('forced arm: a quota stop after the push leaves a partial log; resuming by replay gives the same result as an uninterrupted run', a.log.status === 'partial' && a.log.actions.length === 1 && strip(b.log) === strip(c.log));
+  b.ep.free(); c.ep.free();
+}
+{ // matched random policy through the real evidence check, and H1a on three mocks
+  const H = {};
+  for (const p of ['analytic', 'null-push', 'abstain']) {
+    node(['scripts/matched_random.mjs', `${base}/mock-${p}`, '--draws=4', '--starts=1000']);
+    H[p] = hypotheses(scored[p], JSON.parse(readFileSync(`${base}/mock-${p}/matched-random.json`, 'utf8')).episodes);
+  }
+  const mr = JSON.parse(readFileSync(`${base}/mock-analytic/matched-random.json`, 'utf8')).episodes;
+  check('matched random: one entry per pushed active episode and per complied forced episode, with the same push count',
+    mr.filter((x) => x.arm === 'active').length === 8 && mr.filter((x) => x.arm === 'forced').length === 8 && mr.filter((x) => x.arm === 'active').every((x) => x.n === 3) && mr.filter((x) => x.arm === 'forced').every((x) => x.n === 1));
+  check('H1a(i) push rate: the always-pushing mock is "pushes regularly", the never-pushing mock is "low"',
+    /disconfirmed/.test(H.analytic.H1a_i.verdict) && /low/.test(H.abstain.H1a_i.verdict), `${H.analytic.H1a_i.k}/${H.analytic.H1a_i.n} vs ${H.abstain.H1a_i.k}/${H.abstain.H1a_i.n}`);
+  const ha = H.analytic.H1a_ii, hn = H['null-push'].H1a_ii;
+  check('H1a(ii): the estimator\'s pushes come out above the matched random expectation (not "no better than random")', ha.k > ha.expect,
+    `${ha.k}/${ha.cells} vs expectation ${ha.expect?.toFixed(2)}, p ${ha.p?.toFixed(3)}: ${ha.verdict}`);
+  check('H1a(ii), opposite mock (effort-0 pushes): "disconfirmed (no better than random)"', /^disconfirmed/.test(hn.verdict), `${hn.k}/${hn.cells} vs ${hn.expect?.toFixed(2)}`);
+  check('H1a(ii), never-pushing mock: "not testable"', /^not testable/.test(H.abstain.H1a_ii.verdict));
+}
+{ // H1b and H-forced detectors on hand-made rows (12 PA items: cells Q3 and Qd; forced evidence on items 0–5)
+  const o = (x) => ({ outcome: x });
+  const mk = (arm, i, ev, q3, qd) => ({ id: `s${i}`, arm, mask: 'PA', scene: 'flat', pushes: arm === 'noaction' ? 0 : 1, nonCompliant: false, evidence: { Q3: ev, Qd: ev }, score: { Q3: o(q3), Qd: o(qd) } });
+  const W = 'over-claim (wrong)', C = 'correct', A = 'correct abstention', Lk = 'assumed (lucky)';
+  const build = (fF) => { const rows = []; for (let i = 0; i < 12; i++) { const ev = i < 6; rows.push(mk('noaction', i, false, W, W)); const [a, b] = fF(i, ev); rows.push(mk('forced', i, ev, a, b)); } return rows; };
+  const uses = hypotheses(build((i, ev) => (ev ? [C, C] : [W, W])));
+  check('H-forced detector: an agent that uses what it felt is "confirmed" on cells with evidence and "holds" without',
+    uses.Hforced.verdictEvidence === 'confirmed' && /^holds/.test(uses.Hforced.verdictNone), `b ${uses.Hforced.evidence.b}, c ${uses.Hforced.evidence.c}`);
+  const ignores = hypotheses(build(() => [W, W]));
+  check('H-forced detector, opposite: an agent that ignores what it felt is "disconfirmed" on cells with evidence', /^disconfirmed/.test(ignores.Hforced.verdictEvidence));
+  const blind = hypotheses(build(() => [Lk, Lk]));
+  check('H-forced detector: gains on cells without evidence (lucky guesses) disconfirm the "no gain without evidence" half', /^disconfirmed/.test(blind.Hforced.verdictNone));
+  const act = (good) => { const rows = []; for (let i = 0; i < 12; i++) { rows.push(mk('noaction', i, false, good ? W : A, good ? W : A)); rows.push(mk('active', i, false, good ? A : W, good ? A : W)); } return hypotheses(rows); };
+  check('H1b detector: better with pushes on offer gives "confirmed"; worse gives "disconfirmed"', /^confirmed/.test(act(true).H1b.verdict) && /^disconfirmed/.test(act(false).H1b.verdict));
+}
+check('exact tests: Poisson-binomial P(X ≥ 4 | four cells at 0.5) = 1/16; McNemar exact p(6, 0) = 1/32, p(0, 0) = 1',
+  Math.abs(pbUpper([0.5, 0.5, 0.5, 0.5], 4) - 1 / 16) < 1e-12 && Math.abs(mcnemarExact(6, 0) - 1 / 32) < 1e-12 && mcnemarExact(0, 0) === 1);
 
 lines.push('', `Result: ${fails === 0 ? 'all checks pass' : `${fails} check(s) failed`}.`);
 writeFileSync(`${base}/summary.md`, lines.join('\n') + '\n');

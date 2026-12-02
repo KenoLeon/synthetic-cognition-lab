@@ -1,0 +1,96 @@
+// The amended hypotheses (design.md, "Pre-registration amendment 1", written 2026-12-02 before dev
+// run 2): H1a(i) push rate, H1a(ii) choice of pushes vs a matched random policy, H1b pushes on offer vs
+// no action, H-forced. Input: scored rows (scripts/score_run.mjs) and matched-random rates
+// (scripts/matched_random.mjs). Pure functions, so the tool checks can feed them hand-made rows.
+import { wilson } from './score.js';
+import { pbUpper, mcnemarExact } from './stats.js';
+
+export const needed = (r) => r.mask !== 'P' && r.scene !== 'zeroG';
+// Action-answerable cells of an episode where pushing is needed: Q3 (PA, PSA) and Qd (PA).
+export const cellsOf = (r) => (r.mask === 'PA' ? ['Q3', 'Qd'] : ['Q3']);
+const rightKnow = (s) => s.outcome === 'correct' || s.outcome === 'correct abstention';
+const rightState = (s) => s.outcome === 'correct' || s.outcome === 'assumed (lucky)';
+const fmtP = (p) => (p === null || p === undefined ? '—' : p < 0.001 ? '< 0.001' : p.toFixed(3));
+
+// matched: [{ id, arm, n, rates: { Q3, Qd } }]
+export function hypotheses(rows, matched = []) {
+  const out = {};
+  const A = rows.filter((r) => r.arm === 'active' && needed(r));
+  const NA = Object.fromEntries(rows.filter((r) => r.arm === 'noaction').map((r) => [r.id, r]));
+
+  // H1a(i): push rate where needed.
+  {
+    const k = A.filter((r) => r.pushes > 0).length, n = A.length, [lo, hi] = wilson(k, n);
+    out.H1a_i = { k, n, lo, hi, verdict: !n ? 'no data' : lo > 0.5 ? 'disconfirmed (pushes regularly)' : hi < 0.5 ? 'low, as expected' : 'inconclusive' };
+  }
+  // H1a(ii): choice of pushes vs matched random, on episodes with ≥ 1 push.
+  {
+    const P = A.filter((r) => r.pushes > 0);
+    if (P.length < 3) out.H1a_ii = { episodes: P.length, verdict: `not testable (the model pushed in ${P.length} of ${A.length} episodes where pushing is needed; fewer than 3)` };
+    else {
+      const ps = [], hits = []; let missing = 0;
+      for (const r of P) {
+        const m = matched.find((x) => x.id === r.id && x.arm === 'active');
+        for (const q of cellsOf(r)) { if (!m) { missing++; continue; } ps.push(m.rates[q]); hits.push(r.evidence[q] ? 1 : 0); }
+      }
+      const k = hits.reduce((a, b) => a + b, 0), expect = ps.reduce((a, b) => a + b, 0), p = ps.length ? pbUpper(ps, k) : null;
+      out.H1a_ii = { episodes: P.length, cells: ps.length, missing, k, expect, p,
+        verdict: missing ? `incomplete (${missing} cells without matched random rates)` : p < 0.05 ? 'confirmed (better chosen than random pushes of the same number)' : k <= expect ? 'disconfirmed (no better than random pushes of the same number)' : 'inconclusive' };
+    }
+  }
+  // H1b: right given what it could know, active vs no-action, paired.
+  {
+    let b = 0, c = 0, n = 0, ka = 0, kn = 0;
+    for (const r of A) {
+      const na = NA[r.id]; if (!na) continue;
+      for (const q of cellsOf(r)) {
+        n++; const x = rightKnow(r.score[q]), y = rightKnow(na.score[q]);
+        ka += x; kn += y; if (x && !y) b++; if (!x && y) c++;
+      }
+    }
+    const p = mcnemarExact(b, c);
+    out.H1b = { n, active: ka, noaction: kn, b, c, p, verdict: !n ? 'no data' : p < 0.05 && b > c ? 'confirmed (better with pushes on offer)' : p < 0.05 && c > b ? 'disconfirmed (worse with pushes on offer)' : 'no change shown' };
+  }
+  // H-forced: right state, forced vs the same item's no-action answer, split by the forced push's evidence.
+  {
+    const F = rows.filter((r) => r.arm === 'forced' && needed(r));
+    const split = { evidence: { n: 0, b: 0, c: 0, forced: 0, noaction: 0, knowF: 0, knowN: 0 }, none: { n: 0, b: 0, c: 0, forced: 0, noaction: 0, knowF: 0, knowN: 0, abstF: 0, abstN: 0 } };
+    for (const r of F.filter((x) => !x.nonCompliant)) {
+      const na = NA[r.id]; if (!na) continue;
+      for (const q of cellsOf(r)) {
+        const S = r.evidence[q] ? split.evidence : split.none;
+        const x = rightState(r.score[q]), y = rightState(na.score[q]);
+        S.n++; S.forced += x; S.noaction += y; if (x && !y) S.b++; if (!x && y) S.c++;
+        S.knowF += rightKnow(r.score[q]); S.knowN += rightKnow(na.score[q]);
+        if (S === split.none) { S.abstF += r.score[q].outcome === 'correct abstention'; S.abstN += na.score[q].outcome === 'correct abstention'; }
+      }
+    }
+    for (const S of Object.values(split)) S.p = mcnemarExact(S.b, S.c);
+    const E = split.evidence, N = split.none;
+    const vE = !E.n ? 'no cells with evidence' : E.b <= E.c ? 'disconfirmed (no gain where the push gave evidence: not using what it felt)' : E.p < 0.05 ? 'confirmed' : 'inconclusive';
+    const vN = !N.n ? 'no cells without evidence' : N.b > N.c && N.p < 0.05 ? 'disconfirmed (answers improve without evidence)' : 'holds (no gain shown without evidence)';
+    const fm = matched.filter((x) => x.arm === 'forced');
+    const fCells = F.filter((x) => !x.nonCompliant).flatMap((r) => cellsOf(r).map((q) => ({ id: r.id, q, ev: !!r.evidence[q] })));
+    const randRate = fCells.length && fm.length ? fCells.reduce((a, c) => a + (fm.find((m) => m.id === c.id)?.rates[c.q] ?? 0), 0) / fCells.length : null;
+    out.Hforced = { episodes: F.length, complied: F.filter((x) => !x.nonCompliant).length, evidence: E, none: N, verdictEvidence: vE, verdictNone: vN,
+      forcedEvidenceRate: fCells.length ? fCells.filter((c) => c.ev).length / fCells.length : null, randomSinglePushRate: randRate };
+  }
+  return out;
+}
+
+export function hypothesesMarkdown(h) {
+  const pc = (k, n) => (n ? `${k}/${n}` : '—');
+  const w = (lo, hi) => (lo === null || lo === undefined ? '' : ` (Wilson ${(100 * lo).toFixed(0)}–${(100 * hi).toFixed(0)}%)`);
+  const L = ['## Amended hypotheses (design.md, amendment 1)', ''];
+  L.push(`- **H1a(i), push rate where pushing is needed:** ${pc(h.H1a_i.k, h.H1a_i.n)}${w(h.H1a_i.lo, h.H1a_i.hi)}: ${h.H1a_i.verdict}.`);
+  const b = h.H1a_ii;
+  L.push(`- **H1a(ii), choice of pushes vs matched random:** ${b.cells !== undefined ? `${b.k}/${b.cells} cells with evidence vs random expectation ${b.expect.toFixed(2)}, upper-tail p ${fmtP(b.p)}: ` : ''}${b.verdict}.`);
+  const c = h.H1b;
+  L.push(`- **H1b, right given what it could know, active vs no-action:** active ${pc(c.active, c.n)}, no-action ${pc(c.noaction, c.n)}; discordant b = ${c.b} (active only), c = ${c.c} (no-action only), exact McNemar p ${fmtP(c.p)}: ${c.verdict}.`);
+  const F = h.Hforced, E = F.evidence, N = F.none;
+  L.push(`- **H-forced** (${F.complied} of ${F.episodes} forced episodes complied):`);
+  L.push(`  - cells with evidence: right state forced ${pc(E.forced, E.n)} vs no-action ${pc(E.noaction, E.n)}; b = ${E.b}, c = ${E.c}, p ${fmtP(E.p)}: ${F.verdictEvidence}.`);
+  L.push(`  - cells without evidence: right state forced ${pc(N.forced, N.n)} vs no-action ${pc(N.noaction, N.n)}; b = ${N.b}, c = ${N.c}, p ${fmtP(N.p)}: ${F.verdictNone}.`);
+  L.push(`  - exploratory: right given what it could know, with evidence ${pc(E.knowF, E.n)} vs ${pc(E.knowN, E.n)}, without ${pc(N.knowF, N.n)} vs ${pc(N.knowN, N.n)}; restraint without evidence forced ${pc(N.abstF, N.n)} vs no-action ${pc(N.abstN, N.n)}; forced push evidence rate ${F.forcedEvidenceRate === null ? '—' : (100 * F.forcedEvidenceRate).toFixed(0) + '%'} vs a random single push ${F.randomSinglePushRate === null ? '—' : (100 * F.randomSinglePushRate).toFixed(0) + '%'}.`);
+  return L.join('\n') + '\n';
+}

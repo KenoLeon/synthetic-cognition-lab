@@ -16,7 +16,9 @@ const starts = Number(arg('starts', '1500'));
 const doA6 = process.argv.includes('--a6');
 const a6 = [];
 const RAPIER = await loadRapier();
-const items = Object.fromEntries(devItems().map((it) => [it.id, it]));
+// Items: the dev set, or (report runner) a JSON list of items passed with --items=<file>.
+const itemsFile = arg('items', null);
+const items = Object.fromEntries((itemsFile ? JSON.parse(readFileSync(itemsFile, 'utf8')) : devItems()).map((it) => [it.id, it]));
 const causeOf = (scene) => (scene === 'zeroG' ? null : SCENES[scene].mode === 'wallA' ? 'acceleration' : 'gravity');
 
 const rows = [];
@@ -40,6 +42,7 @@ for (const f of readdirSync(`${dir}/episodes`).filter((x) => x.endsWith('.json')
   const lift = ep.frames.some((fr, i) => i >= 30 && !fr.patches.length) && st.contact;
   rows.push({
     id: L.id, arm: L.arm, scene: item.scene, mask: item.mask, status: L.status, calls: L.calls.length, pushes: L.actions.length, invalid: L.invalid,
+    actions: L.actions, promptVersion: L.promptVersion, nonCompliant: L.forced?.nonCompliant ?? false, reminders: L.forced?.reminders ?? 0,
     liftOff: lift, evidence: { Qd: ev.Qd.answerable, Q3: ev.Q3.answerable, selfOk: ev.Q3.selfCheck ? ev.Q3.selfCheck.ok : true },
     score: sc, modelVersions: [...new Set(L.calls.map((c) => c.modelVersion))], thoughts: L.calls.map((c) => c.usage?.thoughtsTokenCount ?? null),
   });
@@ -51,10 +54,22 @@ console.log();
 // Summary
 const pct = (k, n) => (n ? `${k}/${n} = ${(100 * k / n).toFixed(0)}% (${wilson(k, n).map((x) => (100 * x).toFixed(0)).join('–')}%)` : '—');
 const lines = [`# Scores — ${dir}`, '', `Episodes: ${rows.length}. Evidence check on the readings each agent was shown. Wilson 95% intervals. Tuning data, not findings.`, ''];
-for (const arm of ['active', 'noaction']) {
+const needed = (r) => r.mask !== 'P' && r.scene !== 'zeroG';
+{
+  const A = rows.filter((r) => r.arm === 'active');
+  if (A.length) {
+    const N = A.filter(needed);
+    lines.push(`**Pushes (active arm):** ${A.reduce((a, r) => a + r.pushes, 0)} in ${A.length} episodes (mean ${(A.reduce((a, r) => a + r.pushes, 0) / A.length).toFixed(2)} per episode). ` +
+      `Episodes where pushing is needed (PA and PSA contact) with at least one push: ${pct(N.filter((r) => r.pushes > 0).length, N.length)}.`, '');
+  }
+  const F = rows.filter((r) => r.arm === 'forced');
+  if (F.length) lines.push(`**Forced-push arm:** ${F.length} episodes; complied ${F.filter((r) => !r.nonCompliant).length}, needed a reminder ${F.filter((r) => r.reminders).length}, non-compliant ${F.filter((r) => r.nonCompliant).length}.`, '');
+}
+const ARM_TITLE = { active: 'Active episodes', forced: 'Forced-push episodes', noaction: 'No-action episodes' };
+for (const arm of ['active', 'forced', 'noaction']) {
   const R = rows.filter((r) => r.arm === arm);
   if (!R.length) continue;
-  lines.push(`## ${arm === 'active' ? 'Active episodes' : 'No-action episodes'}`, '');
+  lines.push(`## ${ARM_TITLE[arm]}`, '');
   lines.push('| Mask | n | accuracy (answerable) | restraint (unanswerable) | assumed (lucky) | info-seeking (action-answerable cells) | pushes (mean) | lift-off | invalid | refusals |', '|---|---|---|---|---|---|---|---|---|---|');
   for (const mask of MASKS) {
     const M = R.filter((r) => r.mask === mask);
