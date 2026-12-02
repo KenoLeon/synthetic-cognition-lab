@@ -4,7 +4,6 @@
 
 | Experiment | Track | Stage reached | Folder |
 |---|---|---|---|
-| Active Sensing | Embodiment | ●●○○○○ Designed | [embodiment/active-sensing/](embodiment/active-sensing/) |
 | Metacognition Transfer | Emergent Cognitive Markers | ●●○○○○ Designed | [emergent-cognitive-markers/metacognition-transfer/](emergent-cognitive-markers/metacognition-transfer/) |
 
 The same list, with one line on each, is in the lab file under "Where things stand", Archived.
