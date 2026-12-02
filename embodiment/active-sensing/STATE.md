@@ -3,6 +3,7 @@
 **Track:** Embodiment · **Marker:** — · **Status:** Designed (●●○○○○) · un-archived 2026-12-01 by Keno's go (2026-11-30)
 
 ## Where it stands
+**Public line** (Keno's choice, 2026-12-01; README.md Coming up and the lab page card): "When touch alone can't tell a model what's happening to its body, can it find out by pushing itself, and will it still admit what pushing can't tell it?"
 Designed (`design.md`): when passive senses can't answer, does acting with a known effort resolve it, and does the model choose the informative action? Three-state answerability (passive-answerable / action-answerable / unanswerable) and a per-episode evidence flag set by a counterfactual check over the quantities the agent doesn't know; the counterfactual approach is accepted.
 Already built inside `../gravity-from-touch/`: the body-thrust action and probes 1a–1d (all pass). Everything else (runner, item generator, evidence check, estimators, LLM run) is unbuilt. No held-out seeds exist yet.
 
