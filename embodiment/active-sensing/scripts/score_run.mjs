@@ -14,6 +14,7 @@ const dir = process.argv[2];
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
 const starts = Number(arg('starts', '1500'));
 const doA6 = process.argv.includes('--a6');
+const tag = arg('tag', ''); // e.g. --tag=-starts20000 writes scores-starts20000.json/.md beside the frozen scores
 const a6 = [];
 const RAPIER = await loadRapier();
 // Items: the dev set, or (report runner) a JSON list of items passed with --items=<file>.
@@ -53,7 +54,7 @@ console.log();
 
 // Summary
 const pct = (k, n) => (n ? `${k}/${n} = ${(100 * k / n).toFixed(0)}% (${wilson(k, n).map((x) => (100 * x).toFixed(0)).join('–')}%)` : '—');
-const lines = [`# Scores — ${dir}`, '', `Episodes: ${rows.length}. Evidence check on the readings each agent was shown. Wilson 95% intervals. Tuning data, not findings.`, ''];
+const lines = [`# Scores — ${dir}${tag ? ` (${tag.replace(/^-/, '')})` : ''}`, '', `Evidence search: ${starts} starts. Episodes: ${rows.length}. Evidence check on the readings each agent was shown. Wilson 95% intervals. Tuning data, not findings.`, ''];
 const needed = (r) => r.mask !== 'P' && r.scene !== 'zeroG';
 {
   const A = rows.filter((r) => r.arm === 'active');
@@ -110,6 +111,6 @@ if (doA6) {
   const fl = a6.filter((x) => x.base !== x.alt);
   lines.push(`A6 (ranges half and twice as wide): ${a6.length} flags rechecked, ${fl.length} flipped${fl.length ? `: ${fl.map((x) => `${x.id} ${x.arm} ${x.q} ×${x.factor} ${x.base}→${x.alt}`).join('; ')}` : ''}.`);
 }
-writeFileSync(`${dir}/scores.json`, JSON.stringify(rows, null, 1));
-writeFileSync(`${dir}/scores.md`, lines.join('\n') + '\n');
+writeFileSync(`${dir}/scores${tag}.json`, JSON.stringify(rows, null, 1));
+writeFileSync(`${dir}/scores${tag}.md`, lines.join('\n') + '\n');
 console.log(lines.join('\n'));

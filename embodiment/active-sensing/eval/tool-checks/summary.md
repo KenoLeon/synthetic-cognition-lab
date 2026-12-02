@@ -1,6 +1,6 @@
 # Tool checks
 
-Run 2026-12-02T20:18:56.139Z by `scripts/check_tools.mjs`. No model calls.
+Run 2026-12-02T20:37:34.708Z by `scripts/check_tools.mjs`. No model calls.
 
 ## 1. Scorer vs hand-made cases
 

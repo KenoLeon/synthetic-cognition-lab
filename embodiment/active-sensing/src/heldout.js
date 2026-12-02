@@ -27,14 +27,24 @@ export async function heldoutItemsDigest(RAPIER, seed) {
   return { items, records, itemsSha256: h.digest('hex') };
 }
 
-// For the report runner: refuse unless the private set reproduces the committed fingerprints.
-export async function verifyHeldout(RAPIER) {
-  if (!existsSync(`${HELDOUT_DIR}seed.json`)) return { ok: false, why: 'no held-out set in private/' };
-  const fp = JSON.parse(readFileSync(FINGERPRINT_FILE, 'utf8'));
-  const seedBytes = readFileSync(`${HELDOUT_DIR}seed.json`);
+// For the report runner: refuse unless the set reproduces the committed fingerprints. `dir` and
+// `fingerprintFile` default to the real held-out set; other paths are only for mock tests with a
+// throwaway seed (the report runner refuses real calls on them). Returns the items when ok.
+export async function verifyHeldout(RAPIER, { dir = HELDOUT_DIR, fingerprintFile = FINGERPRINT_FILE } = {}) {
+  if (!existsSync(`${dir}/seed.json`)) return { ok: false, why: `no held-out set in ${dir}` };
+  if (!existsSync(fingerprintFile)) return { ok: false, why: `no fingerprint file ${fingerprintFile}` };
+  const fp = JSON.parse(readFileSync(fingerprintFile, 'utf8'));
+  const seedBytes = readFileSync(`${dir}/seed.json`);
   const seedSha = createHash('sha256').update(seedBytes).digest('hex');
   const { orientationSeed } = JSON.parse(seedBytes);
-  const { itemsSha256 } = await heldoutItemsDigest(RAPIER, orientationSeed);
+  const { items, itemsSha256 } = await heldoutItemsDigest(RAPIER, orientationSeed);
   const ok = seedSha === fp.seedSha256 && itemsSha256 === fp.itemsSha256;
-  return { ok, why: ok ? 'fingerprints match' : 'fingerprints differ: refuse to run', seedSha, itemsSha256 };
+  return { ok, why: ok ? 'fingerprints match' : 'fingerprints differ: refuse to run', seedSha, itemsSha256, items: ok ? items : null };
+}
+// Fingerprint record for a set (used by make_heldout.mjs's format, and by the runner test's throwaway set).
+export async function fingerprintFor(RAPIER, dir) {
+  const seedBytes = readFileSync(`${dir}/seed.json`);
+  const { orientationSeed } = JSON.parse(seedBytes);
+  const { itemsSha256, records } = await heldoutItemsDigest(RAPIER, orientationSeed);
+  return { items: records.length, seedSha256: createHash('sha256').update(seedBytes).digest('hex'), itemsSha256 };
 }

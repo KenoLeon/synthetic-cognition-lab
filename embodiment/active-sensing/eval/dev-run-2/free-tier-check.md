@@ -1,0 +1,6 @@
+# Free-tier check before dev run 2 (2026-12-02)
+
+- **Key's tier.** The key in the repo root `.env.local` was confirmed by Keno on 2026-12-01 as free tier, with no billing on its project. The API offers no call that shows a project's billing, so this session can't verify it independently. Key fingerprint: the first 8 hex digits of its SHA-256 are `6b9eb00b`, recorded in the probe file and in `run.jsonl` so later runs can show the same key was used. Dev run 1 didn't record a fingerprint.
+- **Probe call** (`scripts/gemini_probe.mjs`, 2026-12-02 20:25:04 UTC, file `../probe/probe-2026-12-02-2025.json`): HTTP 200, `modelVersion` gemini-3.5-flash-lite, `serviceTier: "standard"` (a processing tier, not billing). The response mentions no billing or paid tier.
+- **During the run** (2026-12-02 20:25–20:37 UTC): 48 calls, all HTTP 200 in the end. There were 6 HTTP 503 retries (server busy). No 429 quota error, and no billing or paid-tier text in any response (the runner stops on either).
+- **Tier terms** (as logged on every call): Gemini API free (unpaid) tier. Its terms let Google use inputs and outputs to improve its products, and human review is possible. Dev items only; no held-out item was sent.

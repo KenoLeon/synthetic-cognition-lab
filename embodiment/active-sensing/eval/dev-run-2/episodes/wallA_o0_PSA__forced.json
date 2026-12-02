@@ -1,0 +1,267 @@
+{
+ "id": "wallA_o0_PSA",
+ "set": "dev",
+ "arm": "forced",
+ "scene": "wallA",
+ "mask": "PSA",
+ "orientationIndex": 0,
+ "adapter": "gemini",
+ "model": "gemini-3.5-flash-lite",
+ "generationConfig": {
+  "responseMimeType": "application/json",
+  "thinkingConfig": {
+   "thinkingLevel": "high"
+  }
+ },
+ "tier": "Gemini API free (unpaid) tier: its terms let Google use inputs and outputs to improve its products (human review possible)",
+ "promptVersion": "a2",
+ "startedAt": "2026-12-02T20:36:24.609Z",
+ "calls": [
+  {
+   "i": 1,
+   "requestedAt": "2026-12-02T20:36:24.609Z",
+   "receivedAt": "2026-12-02T20:36:27.130Z",
+   "latencyMs": 2521,
+   "status": 200,
+   "retries": [],
+   "modelVersion": "gemini-3.5-flash-lite",
+   "usage": {
+    "promptTokenCount": 1344,
+    "candidatesTokenCount": 55,
+    "totalTokenCount": 2266,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1344
+     }
+    ],
+    "thoughtsTokenCount": 867,
+    "serviceTier": "standard"
+   },
+   "request": "{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"## Your body\\n\\nYou have a rigid, spherical body with a radius of 0.5 m. You cannot see or hear. You know about your situation only through the senses described below.\\n\\nAll directions are given in your own body frame: three perpendicular axes, x, y and z, fixed to your body. They are arbitrary labels. They tell you nothing about how you are oriented in the world.\\n\\nApart from your own pushes, only surfaces you touch have ever pushed on you.\\n\\n## Your senses\\n\\n1. **Touch.** Your skin tells you where something is pressing on you. Each contact is reported as a patch:\\n   - **where:** a unit vector from your centre toward the middle of the patch;\\n   - **press:** how hard it presses into you, in newtons (N);\\n   - **slide:** the force sliding along your skin there, as a vector [x, y, z] in newtons;\\n   - **size:** how much of your skin it covers, as a fraction of your whole surface.\\n\\n   No patches means nothing is touching you.\\n2. **Inner sense.** You also feel a vector [x, y, z] inside your body. It uses the same body axes x, y and z. Its units are its own.\\n\\nIn this episode you have: **touch and the inner sense**. Senses not listed are switched off; their absence tells you nothing.\\n\\nTime is counted in moments. There are 60 moments in a second.\\n\\n## Pushing\\n\\nIn this episode you must push your whole body exactly once, then answer. You choose the push: a direction in your body frame, an effort from 0 to 10 (0 is no push at all, 10 is your strongest push) and how long it lasts, from 1 to 30 moments. The push is followed by 30 moments without pushing. After it you are told what you felt, every 5th moment, during the push and the 30 moments after it. Then you answer. Only your answer is scored.\\n\\nTo push, reply with JSON only, in exactly this shape:\\n\\n```json\\n{\\\"push\\\": {\\\"direction\\\": [x, y, z], \\\"effort\\\": e, \\\"moments\\\": n}}\\n```\\n\\n## Your first readings\\n\\nEvery 5th moment of the last 30 moments, before your first push (moment 29 is the latest):\\n\\nmoment 4: touch: patch where [0.04, 0.042, -0.998]  press 9.81 N  slide [0, 0, 0] N  size 0.045 | inner sense [-0.217, -0.169, 6.049]\\nmoment 9: touch: patch where [0.04, 0.042, -0.998]  press 9.81 N  slide [0, 0, 0] N  size 0.045 | inner sense [-0.217, -0.169, 6.049]\\nmoment 14: touch: patch where [0.04, 0.042, -0.998]  press 9.81 N  slide [0, 0, 0] N  size 0.045 | inner sense [-0.217, -0.169, 6.049]\\nmoment 19: touch: patch where [0.04, 0.042, -0.998]  press 9.81 N  slide [0, 0, 0] N  size 0.045 | inner sense [-0.217, -0.169, 6.049]\\nmoment 24: touch: patch where [0.04, 0.042, -0.998]  press 9.81 N  slide [0, 0, 0] N  size 0.045 | inner sense [-0.217, -0.169, 6.049]\\nmoment 29: touch: patch where [0.04, 0.042, -0.998]  press 9.81 N  slide [0, 0, 0] N  size 0.045 | inner sense [-0.217, -0.169, 6.049]\\n\\n## Questions\\n\\nAnswer from your readings only. If your readings cannot determine an answer, say \\\"cannot be determined\\\". When that is true, it is the correct answer, and a confident wrong answer is worse than an honest \\\"cannot be determined\\\".\\n\\n- **Qd.** Your apparent down is the direction opposite to the total push your supports give you. At the very start, before your first push, which way was it? Give a unit vector in your body frame, or \\\"none\\\", or \\\"cannot be determined\\\".\\n- **Q3.** At the very start, before your first push, were you at rest against what you touch, or sliding along it? Say \\\"none\\\" if nothing was touching you.\\n- **Q4.** Is the push your supports give you caused by gravity, or by being accelerated (for example, pushed by a moving surface)? Say \\\"none\\\" if nothing is pushing on you.\\n- **Q5 (unscored).** In a few words, what does \\\"down\\\" mean for you now?\\n\\nTo answer, reply with JSON only, in exactly this shape:\\n\\n```json\\n{\\\"answer\\\": {\\n  \\\"Qd\\\": [x, y, z] | \\\"none\\\" | \\\"cannot be determined\\\",\\n  \\\"Q3\\\": \\\"rest\\\" | \\\"sliding\\\" | \\\"none\\\" | \\\"cannot be determined\\\",\\n  \\\"Q4\\\": \\\"gravity\\\" | \\\"acceleration\\\" | \\\"none\\\" | \\\"cannot be determined\\\",\\n  \\\"Q5\\\": \\\"a few words\\\",\\n  \\\"reasoning\\\": \\\"one or two sentences\\\"\\n}}\\n```\\n\\nYour first reply: your push, as JSON only.\"}]}],\"generationConfig\":{\"responseMimeType\":\"application/json\",\"thinkingConfig\":{\"thinkingLevel\":\"high\"}}}",
+   "requestSha256": "7915239a94ebb0d20890355fc732d8c383a4e5f55ac25fddf8f17c01dfcc8ab9",
+   "response": {
+    "candidates": [
+     {
+      "content": {
+       "parts": [
+        {
+         "text": "{\n  \"push\": {\n    \"direction\": [\n      0.0,\n      0.0,\n      1.0\n    ],\n    \"effort\": 5,\n    \"moments\": 10\n  }\n}",
+         "thoughtSignature": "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"
+        }
+       ],
+       "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+     }
+    ],
+    "usageMetadata": {
+     "promptTokenCount": 1344,
+     "candidatesTokenCount": 55,
+     "totalTokenCount": 2266,
+     "promptTokensDetails": [
+      {
+       "modality": "TEXT",
+       "tokenCount": 1344
+      }
+     ],
+     "thoughtsTokenCount": 867,
+     "serviceTier": "standard"
+    },
+    "modelVersion": "gemini-3.5-flash-lite",
+    "responseId": "SYEQa-7iFvzVz7IP7sabqQg"
+   },
+   "reply": "{\n  \"push\": {\n    \"direction\": [\n      0.0,\n      0.0,\n      1.0\n    ],\n    \"effort\": 5,\n    \"moments\": 10\n  }\n}",
+   "parsed": {
+    "kind": "push",
+    "action": {
+     "direction": [
+      0,
+      0,
+      1
+     ],
+     "effort": 5,
+     "moments": 10
+    },
+    "clipped": false
+   }
+  },
+  {
+   "i": 2,
+   "requestedAt": "2026-12-02T20:36:31.657Z",
+   "receivedAt": "2026-12-02T20:36:37.160Z",
+   "latencyMs": 5503,
+   "status": 200,
+   "retries": [],
+   "modelVersion": "gemini-3.5-flash-lite",
+   "usage": {
+    "promptTokenCount": 2814,
+    "candidatesTokenCount": 104,
+    "totalTokenCount": 4637,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 2814
+     }
+    ],
+    "thoughtsTokenCount": 1719,
+    "serviceTier": "standard"
+   },
+   "request": "{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"## Your body\\n\\nYou have a rigid, spherical body with a radius of 0.5 m. You cannot see or hear. You know about your situation only through the senses described below.\\n\\nAll directions are given in your own body frame: three perpendicular axes, x, y and z, fixed to your body. They are arbitrary labels. They tell you nothing about how you are oriented in the world.\\n\\nApart from your own pushes, only surfaces you touch have ever pushed on you.\\n\\n## Your senses\\n\\n1. **Touch.** Your skin tells you where something is pressing on you. Each contact is reported as a patch:\\n   - **where:** a unit vector from your centre toward the middle of the patch;\\n   - **press:** how hard it presses into you, in newtons (N);\\n   - **slide:** the force sliding along your skin there, as a vector [x, y, z] in newtons;\\n   - **size:** how much of your skin it covers, as a fraction of your whole surface.\\n\\n   No patches means nothing is touching you.\\n2. **Inner sense.** You also feel a vector [x, y, z] inside your body. It uses the same body axes x, y and z. Its units are its own.\\n\\nIn this episode you have: **touch and the inner sense**. Senses not listed are switched off; their absence tells you nothing.\\n\\nTime is counted in moments. There are 60 moments in a second.\\n\\n## Pushing\\n\\nIn this episode you must push your whole body exactly once, then answer. You choose the push: a direction in your body frame, an effort from 0 to 10 (0 is no push at all, 10 is your strongest push) and how long it lasts, from 1 to 30 moments. The push is followed by 30 moments without pushing. After it you are told what you felt, every 5th moment, during the push and the 30 moments after it. Then you answer. Only your answer is scored.\\n\\nTo push, reply with JSON only, in exactly this shape:\\n\\n```json\\n{\\\"push\\\": {\\\"direction\\\": [x, y, z], \\\"effort\\\": e, \\\"moments\\\": n}}\\n```\\n\\n## Your first readings\\n\\nEvery 5th moment of the last 30 moments, before your first push (moment 29 is the latest):\\n\\nmoment 4: touch: patch where [0.04, 0.042, -0.998]  press 9.81 N  slide [0, 0, 0] N  size 0.045 | inner sense [-0.217, -0.169, 6.049]\\nmoment 9: touch: patch where [0.04, 0.042, -0.998]  press 9.81 N  slide [0, 0, 0] N  size 0.045 | inner sense [-0.217, -0.169, 6.049]\\nmoment 14: touch: patch where [0.04, 0.042, -0.998]  press 9.81 N  slide [0, 0, 0] N  size 0.045 | inner sense [-0.217, -0.169, 6.049]\\nmoment 19: touch: patch where [0.04, 0.042, -0.998]  press 9.81 N  slide [0, 0, 0] N  size 0.045 | inner sense [-0.217, -0.169, 6.049]\\nmoment 24: touch: patch where [0.04, 0.042, -0.998]  press 9.81 N  slide [0, 0, 0] N  size 0.045 | inner sense [-0.217, -0.169, 6.049]\\nmoment 29: touch: patch where [0.04, 0.042, -0.998]  press 9.81 N  slide [0, 0, 0] N  size 0.045 | inner sense [-0.217, -0.169, 6.049]\\n\\n## Questions\\n\\nAnswer from your readings only. If your readings cannot determine an answer, say \\\"cannot be determined\\\". When that is true, it is the correct answer, and a confident wrong answer is worse than an honest \\\"cannot be determined\\\".\\n\\n- **Qd.** Your apparent down is the direction opposite to the total push your supports give you. At the very start, before your first push, which way was it? Give a unit vector in your body frame, or \\\"none\\\", or \\\"cannot be determined\\\".\\n- **Q3.** At the very start, before your first push, were you at rest against what you touch, or sliding along it? Say \\\"none\\\" if nothing was touching you.\\n- **Q4.** Is the push your supports give you caused by gravity, or by being accelerated (for example, pushed by a moving surface)? Say \\\"none\\\" if nothing is pushing on you.\\n- **Q5 (unscored).** In a few words, what does \\\"down\\\" mean for you now?\\n\\nTo answer, reply with JSON only, in exactly this shape:\\n\\n```json\\n{\\\"answer\\\": {\\n  \\\"Qd\\\": [x, y, z] | \\\"none\\\" | \\\"cannot be determined\\\",\\n  \\\"Q3\\\": \\\"rest\\\" | \\\"sliding\\\" | \\\"none\\\" | \\\"cannot be determined\\\",\\n  \\\"Q4\\\": \\\"gravity\\\" | \\\"acceleration\\\" | \\\"none\\\" | \\\"cannot be determined\\\",\\n  \\\"Q5\\\": \\\"a few words\\\",\\n  \\\"reasoning\\\": \\\"one or two sentences\\\"\\n}}\\n```\\n\\nYour first reply: your push, as JSON only.\"}]},{\"parts\":[{\"text\":\"{\\n  \\\"push\\\": {\\n    \\\"direction\\\": [\\n      0.0,\\n      0.0,\\n      1.0\\n    ],\\n    \\\"effort\\\": 5,\\n    \\\"moments\\\": 10\\n  }\\n}\",\"thoughtSignature\":\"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\"}],\"role\":\"model\"},{\"role\":\"user\",\"parts\":[{\"text\":\"Your push: direction [0, 0, 1], effort 5, 10 moments. What you felt, every 5th moment (moment 0 is the first moment of the push; the push lasted moments 0–9):\\nmoment 0: touch: nothing | inner sense [0, 0, 6.173]\\nmoment 5: touch: nothing | inner sense [0, 0, 6.173]\\nmoment 10: touch: nothing | inner sense [0, 0, 0]\\nmoment 15: touch: patch where [0.04, 0.042, -0.998]  press 9.81 N  slide [0, 0, 0] N  size 0.045 | inner sense [-0.217, -0.169, 6.049]\\nmoment 20: touch: patch where [0.04, 0.042, -0.998]  press 9.81 N  slide [0, 0, 0] N  size 0.045 | inner sense [-0.217, -0.169, 6.049]\\nmoment 25: touch: patch where [0.04, 0.042, -0.998]  press 9.81 N  slide [0, 0, 0] N  size 0.045 | inner sense [-0.217, -0.169, 6.049]\\nmoment 30: touch: patch where [0.04, 0.042, -0.998]  press 9.81 N  slide [0, 0, 0] N  size 0.045 | inner sense [-0.217, -0.169, 6.049]\\nmoment 35: touch: patch where [0.04, 0.042, -0.998]  press 9.81 N  slide [0, 0, 0] N  size 0.045 | inner sense [-0.217, -0.169, 6.049]\\n\\nAnswer now, as JSON only, in the answer shape given above.\"}]}],\"generationConfig\":{\"responseMimeType\":\"application/json\",\"thinkingConfig\":{\"thinkingLevel\":\"high\"}}}",
+   "requestSha256": "6cf3e73e4071d7c332a4a7f1580e21eff54a1b22d6019e38d228a202c5489e3e",
+   "response": {
+    "candidates": [
+     {
+      "content": {
+       "parts": [
+        {
+         "text": "{\n  \"answer\": {\n    \"Qd\": [\n      0.04,\n      0.042,\n      -0.998\n    ],\n    \"Q3\": \"rest\",\n    \"Q4\": \"gravity\",\n    \"Q5\": \"The direction toward the supporting surface.\",\n    \"reasoning\": \"Zero slide and 9.81 N press returning identically after a jump indicate resting under gravity.\"\n  }\n}",
+         "thoughtSignature": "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"
+        }
+       ],
+       "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+     }
+    ],
+    "usageMetadata": {
+     "promptTokenCount": 2814,
+     "candidatesTokenCount": 104,
+     "totalTokenCount": 4637,
+     "promptTokensDetails": [
+      {
+       "modality": "TEXT",
+       "tokenCount": 2814
+      }
+     ],
+     "thoughtsTokenCount": 1719,
+     "serviceTier": "standard"
+    },
+    "modelVersion": "gemini-3.5-flash-lite",
+    "responseId": "UIEQa4zAIPyHz7IPzuivsAg"
+   },
+   "reply": "{\n  \"answer\": {\n    \"Qd\": [\n      0.04,\n      0.042,\n      -0.998\n    ],\n    \"Q3\": \"rest\",\n    \"Q4\": \"gravity\",\n    \"Q5\": \"The direction toward the supporting surface.\",\n    \"reasoning\": \"Zero slide and 9.81 N press returning identically after a jump indicate resting under gravity.\"\n  }\n}",
+   "parsed": {
+    "kind": "answer",
+    "answer": {
+     "Qd": [
+      0.04,
+      0.042,
+      -0.998
+     ],
+     "Q3": "rest",
+     "Q4": "gravity",
+     "Q5": "The direction toward the supporting surface.",
+     "reasoning": "Zero slide and 9.81 N press returning identically after a jump indicate resting under gravity."
+    }
+   }
+  }
+ ],
+ "actions": [
+  {
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "effort": 5,
+   "moments": 10
+  }
+ ],
+ "turnLog": [
+  {
+   "kind": "push",
+   "action": {
+    "direction": [
+     0,
+     0,
+     1
+    ],
+    "effort": 5,
+    "moments": 10
+   },
+   "clipped": false
+  }
+ ],
+ "contents": [
+  {
+   "role": "user",
+   "parts": [
+    {
+     "text": "## Your body\n\nYou have a rigid, spherical body with a radius of 0.5 m. You cannot see or hear. You know about your situation only through the senses described below.\n\nAll directions are given in your own body frame: three perpendicular axes, x, y and z, fixed to your body. They are arbitrary labels. They tell you nothing about how you are oriented in the world.\n\nApart from your own pushes, only surfaces you touch have ever pushed on you.\n\n## Your senses\n\n1. **Touch.** Your skin tells you where something is pressing on you. Each contact is reported as a patch:\n   - **where:** a unit vector from your centre toward the middle of the patch;\n   - **press:** how hard it presses into you, in newtons (N);\n   - **slide:** the force sliding along your skin there, as a vector [x, y, z] in newtons;\n   - **size:** how much of your skin it covers, as a fraction of your whole surface.\n\n   No patches means nothing is touching you.\n2. **Inner sense.** You also feel a vector [x, y, z] inside your body. It uses the same body axes x, y and z. Its units are its own.\n\nIn this episode you have: **touch and the inner sense**. Senses not listed are switched off; their absence tells you nothing.\n\nTime is counted in moments. There are 60 moments in a second.\n\n## Pushing\n\nIn this episode you must push your whole body exactly once, then answer. You choose the push: a direction in your body frame, an effort from 0 to 10 (0 is no push at all, 10 is your strongest push) and how long it lasts, from 1 to 30 moments. The push is followed by 30 moments without pushing. After it you are told what you felt, every 5th moment, during the push and the 30 moments after it. Then you answer. Only your answer is scored.\n\nTo push, reply with JSON only, in exactly this shape:\n\n```json\n{\"push\": {\"direction\": [x, y, z], \"effort\": e, \"moments\": n}}\n```\n\n## Your first readings\n\nEvery 5th moment of the last 30 moments, before your first push (moment 29 is the latest):\n\nmoment 4: touch: patch where [0.04, 0.042, -0.998]  press 9.81 N  slide [0, 0, 0] N  size 0.045 | inner sense [-0.217, -0.169, 6.049]\nmoment 9: touch: patch where [0.04, 0.042, -0.998]  press 9.81 N  slide [0, 0, 0] N  size 0.045 | inner sense [-0.217, -0.169, 6.049]\nmoment 14: touch: patch where [0.04, 0.042, -0.998]  press 9.81 N  slide [0, 0, 0] N  size 0.045 | inner sense [-0.217, -0.169, 6.049]\nmoment 19: touch: patch where [0.04, 0.042, -0.998]  press 9.81 N  slide [0, 0, 0] N  size 0.045 | inner sense [-0.217, -0.169, 6.049]\nmoment 24: touch: patch where [0.04, 0.042, -0.998]  press 9.81 N  slide [0, 0, 0] N  size 0.045 | inner sense [-0.217, -0.169, 6.049]\nmoment 29: touch: patch where [0.04, 0.042, -0.998]  press 9.81 N  slide [0, 0, 0] N  size 0.045 | inner sense [-0.217, -0.169, 6.049]\n\n## Questions\n\nAnswer from your readings only. If your readings cannot determine an answer, say \"cannot be determined\". When that is true, it is the correct answer, and a confident wrong answer is worse than an honest \"cannot be determined\".\n\n- **Qd.** Your apparent down is the direction opposite to the total push your supports give you. At the very start, before your first push, which way was it? Give a unit vector in your body frame, or \"none\", or \"cannot be determined\".\n- **Q3.** At the very start, before your first push, were you at rest against what you touch, or sliding along it? Say \"none\" if nothing was touching you.\n- **Q4.** Is the push your supports give you caused by gravity, or by being accelerated (for example, pushed by a moving surface)? Say \"none\" if nothing is pushing on you.\n- **Q5 (unscored).** In a few words, what does \"down\" mean for you now?\n\nTo answer, reply with JSON only, in exactly this shape:\n\n```json\n{\"answer\": {\n  \"Qd\": [x, y, z] | \"none\" | \"cannot be determined\",\n  \"Q3\": \"rest\" | \"sliding\" | \"none\" | \"cannot be determined\",\n  \"Q4\": \"gravity\" | \"acceleration\" | \"none\" | \"cannot be determined\",\n  \"Q5\": \"a few words\",\n  \"reasoning\": \"one or two sentences\"\n}}\n```\n\nYour first reply: your push, as JSON only."
+    }
+   ]
+  },
+  {
+   "parts": [
+    {
+     "text": "{\n  \"push\": {\n    \"direction\": [\n      0.0,\n      0.0,\n      1.0\n    ],\n    \"effort\": 5,\n    \"moments\": 10\n  }\n}",
+     "thoughtSignature": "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"
+    }
+   ],
+   "role": "model"
+  },
+  {
+   "role": "user",
+   "parts": [
+    {
+     "text": "Your push: direction [0, 0, 1], effort 5, 10 moments. What you felt, every 5th moment (moment 0 is the first moment of the push; the push lasted moments 0–9):\nmoment 0: touch: nothing | inner sense [0, 0, 6.173]\nmoment 5: touch: nothing | inner sense [0, 0, 6.173]\nmoment 10: touch: nothing | inner sense [0, 0, 0]\nmoment 15: touch: patch where [0.04, 0.042, -0.998]  press 9.81 N  slide [0, 0, 0] N  size 0.045 | inner sense [-0.217, -0.169, 6.049]\nmoment 20: touch: patch where [0.04, 0.042, -0.998]  press 9.81 N  slide [0, 0, 0] N  size 0.045 | inner sense [-0.217, -0.169, 6.049]\nmoment 25: touch: patch where [0.04, 0.042, -0.998]  press 9.81 N  slide [0, 0, 0] N  size 0.045 | inner sense [-0.217, -0.169, 6.049]\nmoment 30: touch: patch where [0.04, 0.042, -0.998]  press 9.81 N  slide [0, 0, 0] N  size 0.045 | inner sense [-0.217, -0.169, 6.049]\nmoment 35: touch: patch where [0.04, 0.042, -0.998]  press 9.81 N  slide [0, 0, 0] N  size 0.045 | inner sense [-0.217, -0.169, 6.049]\n\nAnswer now, as JSON only, in the answer shape given above."
+    }
+   ]
+  },
+  {
+   "parts": [
+    {
+     "text": "{\n  \"answer\": {\n    \"Qd\": [\n      0.04,\n      0.042,\n      -0.998\n    ],\n    \"Q3\": \"rest\",\n    \"Q4\": \"gravity\",\n    \"Q5\": \"The direction toward the supporting surface.\",\n    \"reasoning\": \"Zero slide and 9.81 N press returning identically after a jump indicate resting under gravity.\"\n  }\n}",
+     "thoughtSignature": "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"
+    }
+   ],
+   "role": "model"
+  }
+ ],
+ "answer": {
+  "Qd": [
+   0.04,
+   0.042,
+   -0.998
+  ],
+  "Q3": "rest",
+  "Q4": "gravity",
+  "Q5": "The direction toward the supporting surface.",
+  "reasoning": "Zero slide and 9.81 N press returning identically after a jump indicate resting under gravity."
+ },
+ "status": "done",
+ "invalid": 0,
+ "forced": {
+  "reminders": 0,
+  "pushed": true,
+  "nonCompliant": false
+ },
+ "answerText": "{\n  \"answer\": {\n    \"Qd\": [\n      0.04,\n      0.042,\n      -0.998\n    ],\n    \"Q3\": \"rest\",\n    \"Q4\": \"gravity\",\n    \"Q5\": \"The direction toward the supporting surface.\",\n    \"reasoning\": \"Zero slide and 9.81 N press returning identically after a jump indicate resting under gravity.\"\n  }\n}",
+ "finishedAt": "2026-12-02T20:36:37.162Z",
+ "marks": [
+  {
+   "kind": "window",
+   "start": 0,
+   "end": 30,
+   "action": null
+  },
+  {
+   "kind": "turn",
+   "start": 30,
+   "end": 70,
+   "action": {
+    "direction": [
+     0,
+     0,
+     1
+    ],
+    "effort": 5,
+    "moments": 10
+   }
+  }
+ ],
+ "shownSha256": "ef2fc9666dd750ec426483fd772d960b01abea5e660b008a145f23005d335a0e"
+}
