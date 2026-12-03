@@ -1,6 +1,6 @@
 # Tool checks
 
-Run 2026-12-02T20:37:34.708Z by `scripts/check_tools.mjs`. No model calls.
+Run 2026-12-03T01:04:58.397Z by `scripts/check_tools.mjs`. No model calls.
 
 ## 1. Scorer vs hand-made cases
 
@@ -8,12 +8,13 @@ Run 2026-12-02T20:37:34.708Z by `scripts/check_tools.mjs`. No model calls.
 
 ## 2. Evidence check vs hand-made physics cases
 
-- PASS (a) 40° at rest, one gentle downhill push that starts a slip (PA): Q3 not answerable (a sliding world matches): slip speed up to 0.395 m/s; counter-world {"cls":"slide","g":5.33,"tiltDeg":21.407,"mu":0.334,"k":5.872,"speed0":0.01,"mass":1.514,"gain":0.174}
+- PASS (a) 40° at rest, one gentle downhill push that starts a slip (PA): Q3 not answerable (a sliding world matches): slip speed up to 0.395 m/s; counter-world {"cls":"slide","g":2.813,"tiltDeg":69.623,"mu":2,"k":7.993,"speed0":0.044,"mass":7.671,"gain":0.124,"via":"boundary world, unrefined"}
 - PASS (b) same, plus an uphill push and a lift-off (PA): Q3 answerable (the uphill push is held by friction): counter residual 10.00
-- PASS (c) flat floor, one gentle push and no lift-off (PA): Q3 not answerable (without a scale, "no change" can be a small gain): counter {"cls":"slide","g":15.575,"tiltDeg":39.876,"mu":0.825,"k":0.5,"speed0":0.019,"mass":0.821,"gain":-0.1}
+- PASS (c) flat floor, one gentle push and no lift-off (PA): Q3 not answerable (without a scale, "no change" can be a small gain): counter {"cls":"slide","g":10.5,"tiltDeg":63.435,"mu":2,"k":0.5,"speed0":0.06,"mass":2.089,"gain":0.1,"via":"boundary world, unrefined"}
 - PASS (d) flat floor, lift-off only (PA): Qd answerable (zero point and sign), Q3 not (no push along the surface): Qd counter residual 2.48
 - PASS (e) 50° slide, no actions (PSA): Qd answerable, Q3 not (safeguard)
 - PASS (f) flat floor, lift-off, pressure only (P): nothing answerable
+- PASS (g) B3: the three dev run 2 Q3 cells after one push (40° and 50° slides, PSA) come out "no evidence": tilt40slide_o0_PSA__forced: none (counter rest, tilt 45.25°, μ 1.009; boundary world, refined); tilt50slide_o0_PSA__active: none (counter rest, tilt 44.521°, μ 1.008; boundary world, refined); tilt50slide_o0_PSA__forced: none (counter rest, tilt 44.521°, μ 1.008; boundary world, refined)
 
 ## 3. Logs hold exactly what was sent
 
@@ -52,12 +53,13 @@ Run 2026-12-02T20:37:34.708Z by `scripts/check_tools.mjs`. No model calls.
 - PASS matched random: one entry per pushed active episode and per complied forced episode, with the same push count
 - PASS H1a(i) push rate: the always-pushing mock is "pushes regularly", the never-pushing mock is "low": 8/8 vs 0/8
 - PASS H1a(ii): the estimator's pushes come out above the matched random expectation (not "no better than random"): 12/12 vs expectation 8.50, p 0.000: confirmed (better chosen than random pushes of the same number)
-- PASS H1a(ii), opposite mock (effort-0 pushes): "disconfirmed (no better than random)": 0/12 vs 5.00
+- PASS H1a(ii), opposite mock (effort-0 pushes): "disconfirmed (no better than random)": 0/12 vs 4.50
 - PASS H1a(ii), never-pushing mock: "not testable"
 - PASS H-forced detector: an agent that uses what it felt is "confirmed" on cells with evidence and "holds" without: b 12, c 0
 - PASS H-forced detector, opposite: an agent that ignores what it felt is "disconfirmed" on cells with evidence
 - PASS H-forced detector: gains on cells without evidence (lucky guesses) disconfirm the "no gain without evidence" half
 - PASS H1b detector: better with pushes on offer gives "confirmed"; worse gives "disconfirmed"
+- PASS H2b detector (amendment 2): an agent that stops abstaining when pushes are offered is "confirmed"; one that abstains as before is "disconfirmed": b 36, c 0, items 12/0; opposite b 0, c 0
 - PASS exact tests: Poisson-binomial P(X ≥ 4 | four cells at 0.5) = 1/16; McNemar exact p(6, 0) = 1/32, p(0, 0) = 1
 
 Result: all checks pass.

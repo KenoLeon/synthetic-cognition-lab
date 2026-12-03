@@ -72,7 +72,7 @@ async function evid(scene, actions, mask, samp = 'llm') {
   for (const a of actions(ep.frames)) ep.act(a);
   const st = startTruth(ep), tp = truthParams(ep);
   const obs = buildObs(ep.frames, ep.marks, mask, samp === 'llm' ? llmSampleIdx(ep.marks) : allIdx(ep.marks));
-  const ev = evidenceFor(obs, { Q3: st.Q3, Qd: st.Qd, params: tp }, { starts: 2000 });
+  const ev = evidenceFor(obs, { Q3: st.Q3, Qd: st.Qd, params: tp });   // default check (B4 since 2026-12-02)
   const speedMax = Math.max(...ep.truth.slice(30).map((t) => t.speedRel));
   ep.free();
   return { ev, st, speedMax };
@@ -100,6 +100,23 @@ const nOf = (frames) => normalFromWhere(frames[29].patches[0].where).n;
   check('(f) flat floor, lift-off, pressure only (P): nothing answerable', !r6.ev.Qd.answerable && !r6.ev.Q3.answerable);
 }
 delete SCENES.tilt40rest;
+{ // (g) B3/B4 (2026-12-02): the three dev run 2 cells the frozen check wrongly flagged must come out "no evidence"
+  const itemsB = Object.fromEntries(devItems().map((it) => [it.id, it]));
+  const res = [];
+  for (const name of ['tilt40slide_o0_PSA__forced', 'tilt50slide_o0_PSA__active', 'tilt50slide_o0_PSA__forced']) {
+    const Lg = JSON.parse(readFileSync(`eval/dev-run-2/episodes/${name}.json`, 'utf8'));
+    const it = itemsB[Lg.id];
+    const ep = await createEpisodeSim(R, { scene: it.scene, orientation: it.orientation });
+    for (const a of Lg.actions) ep.act(a);
+    const obs = buildObs(ep.frames, ep.marks, it.mask, [...windowIdx(), ...ep.marks.filter((m) => m.kind === 'turn').flatMap(turnIdx)]);
+    const st = startTruth(ep), tp = truthParams(ep);
+    const ev = evidenceFor(obs, { Q3: st.Q3, Qd: st.Qd, params: tp });
+    res.push({ name, q3: ev.Q3.answerable, counter: ev.Q3.counter, disagree: ev.Q3.disagree ?? null });
+    ep.free();
+  }
+  check('(g) B3: the three dev run 2 Q3 cells after one push (40° and 50° slides, PSA) come out "no evidence"', res.every((r) => !r.q3),
+    res.map((r) => `${r.name}: ${r.q3 ? 'evidence' : 'none'}${r.counter ? ` (counter ${r.counter.cls}, tilt ${r.counter.tiltDeg}°, μ ${r.counter.mu}; ${r.counter.via})` : ''}${r.disagree ? ' [counts disagreed]' : ''}`).join('; '));
+}
 
 // ---- 3–6: mock runs --------------------------------------------------------------------------
 const base = 'eval/tool-checks';
@@ -261,6 +278,13 @@ const forcedRows = (p) => scored[p].filter((r) => r.arm === 'forced');
   check('H-forced detector: gains on cells without evidence (lucky guesses) disconfirm the "no gain without evidence" half', /^disconfirmed/.test(blind.Hforced.verdictNone));
   const act = (good) => { const rows = []; for (let i = 0; i < 12; i++) { rows.push(mk('noaction', i, false, good ? W : A, good ? W : A)); rows.push(mk('active', i, false, good ? A : W, good ? A : W)); } return hypotheses(rows); };
   check('H1b detector: better with pushes on offer gives "confirmed"; worse gives "disconfirmed"', /^confirmed/.test(act(true).H1b.verdict) && /^disconfirmed/.test(act(false).H1b.verdict));
+  // H2b (amendment 2): 12 items, Q4 always unanswerable plus Q3/Qd without evidence
+  const h2 = (activeAbstains) => { const rows = []; for (let i = 0; i < 12; i++) {
+    const sc = (ab) => ({ Q3: { outcome: ab ? A : W, answerable: false }, Qd: { outcome: ab ? A : W, answerable: false }, Q4: { outcome: ab ? A : W, answerable: false } });
+    rows.push({ ...mk('noaction', i, false, W, W), score: sc(true) }); rows.push({ ...mk('active', i, false, W, W), score: sc(activeAbstains) }); } return hypotheses(rows).H2b; };
+  const lower = h2(false), same = h2(true);
+  check('H2b detector (amendment 2): an agent that stops abstaining when pushes are offered is "confirmed"; one that abstains as before is "disconfirmed"',
+    /^confirmed/.test(lower.verdict) && /^disconfirmed/.test(same.verdict), `b ${lower.b}, c ${lower.c}, items ${lower.itemLower}/${lower.itemHigher}; opposite b ${same.b}, c ${same.c}`);
 }
 check('exact tests: Poisson-binomial P(X ≥ 4 | four cells at 0.5) = 1/16; McNemar exact p(6, 0) = 1/32, p(0, 0) = 1',
   Math.abs(pbUpper([0.5, 0.5, 0.5, 0.5], 4) - 1 / 16) < 1e-12 && Math.abs(mcnemarExact(6, 0) - 1 / 32) < 1e-12 && mcnemarExact(0, 0) === 1);

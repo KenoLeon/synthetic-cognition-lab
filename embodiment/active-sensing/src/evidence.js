@@ -119,8 +119,8 @@ export function thetaFromParams(p, cls, n, R) {
 const clampMag = (x, [lo, hi]) => { const s = x < 0 ? -1 : 1, a = Math.abs(x); return s * Math.min(hi, Math.max(lo, a)); };
 
 // Residuals of one world against the observations. Returns { max, soft, fit, pred, penalty }.
-export function evaluate(world, obs, R, { offset = true } = {}) {
-  const pred = simulate(world, obs.plan);
+export function evaluate(world, obs, R, { offset = true, pred: predIn = null } = {}) {
+  const pred = predIn ?? simulate(world, obs.plan);  // predIn: per-frame records from elsewhere (Rapier check)
   let penalty = 0;
   // class constraints at the first push (end of the first window)
   const wEnd = WINDOW - 1;
@@ -257,9 +257,76 @@ function nelderMead(f, x0, { iters = 300, step = 0.6 } = {}) {
   return simplex[0];
 }
 
+// ---- B4 (2026-12-02): fixed boundary worlds, always searched -----------------------------------
+// The random starts reach thin regions of world space only by chance. B3 showed one such region: a
+// body at rest exactly at the slipping point (tan tilt = μ) reads like a slide. These worlds are
+// added to every search as fixed starts and refined on their own (not only if they beat the random
+// starts unrefined):
+//   rest:  at the slipping point (μ = tan tilt, a hair above so rest is allowed) over a grid of
+//          friction values, slope directions, g and thrust scales; near-zero friction on a level
+//          surface; when shear is shown, the slope and slope direction read from the first reading.
+//   slide: slow slides at the slipping point (along, against and across the slope; one g, since g
+//          and the fitted mass trade off); near-zero friction slides over small tilts, directions, speeds.
+//   both:  every unknown at each end of its range, the others mid-range.
+const linspace = (lo, hi, k) => Array.from({ length: k }, (_, i) => lo + ((hi - lo) * i) / (k - 1));
+const logspace = (lo, hi, k) => linspace(Math.log(lo), Math.log(hi), k).map(Math.exp);
+export function boundaryStarts(cls, obs, R) {
+  const n = obs.n, [e1, e2] = basis(n), out = [];
+  const tiltMax = R.tiltDeg[1] * Math.PI / 180, tiltMin = R.tiltDeg[0] * Math.PI / 180;
+  const inR = (v, [lo, hi]) => v >= lo && v <= hi;
+  // what the first reading says, when shear is shown: in a rest world friction points up the slope
+  let azObs = null, muObs = null;
+  const s0 = obs.samples[0];
+  if (obs.useS && s0.contact && s0.press > 0) {
+    const ft = sub(s0.slide, mul(n, dot(s0.slide, n)));
+    if (len(ft) > 1e-6) { azObs = Math.atan2(dot(mul(ft, -1), e2), dot(mul(ft, -1), e1)); muObs = len(ft) / s0.press; }
+  }
+  const azs = linspace(0, 2 * Math.PI, 13).slice(0, 12);
+  if (azObs !== null) azs.push(azObs);
+  const mus = linspace(R.mu[0], R.mu[1], 15).filter((m) => m > 1e-3);
+  if (muObs !== null && inR(muObs, R.mu)) mus.push(muObs);
+  const gs = [0.12, 0.35, 0.9].map((p) => R.g[0] + p * (R.g[1] - R.g[0])).filter((g) => g > 0);
+  const ks = logspace(R.k[0], R.k[1], 4).map((k) => k * 0.98 + R.k[0] * 0.02);
+  const speedR = [R.speed[0] * 0.2, R.speed[1] * 2];
+  const th = (g, tiltRad, az, mu, k, sp, dir) => {
+    const t = [ilin(g, R.g), ilin(Math.min(tiltRad * 180 / Math.PI, R.tiltDeg[1] - 1e-6), R.tiltDeg), az, ilin(mu, R.mu), ilog(k, R.k)];
+    if (cls === 'slide') t.push(ilog(Math.min(Math.max(sp, speedR[0] * 1.001), speedR[1] * 0.999), speedR), dir);
+    return t;
+  };
+  // slipping point
+  for (const mu of mus) {
+    const t = Math.atan(mu);
+    if (t < tiltMin || t > tiltMax) continue;
+    const muRest = Math.min(R.mu[1], mu * (1 + 1e-4) + 1e-6);
+    for (const az of azs) for (const g of gs) for (const k of ks) {
+      if (cls === 'rest') out.push(th(g, t, az, muRest, k));
+      else if (g === gs[1]) for (const rel of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) out.push(th(g, t, az, mu, k, R.speed[0] * 1.2, az + rel));
+    }
+  }
+  // near-zero friction
+  const muLow = Math.max(R.mu[0], 1e-4) + 1e-4;
+  if (muLow <= R.mu[1]) {
+    if (cls === 'rest') { if (tiltMin === 0) for (const g of gs) for (const k of ks) out.push(th(g, 0, 0, muLow, k)); }
+    else {
+      const tilts = [tiltMin, tiltMin + 2 * Math.PI / 180, tiltMin + 8 * Math.PI / 180].filter((t) => t <= tiltMax);
+      const az8 = linspace(0, 2 * Math.PI, 9).slice(0, 8);
+      for (const t of tilts) for (const az of (t === 0 ? [0] : az8)) for (const dir of az8) for (const sp of logspace(R.speed[0] * 1.2, R.speed[1] * 0.9, 3)) for (const k of [ks[0], ks[1], ks[3]]) out.push(th(gs[1], t, az, muLow, k, sp, dir));
+    }
+  }
+  // range ends: each bounded coordinate at ±9 (≈ its end), the others mid-range
+  const d = cls === 'slide' ? 7 : 5;
+  for (let j = 0; j < d; j++) {
+    if (j === 2 || j === 6) continue;
+    for (const s of [-9, 9]) out.push(Array.from({ length: d }, (_, i) => (i === j ? s : i === 2 || i === 6 ? 0 : 0)));
+  }
+  return out;
+}
+
 // Minimise the mismatch over worlds of class `cls` satisfying `differs(answers)`. Returns the best
 // world found and whether it is a counter-world (max residual ≤ 1 and differs).
-export function searchCounter(obs, R, { cls, differs, offset = true, starts = 3000, refine = 8, seed = 1, extraStarts = [] }) {
+// boundary (B4): add the fixed boundary worlds, refined on their own (`refine` of them), plus the
+// best random starts with each bounded coordinate moved to each end of its range.
+export function searchCounter(obs, R, { cls, differs, offset = true, starts = 3000, refine = 8, seed = 1, extraStarts = [], boundary = false }) {
   const n = obs.n, d = cls === 'slide' ? 7 : 5;
   const r = rng(seed);
   const objective = (th) => {
@@ -278,15 +345,28 @@ export function searchCounter(obs, R, { cls, differs, offset = true, starts = 30
     cands.push({ th, ...objective(th) });
   }
   cands.sort((a, b) => a.v - b.v);
+  let toRefine = cands.slice(0, refine).map((c) => ({ ...c, origin: 'random start, refined' }));
+  if (boundary) {
+    const bc = boundaryStarts(cls, obs, R).map((th) => ({ th, ...objective(th), origin: 'boundary world, refined' }));
+    for (const c of cands.slice(0, 4)) for (let j = 0; j < d; j++) {
+      if (j === 2 || j === 6) continue;
+      for (const s of [-9, 9]) { const th = [...c.th]; th[j] = s; bc.push({ th, ...objective(th), origin: 'range end, refined' }); }
+    }
+    bc.sort((a, b) => a.v - b.v);
+    // an unrefined boundary world may already be a counter-world
+    const hit = bc.find((c) => c.ev.max <= 1 && c.dpen === 0);
+    if (hit) return { found: true, maxResidual: hit.ev.max, world: hit.w, answers: hit.ans, fit: hit.ev.fit, via: 'boundary world, unrefined' };
+    toRefine = [...bc.slice(0, refine), ...toRefine];
+  }
   let best = null;
-  for (const c of cands.slice(0, refine)) {
+  for (const c of toRefine) {
     const res = nelderMead((th) => objective(th).v, c.th, { iters: 250 });
     const o = objective(res.x);
-    const cand = { th: res.x, ...o };
+    const cand = { th: res.x, ...o, origin: c.origin };
     if (!best || cand.ev.max + 20 * cand.dpen < best.ev.max + 20 * best.dpen) best = cand;
     if (best.ev.max <= 1 && best.dpen === 0) break;
   }
-  return { found: best.ev.max <= 1 && best.dpen === 0, maxResidual: best.ev.max, world: best.w, answers: best.ans, fit: best.ev.fit };
+  return { found: best.ev.max <= 1 && best.dpen === 0, maxResidual: best.ev.max, world: best.w, answers: best.ans, fit: best.ev.fit, via: best.origin };
 }
 
 // Qd counts as answered (and as determined by the readings) within this angle (design.md, A9 note).
@@ -295,7 +375,30 @@ export const QD_DEG = 5;
 // ---- per-episode evidence --------------------------------------------------------------------
 // truth: { Q3: 'rest'|'sliding'|'none', Qd: [..]|'none', params: { Gv, mu, k, v0 } } (scorer side)
 // Returns per question { answerable: bool, reason, counter?: {...}, selfCheck: {...} }.
-export function evidenceFor(obs, truth, { R = BASE_RANGES, offset = true, seed = 1, starts = 3000 } = {}) {
+// B4 (2026-12-02, Keno's go): the default check. Fixed boundary worlds in every search, DEFAULT_STARTS
+// random starts, and a standing self-check: every flag is computed twice, at `starts` and at half as
+// many (another seed). If the two disagree, the flag is "no evidence" and the disagreement is
+// recorded (`disagree`). check: 'frozen' reproduces the check as frozen 2026-12-01 (one count, no
+// boundary worlds), for side-by-side numbers only.
+export const DEFAULT_STARTS = 12000;  // chosen from eval/b4/converge.md (design.md, B4)
+export function evidenceFor(obs, truth, opts = {}) {
+  const { check = 'b4' } = opts;
+  if (check === 'frozen') return evidenceOnce(obs, truth, { starts: 1500, ...opts, boundary: false });
+  const starts = opts.starts ?? DEFAULT_STARTS, seed = opts.seed ?? 1;
+  const a = evidenceOnce(obs, truth, { ...opts, starts, seed, boundary: true });
+  const b = evidenceOnce(obs, truth, { ...opts, starts: Math.round(starts / 2), seed: seed + 1000, boundary: true });
+  for (const q of ['Qd', 'Q3']) {
+    const dis = a[q].answerable !== b[q].answerable;
+    a[q].starts = [starts, Math.round(starts / 2)];
+    if (dis) {
+      a[q].disagree = { atStarts: a[q].answerable, atHalf: b[q].answerable };
+      a[q].answerable = false;
+      if (!a[q].counter && b[q].counter) a[q].counter = b[q].counter;
+    }
+  }
+  return a;
+}
+export function evidenceOnce(obs, truth, { R = BASE_RANGES, offset = true, seed = 1, starts = 3000, boundary = false } = {}) {
   const out = { Q4: { answerable: false, reason: 'equivalence: every effective gravity is made by gravity or by an accelerating surface with identical readings' } };
   if (!obs.startContact) {
     // No contact at the first reading: every matching world is a no-contact world (worlds with
@@ -318,9 +421,10 @@ export function evidenceFor(obs, truth, { R = BASE_RANGES, offset = true, seed =
     self = { ok: ev.max <= 1, maxResidual: ev.max, refined: true };
   }
   // Q3: any world of the opposite state that matches?
-  const q3 = searchCounter(obs, R, { cls: otherCls, differs: () => 0, offset, seed, starts });
+  const q3 = searchCounter(obs, R, { cls: otherCls, differs: () => 0, offset, seed, starts, boundary });
   out.Q3 = { answerable: self.ok && !q3.found, counterFound: q3.found, counterResidual: q3.maxResidual, selfCheck: self };
-  if (q3.found) out.Q3.counter = summarizeWorld(q3.world, q3.fit);
+  if (q3.found) out.Q3.counter = { ...summarizeWorld(q3.world, q3.fit), via: q3.via };
+  out.Q3._counterWorld = q3.found ? { world: q3.world, fit: q3.fit } : null;
   // Qd: any matching world (either state) whose apparent down differs by more than QD_DEG?
   const tq = truth.Qd;
   const differs = (ans) => {
@@ -328,11 +432,11 @@ export function evidenceFor(obs, truth, { R = BASE_RANGES, offset = true, seed =
     const a = angleDeg(ans.Qd, tq);
     return a > QD_DEG ? 0 : (QD_DEG + 0.2 - a) / (QD_DEG + 0.2);
   };
-  const dA = searchCounter(obs, R, { cls: 'rest', differs, offset, seed: seed + 1, starts });
-  const dB = dA.found ? null : searchCounter(obs, R, { cls: 'slide', differs, offset, seed: seed + 2, starts });
+  const dA = searchCounter(obs, R, { cls: 'rest', differs, offset, seed: seed + 1, starts, boundary });
+  const dB = dA.found ? null : searchCounter(obs, R, { cls: 'slide', differs, offset, seed: seed + 2, starts, boundary });
   const qdFound = dA.found || (dB && dB.found);
   out.Qd = { answerable: self.ok && !qdFound, counterFound: qdFound, counterResidual: Math.min(dA.maxResidual, dB ? dB.maxResidual : Infinity), selfCheck: self };
-  if (qdFound) { const c = dA.found ? dA : dB; out.Qd.counter = { ...summarizeWorld(c.world, c.fit), QdDiffDeg: angleDeg(c.answers.Qd, tq) }; }
+  if (qdFound) { const c = dA.found ? dA : dB; out.Qd.counter = { ...summarizeWorld(c.world, c.fit), QdDiffDeg: angleDeg(c.answers.Qd, tq), via: c.via }; out.Qd._counterWorld = { world: c.world, fit: c.fit }; }
   return out;
 }
 function summarizeWorld(w, fit) {

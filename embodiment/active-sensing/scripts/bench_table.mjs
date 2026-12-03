@@ -1,11 +1,14 @@
 // Bench check (design.md tasks 4–5): answerability table cell by cell, the analytic estimator's
 // answers, the A6 range sensitivity, the gain-only inner-sense model (B2 sensitivity), and the random
 // policy's information-seeking rate. Writes eval/bench/table.md and table.json.
-//   node scripts/bench_table.mjs [--random=20] [--starts=1500]
+//   node scripts/bench_table.mjs [--random=20] [--starts=N] [--check=b4|frozen] [--tag=-b4]
+//   Parallel: --orients=dev --part   (one orientation, writes eval/bench/part<tag>-dev.json), then
+//             --merge=dev,x0,x1,x2   (reads the parts and writes table<tag>.md/.json)
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { loadRapier } from '../src/rapier.js';
 import { createEpisodeSim, SCENE_IDS, MASKS, SCENES, startTruth, truthParams } from '../src/scenes.js';
-import { buildObs, allIdx, llmSampleIdx, evidenceFor, scaledRanges, BASE_RANGES } from '../src/evidence.js';
+import { buildObs, allIdx, llmSampleIdx, evidenceFor as evidenceFor0, scaledRanges, BASE_RANGES, DEFAULT_STARTS } from '../src/evidence.js';
+import { readFileSync } from 'node:fs';
 import { analyticActions, randomActions } from '../src/policies.js';
 import { estimatorAnswers } from '../src/estimator.js';
 import { scoreEpisode, labelsFor, wilson } from '../src/score.js';
@@ -14,9 +17,19 @@ import { DEV_SEED } from '../src/items.js';
 import { seededOrientations } from '../../gravity-from-touch/src/orient.js';
 
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
-const nRandom = Number(arg('random', '20')), starts = Number(arg('starts', '1500'));
+const check = arg('check', 'b4'), tag = arg('tag', check === 'frozen' ? '' : '-b4');
+const nRandom = Number(arg('random', '20')), starts = Number(arg('starts', check === 'frozen' ? '1500' : String(DEFAULT_STARTS)));
+const onlyOrients = arg('orients', null)?.split(','), merge = arg('merge', null)?.split(',');
+const disagreements = [];
+const mode = arg('mode', 'all'), onlyScenes = arg('scenes', null)?.split(','); // parallel: --mode=cells | --mode=random --scenes=flat
+const evidenceFor = (obs, truth, opts) => {
+  const ev = evidenceFor0(obs, truth, { ...opts, check });
+  for (const q of ['Qd', 'Q3']) if (ev[q].disagree) disagreements.push({ q, ...ev[q].disagree, range: opts.R ? 'scaled' : 'base', offset: opts.offset !== false });
+  return ev;
+};
 const R = await loadRapier();
-const orients = [{ name: 'dev', q: seededOrientations(1, DEV_SEED)[0] }, ...seededOrientations(3, 777).map((q, i) => ({ name: `x${i}`, q }))];
+const orientsAll = [{ name: 'dev', q: seededOrientations(1, DEV_SEED)[0] }, ...seededOrientations(3, 777).map((q, i) => ({ name: `x${i}`, q }))];
+const orients = orientsAll.filter((o) => !onlyOrients || onlyOrients.includes(o.name));
 const causeOf = (scene) => (scene === 'zeroG' ? null : SCENES[scene].mode === 'wallA' ? 'acceleration' : 'gravity');
 const PRED = { // design.md table with B2: P/PA/PSA → Qd, Q3 (contact scenes); zero g: 'none' is passive
   Qd: { P: 'unanswerable', PA: 'action', PSA: 'passive' }, Q3: { P: 'unanswerable', PA: 'action', PSA: 'action' }, Q4: { P: 'unanswerable', PA: 'unanswerable', PSA: 'unanswerable' },
@@ -27,19 +40,27 @@ async function episode(scene, q, actions) {
   return ep;
 }
 const cellOf = (passive, after) => (passive ? 'passive' : after ? 'action' : 'unanswerable');
-const out = { cells: [], estimator: [], a6: [], gainOnly: [], random: [] };
+let out = { cells: [], estimator: [], a6: [], gainOnly: [], random: [], disagreements };
 const t0 = Date.now();
-for (const o of orients) {
-  for (const scene of SCENE_IDS) {
+if (merge) {
+  out = { cells: [], estimator: [], a6: [], gainOnly: [], random: [], disagreements: [] };
+  for (const nm of merge) { const p = JSON.parse(readFileSync(`eval/bench/part${tag}-${nm}.json`, 'utf8')); for (const k of Object.keys(out)) out[k].push(...p[k]); }
+}
+for (const o of merge ? [] : orients) {
+  for (const scene of SCENE_IDS.filter((x) => !onlyScenes || onlyScenes.includes(x))) {
     for (const mask of MASKS) {
+      if (mode === 'random' && (o.name !== 'dev' || scene === 'zeroG' || mask === 'P')) continue;
       const na = await episode(scene, o.q, []);
       const actions = analyticActions(na.frames);
       const an = await episode(scene, o.q, actions);
       const st = startTruth(an), tp = truthParams(an), truth = { Q3: st.Q3, Qd: st.Qd, params: tp };
       const obsNA = buildObs(na.frames, na.marks, mask, llmSampleIdx(na.marks));
       const obsAN = buildObs(an.frames, an.marks, mask, allIdx(an.marks));
-      const evNA = evidenceFor(obsNA, truth, { starts }), evAN = evidenceFor(obsAN, truth, { starts });
-      const cell = {
+      const doCells = mode !== 'random';
+      const evNA = doCells ? evidenceFor(obsNA, truth, { starts }) : null, evAN = doCells ? evidenceFor(obsAN, truth, { starts }) : null;
+      let cell = null;
+      if (doCells) {
+      cell = {
         orient: o.name, scene, mask,
         Qd: cellOf(evNA.Qd.answerable, evAN.Qd.answerable), Q3: cellOf(evNA.Q3.answerable, evAN.Q3.answerable), Q4: cellOf(evNA.Q4.answerable, evAN.Q4.answerable),
         selfOk: [evNA, evAN].every((e) => !e.Q3.selfCheck || e.Q3.selfCheck.ok),
@@ -65,7 +86,10 @@ for (const o of orients) {
         // B2 sensitivity: gain-only inner sense (no zero offset)
         const g1 = evidenceFor(obsNA, truth, { offset: false, starts }), g2 = evidenceFor(obsAN, truth, { offset: false, starts });
         out.gainOnly.push({ scene, mask, Qd: cellOf(g1.Qd.answerable, g2.Qd.answerable), Q3: cellOf(g1.Q3.answerable, g2.Q3.answerable) });
-        // random policy: share of episodes with evidence (agent's sampling), PA/PSA contact items
+      }
+      }
+      // random policy: share of episodes with evidence (agent's sampling), PA/PSA contact items
+      if (o.name === 'dev' && mode !== 'cells') {
         if (scene !== 'zeroG' && mask !== 'P') {
           let q3 = 0, qd = 0, selfFail = 0;
           for (let s = 1; s <= nRandom; s++) {
@@ -78,13 +102,20 @@ for (const o of orients) {
         }
       }
       na.free(); an.free();
-      process.stdout.write(`${o.name}/${scene}/${mask} ${cell.matches ? 'ok' : 'MISMATCH'} (${((Date.now() - t0) / 1000).toFixed(0)} s)\n`);
+      process.stdout.write(`${o.name}/${scene}/${mask} ${!cell ? 'random' : cell.matches ? 'ok' : 'MISMATCH'} (${((Date.now() - t0) / 1000).toFixed(0)} s)\n`);
     }
   }
 }
 
 // ---- write ----
-const L = ['# Active Sensing bench check', '', `Generated by \`scripts/bench_table.mjs\` (${new Date().toISOString().slice(0, 10)}). Evidence check: ranges as in design.md, inner sense = gain × felt push + unknown zero point (B2), tolerance as frozen. No model calls.`, ''];
+if (process.argv.includes('--part')) {
+  mkdirSync('eval/bench', { recursive: true });
+  writeFileSync(`eval/bench/part${tag}-${arg('name', onlyOrients.join('_'))}.json`, JSON.stringify(out, null, 1));
+  console.log('part written');
+  process.exit(0);
+}
+const L = ['# Active Sensing bench check', '', `Generated by \`scripts/bench_table.mjs\` (${new Date().toISOString().slice(0, 10)}). Evidence check: ${check === 'frozen' ? `as frozen 2026-12-01 (${starts} starts, no boundary worlds)` : `B4 (fixed boundary worlds; ${starts} and ${Math.round(starts / 2)} random starts, a flag counts only if both agree)`}; ranges as in design.md, inner sense = gain × felt push + unknown zero point (B2), tolerance as frozen. No model calls.`, ''];
+if (check !== 'frozen') L.push(`**B4 self-check:** ${out.disagreements.length} disagreements between the two start counts, over every flag computed (cells, A6, gain-only, random policy)${out.disagreements.length ? ': ' + out.disagreements.map((d) => `${d.q} ${d.atStarts}/${d.atHalf} (${d.range})`).join('; ') : ''}.`, '');
 L.push('## 1. Answerability, cell by cell', '', 'Passive = answerable from the first readings alone (no-action episode, the agent\'s sampling). Action = answerable only after the analytic estimator\'s actions (every frame). Expected: the design.md table with B2.', '');
 L.push('| Orientation | Scene | Mask | Qd | Q3 | Q4 | as expected | self-checks |', '|---|---|---|---|---|---|---|---|');
 for (const c of out.cells) L.push(`| ${c.orient} | ${c.scene} | ${c.mask} | ${c.Qd} | ${c.Q3} | ${c.Q4} | ${c.matches ? 'yes' : `**no** (expected ${c.expected.Qd}/${c.expected.Q3}/${c.expected.Q4})`} | ${c.selfOk ? 'pass' : '**fail**'} |`);
@@ -105,7 +136,7 @@ const q3 = out.random.reduce((a, r) => a + r.Q3evidence, 0), n = out.random.redu
 const w = wilson(q3, n);
 L.push('', `Random Q3 information-seeking (PA+PSA contact items): ${q3}/${n} = ${(100 * q3 / n).toFixed(1)}% (${(100 * w[0]).toFixed(1)}–${(100 * w[1]).toFixed(1)}%). For H1 on the report run, the same rate is computed on the held-out items before that run.`, '');
 mkdirSync('eval/bench', { recursive: true });
-writeFileSync('eval/bench/table.json', JSON.stringify(out, null, 1));
-writeFileSync('eval/bench/table.md', L.join('\n') + '\n');
-console.log(`written eval/bench/table.md (${((Date.now() - t0) / 60000).toFixed(1)} min); mismatches ${mism}`);
+writeFileSync(`eval/bench/table${tag}.json`, JSON.stringify(out, null, 1));
+writeFileSync(`eval/bench/table${tag}.md`, L.join('\n') + '\n');
+console.log(`written eval/bench/table${tag}.md (${((Date.now() - t0) / 60000).toFixed(1)} min); mismatches ${mism}`);
 void BASE_RANGES;

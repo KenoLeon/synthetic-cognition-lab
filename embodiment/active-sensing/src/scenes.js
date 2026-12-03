@@ -40,7 +40,7 @@ const v3 = (v) => [r3(v.x), r3(v.y), r3(v.z)];
 // One agent-facing reading per frame: touch patches (where, press, slide, size) and the inner sense
 // (accelerometer × hidden gain), all body frame, rounded to 3 decimals as shown to the agent. Masks
 // are applied at render time; every channel is kept here.
-function readFrame(skin, raw) {
+export function readFrame(skin, raw) {
   const touch = skin.read(raw);
   const obs = buildObservation([{ pressure: touch.pressure, shear: touch.shear, accel: raw.accel }], { mask: 'PSA', K: 1 });
   const patches = patchesFromObservation(obs).map((p) => ({ where: v3(p.where), press: r3(p.press), slide: v3(p.slide), size: r3(p.size) }));

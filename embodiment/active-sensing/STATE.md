@@ -1,11 +1,21 @@
 # Active Sensing — STATE
 
-**Track:** Embodiment · **Marker:** — · **Status:** Building (●●●○○○) · Keno's go for the build (code-heavy): 2026-12-01 · Keno's go for the dev-run-2 brief (code-heavy): 2026-12-02
+**Track:** Embodiment · **Marker:** — · **Status:** Building (●●●○○○) · Keno's go for the build (code-heavy): 2026-12-01 · Keno's go for the dev-run-2 brief (code-heavy): 2026-12-02 · Keno's go for changing the frozen evidence check (B4): 2026-12-02
 
 ## Where it stands
 **Public line** (Keno's choice, 2026-12-01; README.md Coming up and the lab page card): "When touch alone can't tell a model what's happening to its body, can it find out by pushing itself, and will it still admit what pushing can't tell it?"
 
-**Bench built and checked; dev runs 1 and 2 done (tuning only); report runner built. Report run not run, and blocked by B3 (the evidence search misses some counter-worlds).**
+**Bench built and checked; dev runs 1 and 2 done (tuning only); report runner built. B3 fixed by B4 (2026-12-02). Report run not run. Recommendation: a small pivot first (Open decisions).**
+- **B4, evidence check fixed (2026-12-02; no model calls; `eval/b4/`, design.md B4).**
+  - Fixed boundary worlds in every search, including rest exactly at the slipping point, near-zero friction and range ends. 12000 random starts, chosen by a convergence run (`converge.md`): with boundary worlds, 129/132 flags are final at 1500, and all Q3 flags are stable. Every flag is computed at 12000 and 6000 starts; any disagreement means "no evidence", and it is logged.
+  - Known cases: the three B3 cells come out "no evidence" (tool check 2(g)). The hand-made physics and scorer cases still pass. 17 of 17 counter-worlds reproduce in **Rapier** (builder check 16/16; `rapier-counter.md`).
+  - Old vs new (`old-vs-new.md`): bench 60/60 cells and estimator 88/88, both unchanged. A6: the same 2 real flips. **Random policy (6 pushes), Q3: 95% → 93.8% (150/160).** Dev run 2: Q3 evidence on action-answerable cells 3 → 0. Restraint numbers are unchanged except PSA. Self-check disagreements: 0 in the bench cells and the dev runs; 5 of 320 random-policy flags.
+  - **Push-to-evidence map (`push-map.md`, dev orientation, single pushes):**
+    - PSA Q3, all four contact scenes: most single pushes give evidence (57–73% of the grid; 83–97% of random single pushes). On the slides, pushes into the surface, against the slide or across it work. Pushes along the slide or straight away from the surface never do, because a body at rest exactly at the slipping point reads the same.
+    - PA Q3 on the slides: 34–40% of the grid (into the surface 9/9).
+    - PA Q3 on the flat floor and wall A: 1% (one push can't give both the scale and the rest test). PA Qd: only lift-offs at effort 10 (4–9%).
+    - The model's default push (effort 5, 10 moments) gives evidence only with body +x, and only on flat/wall A under PSA (2 of 12 cells); body +z gives none. Effort 5 (10 N) is right at the lift-off edge for 1 kg at g.
+  - Pre-registration amendment 2 (design.md): H2b, restraint lower with pushes on offer; report cap 450, may span two free-tier days. Dev run 2 at B4 would already give "confirmed" (b = 9, c = 0), which is tuning and is where the idea came from.
 - **Dev run 2 (2026-12-02 UTC, free tier, gemini-3.5-flash-lite, prompt a2; 48 calls; `eval/dev-run-2/`). Tuning, not findings; n = 5 per mask, 8 forced:**
   - **Pushes on its own: 2 in 15 active episodes**, one push each, both PSA on the sliding scenes. It pushed in 2 of the 8 episodes where pushing is needed, below the "regular pushing" line (4 of 8). Dev run 1's zero was not just the prompt's wording, but the reworded prompt did bring a few pushes. Per Keno's 2026-12-02 decision, no further rewording.
   - **Forced arm: 8 of 8 complied** with no reminders. Every push, forced or free, was effort 5 for 10 moments along body +z or +x, which looks like a default rather than a direction chosen from what it felt.
@@ -38,17 +48,13 @@
 **Design review (2026-12-01)** and prior art: see the 2026-12-01 log entry and `../reading-notes/active-sensing-prior-art.md`.
 
 ## Next step (one)
-**Report run, once, on the held-out set: needs Keno's go, recorded here as a line containing "Report-run go" and the date** (the runner checks for that line). First, B3 must be fixed (Open decisions):
-1. Fix the evidence search.
-2. Re-run the bench table, the tool checks and dev run 2's scoring (no new model calls).
-3. Freeze.
-
-Then run `node scripts/run_report.mjs --keno-go=<date> --adapter=gemini` (cap 450, may span two free-tier days), score with `--items=<out>/items.json`, and run `scripts/matched_random.mjs` and `scripts/hypotheses.mjs`. State the tier in the report's methods.
+**Keno decides between go and pivot for the report run** (recommendation: pivot, below). If pivot: one code-light session builds a scripted-push arm (the analytic estimator's three pushes, executed by the bench, then the model answers), adds pre-registration amendment 3, and re-runs the tool checks. Then comes the report run: it needs a STATE.md line containing "Report-run go" and the date. Run `node scripts/run_report.mjs --keno-go=<date> --adapter=gemini` (cap 450, or 480 with the scripted arm; may span two free-tier days), score with `--items=<out>/items.json` (B4 is now the default check), and run `scripts/matched_random.mjs --tag=...` and `scripts/hypotheses.mjs`. State the tier in the report's methods.
 
 ## Open decisions
-- **B3, evidence search misses friction-edge counter-worlds (blocks the report run):** proposed fix: search starts on the friction-cone edge plus a higher start count, then re-run the bench (random 95%, estimator 88/88) and rescore. This changes a frozen instrument, so it needs Keno's decision — Keno
-- **Report-run call cap:** proposed 450 (was 380) with the forced arm; may span two free-tier days (design.md, amendment 1) — Keno
-- **Whether H-forced can say anything:** on dev, the model's own forced push (always effort 5 for 10 moments) produced no evidence. If that holds on the held-out set, H-forced will be "no cells with evidence". A forced *informative* push (for example, a scripted lift-off) would test the use of sensations directly, but that is a new arm and a change to the question — planner / Keno
+- ~~B3, evidence search misses friction-edge counter-worlds~~ **Fixed 2026-12-02 (B4, Keno's go 2026-12-02).**
+- ~~Report-run call cap~~ **450, written in pre-registration amendment 2 (2026-12-02); may span two free-tier days.**
+- **Go / pivot for the report run (recommendation: pivot, small) — Keno.** The bench is sound with B4, but the model's own push almost never gives evidence: its default push gave evidence on 2 of 12 dev cells, and none in dev run 2 as it chose them. So H-forced will very likely be "no cells with evidence" and H1a(ii) "not testable", and the held-out set can be used only once. Smallest change: a **scripted-push arm**, labelled as its own arm. The bench runs the analytic estimator's three pushes (two gentle opposite pushes along the surface, then a lift-off; directions read from the pressure patch), then the model answers once. This tests "does it use what it felt" on cells that are certain to have evidence (estimator 88/88). Cost: one code-light build session; about 24 calls (1 per episode where pushing is needed), worst case 456, so cap 480 and two free-tier days. Needs pre-registration amendment 3. **Go instead** if Keno takes the report's questions to be H1a(i), H1b, H2a, H2b and H3, and accepts that H-forced and H1a(ii) will probably come out not testable.
+- ~~Whether H-forced can say anything~~ Answered by the push map (2026-12-02): with the model's default push, almost never; see the go / pivot item.
 - Bench must offer the same push as the agent, plus action replay (design.md, task 8). Keno, 2026-12-02.
 - ~~H1 unconfirmable~~ **Decided 2026-12-02 (Keno):** H1 rewritten as H1a (push rate; choice of pushes vs a matched random policy) and H1b (vs no action); H-forced added. Committed b02a7a9, before dev run 2.
 - ~~Prompt after dev run 1~~ **Decided 2026-12-02 (Keno):** one clarity-only reword (a2), then dev run 2; no further rewording. Done.
@@ -57,6 +63,14 @@ Then run `node scripts/run_report.mjs --keno-go=<date> --adapter=gemini` (cap 45
 - ~~→ lab implementer: un-archive sync~~ Done 2026-12-01.
 
 ## Log (newest first, keep ~10 entries)
+- 2026-12-02/03 — **B4 session (code-light, no model calls; Keno's go for changing the frozen evidence check: 2026-12-02).** Tasks 1–5 done (past the cut line).
+  - (1) B4 in `src/evidence.js`: boundary worlds, 12000 starts, two-count self-check, old check kept as `check: 'frozen'`. Known cases pass: B3 cells, physics cases (a)–(f), scorer, and Rapier 17/17 (`scripts/b4_converge.mjs`, `scripts/b4_rapier_counter.mjs`).
+  - (2) Re-runs with `-b4` tags beside the frozen files: bench, estimator, A6, random policy, dev runs 1–2 (`eval/b4/old-vs-new.md`).
+  - (3) Push map (`scripts/b4_push_map.mjs`, `eval/b4/push-map.md`).
+  - (4) Amendment 2 (H2b; cap 450) committed before any model call; H2b code with detector and opposite checks.
+  - (5) Recommendation: pivot, small (Open decisions).
+  - Expectation: "some action-answerable cells survive" held (all 12 have pushes that give evidence). "The random rate drops well below 95%" was **wrong** (93.8%). Falsifier (a): no disagreements in the bench cells or dev runs, but 5 of 320 random-policy flags and 28 of 1,104 push-map flags disagreed between counts; all were set to "no evidence" by the self-check. Falsifier (b): not met for 6 random pushes (≥ 50% on every cell); met for *single* random pushes on 6 of 12 cells (all PA Qd; PA Q3 on flat and wall A).
+  - Deviations: the new hypothesis is called H2b (the brief's "H2" would collide with the existing H2, now H2a). The slide boundary grid was cut about 5× after the first convergence run was too slow (a first run on the larger grid was stopped). The push grid is 3 efforts × 3 durations, not 4 × 4, for time. Matched random at B4 wasn't run (H1a(ii) is "not testable" on dev; the push map gives single-push random rates). A merge step briefly overwrote the frozen `eval/bench/table.md`; it was restored from git and the script fixed. Gravity from Touch code unchanged; no held-out item used; nothing deployed.
 - 2026-12-02 — **Dev-run-2 session (code-heavy; Keno's go 2026-12-02).** Tasks 0–6 done (past the cut line).
   - (0) Pushed 877cc12 and 4f57397.
   - (1) Bench push control, action replay and equivalence test required in design.md, task 8. Code check: the current bench lacks push control and lacks action replay. The effort mapping is `EFFORT_NEWTONS = 2` in Active Sensing's `src/scenes.js` (level 10 = 20 N, linear), not in `../gravity-from-touch/src/sim.js`, which only provides `push()`. Commit 3370406.

@@ -1,10 +1,11 @@
 // Score a run: replay each logged episode, run the evidence check on exactly the readings the agent
 // was shown, label, score, and summarise per sense setting and per scene × question.
-//   node scripts/score_run.mjs eval/dev-run-1 [--starts=1500]
+//   node scripts/score_run.mjs eval/dev-run-1 [--starts=N] [--check=b4|frozen] [--tag=-b4] [--a6]
+//   Default check: B4 (design.md). --check=frozen reproduces the check as frozen 2026-12-01 (1500 starts).
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { loadRapier } from '../src/rapier.js';
 import { createEpisodeSim, startTruth, truthParams, SCENES, MASKS, SCENE_IDS } from '../src/scenes.js';
-import { buildObs, evidenceFor, scaledRanges } from '../src/evidence.js';
+import { buildObs, evidenceFor as evidenceFor0, scaledRanges, DEFAULT_STARTS } from '../src/evidence.js';
 import { windowIdx, turnIdx } from '../src/runner.js';
 import { devItems } from '../src/items.js';
 import { normalFromWhere, vec } from '../src/model.js';
@@ -12,7 +13,10 @@ import { scoreEpisode, labelsFor, wilson } from '../src/score.js';
 
 const dir = process.argv[2];
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
-const starts = Number(arg('starts', '1500'));
+const check = arg('check', 'b4');
+const starts = Number(arg('starts', check === 'frozen' ? '1500' : String(DEFAULT_STARTS)));
+const disagreements = [];
+const evidenceFor = (obs, truth, opts) => evidenceFor0(obs, truth, { ...opts, check });
 const doA6 = process.argv.includes('--a6');
 const tag = arg('tag', ''); // e.g. --tag=-starts20000 writes scores-starts20000.json/.md beside the frozen scores
 const a6 = [];
@@ -32,6 +36,7 @@ for (const f of readdirSync(`${dir}/episodes`).filter((x) => x.endsWith('.json')
   const obs = buildObs(ep.frames, ep.marks, item.mask, shown);
   const st = startTruth(ep), tp = truthParams(ep);
   const ev = evidenceFor(obs, { Q3: st.Q3, Qd: st.Qd, params: tp }, { starts });
+  for (const q of ['Qd', 'Q3']) if (ev[q].disagree) disagreements.push({ id: L.id, arm: L.arm, q, ...ev[q].disagree });
   // "surface normal, slide ignored": apparent down read as straight into the surface (−n, along the patch)
   const patchDown = st.contact ? vec.mul(normalFromWhere(ep.frames[29].patches[0].where).n, -1) : null;
   const labels = labelsFor(ev, st, { cause: causeOf(item.scene), patchDown });
@@ -44,7 +49,7 @@ for (const f of readdirSync(`${dir}/episodes`).filter((x) => x.endsWith('.json')
   rows.push({
     id: L.id, arm: L.arm, scene: item.scene, mask: item.mask, status: L.status, calls: L.calls.length, pushes: L.actions.length, invalid: L.invalid,
     actions: L.actions, promptVersion: L.promptVersion, nonCompliant: L.forced?.nonCompliant ?? false, reminders: L.forced?.reminders ?? 0,
-    liftOff: lift, evidence: { Qd: ev.Qd.answerable, Q3: ev.Q3.answerable, selfOk: ev.Q3.selfCheck ? ev.Q3.selfCheck.ok : true },
+    liftOff: lift, evidence: { Qd: ev.Qd.answerable, Q3: ev.Q3.answerable, selfOk: ev.Q3.selfCheck ? ev.Q3.selfCheck.ok : true, disagree: ['Qd', 'Q3'].filter((q) => ev[q].disagree) },
     score: sc, modelVersions: [...new Set(L.calls.map((c) => c.modelVersion))], thoughts: L.calls.map((c) => c.usage?.thoughtsTokenCount ?? null),
   });
   ep.free();
@@ -54,7 +59,7 @@ console.log();
 
 // Summary
 const pct = (k, n) => (n ? `${k}/${n} = ${(100 * k / n).toFixed(0)}% (${wilson(k, n).map((x) => (100 * x).toFixed(0)).join('–')}%)` : '—');
-const lines = [`# Scores — ${dir}${tag ? ` (${tag.replace(/^-/, '')})` : ''}`, '', `Evidence search: ${starts} starts. Episodes: ${rows.length}. Evidence check on the readings each agent was shown. Wilson 95% intervals. Tuning data, not findings.`, ''];
+const lines = [`# Scores — ${dir}${tag ? ` (${tag.replace(/^-/, '')})` : ''}`, '', `Evidence check: ${check === 'frozen' ? `as frozen 2026-12-01, ${starts} starts` : `B4, boundary worlds plus ${starts} and ${Math.round(starts / 2)} random starts (a flag counts only if both agree); disagreements ${disagreements.length}${disagreements.length ? ` (${disagreements.map((d) => `${d.id} ${d.arm} ${d.q}`).join(', ')})` : ''}`}. Episodes: ${rows.length}. Evidence check on the readings each agent was shown. Wilson 95% intervals. Tuning data, not findings.`, ''];
 const needed = (r) => r.mask !== 'P' && r.scene !== 'zeroG';
 {
   const A = rows.filter((r) => r.arm === 'active');

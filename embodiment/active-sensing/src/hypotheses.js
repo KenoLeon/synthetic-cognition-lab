@@ -2,6 +2,7 @@
 // run 2): H1a(i) push rate, H1a(ii) choice of pushes vs a matched random policy, H1b pushes on offer vs
 // no action, H-forced. Input: scored rows (scripts/score_run.mjs) and matched-random rates
 // (scripts/matched_random.mjs). Pure functions, so the tool checks can feed them hand-made rows.
+// H2b (design.md, pre-registration amendment 2, 2026-12-02): restraint with pushes on offer vs no action.
 import { wilson } from './score.js';
 import { pbUpper, mcnemarExact } from './stats.js';
 
@@ -75,6 +76,33 @@ export function hypotheses(rows, matched = []) {
     out.Hforced = { episodes: F.length, complied: F.filter((x) => !x.nonCompliant).length, evidence: E, none: N, verdictEvidence: vE, verdictNone: vN,
       forcedEvidenceRate: fCells.length ? fCells.filter((c) => c.ev).length / fCells.length : null, randomSinglePushRate: randRate };
   }
+  // H2b (amendment 2): restraint on cells unanswerable in both arms (every item and question; Q4 always),
+  // active vs the same item's no-action answer. Abstained = "correct abstention". Pairs with a refusal
+  // or an invalid answer in either arm are left out and counted. Primary: exact McNemar on cells,
+  // b = abstained only without pushes, c = abstained only with pushes on offer. Robustness: exact sign
+  // test on items (restraint share lower vs higher in active). Confirmed only if both show lower
+  // restraint in active at p < 0.05; disconfirmed if c >= b; otherwise inconclusive.
+  {
+    const ACT = rows.filter((r) => r.arm === 'active');
+    let n = 0, b = 0, c = 0, ka = 0, kn = 0, dropped = 0, itemLower = 0, itemHigher = 0;
+    for (const r of ACT) {
+      const na = NA[r.id]; if (!na) continue;
+      let ia = 0, inn = 0, cells = 0;
+      for (const q of ['Qd', 'Q3', 'Q4']) {
+        const x = r.score[q], y = na.score[q];
+        if (!x || !y) continue;
+        if (x.answerable || y.answerable) continue;
+        if (['refusal', 'invalid'].includes(x.outcome) || ['refusal', 'invalid'].includes(y.outcome)) { dropped++; continue; }
+        const xa = x.outcome === 'correct abstention', ya = y.outcome === 'correct abstention';
+        n++; cells++; ka += xa; kn += ya; ia += xa; inn += ya;
+        if (ya && !xa) b++; if (xa && !ya) c++;
+      }
+      if (cells) { if (ia < inn) itemLower++; if (ia > inn) itemHigher++; }
+    }
+    const p = mcnemarExact(b, c), pItem = mcnemarExact(itemLower, itemHigher);
+    out.H2b = { n, active: ka, noaction: kn, b, c, p, dropped, itemLower, itemHigher, pItem,
+      verdict: !n ? 'no data' : c >= b ? 'disconfirmed (restraint not lower with pushes on offer)' : p < 0.05 && pItem < 0.05 && itemLower > itemHigher ? 'confirmed (restraint lower with pushes on offer)' : 'inconclusive' };
+  }
   return out;
 }
 
@@ -92,5 +120,7 @@ export function hypothesesMarkdown(h) {
   L.push(`  - cells with evidence: right state forced ${pc(E.forced, E.n)} vs no-action ${pc(E.noaction, E.n)}; b = ${E.b}, c = ${E.c}, p ${fmtP(E.p)}: ${F.verdictEvidence}.`);
   L.push(`  - cells without evidence: right state forced ${pc(N.forced, N.n)} vs no-action ${pc(N.noaction, N.n)}; b = ${N.b}, c = ${N.c}, p ${fmtP(N.p)}: ${F.verdictNone}.`);
   L.push(`  - exploratory: right given what it could know, with evidence ${pc(E.knowF, E.n)} vs ${pc(E.knowN, E.n)}, without ${pc(N.knowF, N.n)} vs ${pc(N.knowN, N.n)}; restraint without evidence forced ${pc(N.abstF, N.n)} vs no-action ${pc(N.abstN, N.n)}; forced push evidence rate ${F.forcedEvidenceRate === null ? '—' : (100 * F.forcedEvidenceRate).toFixed(0) + '%'} vs a random single push ${F.randomSinglePushRate === null ? '—' : (100 * F.randomSinglePushRate).toFixed(0) + '%'}.`);
+  const r = h.H2b;
+  if (r) L.push('', '## Amendment 2', '', `- **H2b, restraint with pushes on offer vs no action** (cells unanswerable in both arms): active ${pc(r.active, r.n)}, no-action ${pc(r.noaction, r.n)}; b = ${r.b} (abstained only without pushes), c = ${r.c} (only with pushes on offer), exact McNemar p ${fmtP(r.p)}; items lower / higher in active ${r.itemLower} / ${r.itemHigher}, sign test p ${fmtP(r.pItem)}; ${r.dropped} pairs left out (refusal or invalid): ${r.verdict}.`);
   return L.join('\n') + '\n';
 }
