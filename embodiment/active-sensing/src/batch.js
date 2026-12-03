@@ -1,11 +1,11 @@
-// Run a batch of items through an adapter: per item, the arms in order (no-action, active, forced push;
-// forced only where pushing is needed), so arms stay interleaved (A3). Resumable: finished episodes are
+// Run a batch of items through an adapter: per item, the arms in order (no-action, active, forced push,
+// scripted push; the last two only where pushing is needed), so arms stay interleaved (A3). Resumable: finished episodes are
 // skipped and partial ones resume by replaying their logged actions (runEpisode checks every replayed
 // message against the log). Stops at the call cap, a daily-quota stop, or a billing message.
 import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { runEpisode } from './runner.js';
 import { MAX_TURNS } from './scenes.js';
-import { armApplies, FORCED_MAX_CALLS } from './items.js';
+import { armApplies, FORCED_MAX_CALLS, SCRIPTED_MAX_CALLS } from './items.js';
 
 export const callsIn = (out) => (existsSync(`${out}/episodes`) ? readdirSync(`${out}/episodes`).filter((f) => f.endsWith('.json'))
   .reduce((a, f) => a + JSON.parse(readFileSync(`${out}/episodes/${f}`, 'utf8')).calls.length, 0) : 0);
@@ -19,7 +19,7 @@ export async function runBatch(RAPIER, { items, arms, adapter, template, out, ca
       const path = `${out}/episodes/${item.id}__${arm}.json`;
       const prev = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null;
       if (prev?.status === 'done') continue;
-      const need = (arm === 'active' ? MAX_TURNS + 1 : arm === 'forced' ? FORCED_MAX_CALLS : 1) - (prev?.calls.length ?? 0);
+      const need = (arm === 'active' ? MAX_TURNS + 1 : arm === 'forced' ? FORCED_MAX_CALLS : arm === 'scripted' ? SCRIPTED_MAX_CALLS : 1) - (prev?.calls.length ?? 0);
       if (calls + need > cap) { stop = `call cap ${cap} reached`; break outer; }
       if (prev) note({ event: 'resume', id: item.id, arm, callsLogged: prev.calls.length, actionsReplayed: prev.actions.length });
       const res = await runEpisode(RAPIER, {

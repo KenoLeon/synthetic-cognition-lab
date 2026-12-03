@@ -22,7 +22,7 @@ const fp = join(T, 'fp.json');
 writeFileSync(fp, JSON.stringify(await fingerprintFor(R, set)));
 check('the throwaway set is not the held-out set (different directory)', !set.startsWith(HELDOUT_DIR));
 const today = new Date().toISOString().slice(0, 10);
-const common = (out) => ['--adapter=mock', '--policy=analytic', `--heldout-dir=${set}`, `--fingerprint=${fp}`, `--out=${out}`, '--cap=450'];
+const common = (out) => ['--adapter=mock', '--policy=analytic', `--heldout-dir=${set}`, `--fingerprint=${fp}`, `--out=${out}`];  // no --cap: the default (480) is what is tested
 
 let r = run(common(join(T, 'x')));
 check('refuses without --keno-go', r.status === 3 && /keno-go/.test(r.stderr), r.stderr.trim());
@@ -39,12 +39,18 @@ check('refuses real calls on any set other than the real held-out set (no call m
 r = run([`--keno-go=${today}`, '--adapter=gemini', `--out=${join(T, 'x')}`]);
 check('refuses real calls when STATE.md has no "Report-run go" line with that date', r.status === 3 && /STATE.md/.test(r.stderr), r.stderr.trim());
 
-// Uninterrupted vs interrupted (quota stop on call 22, then on call 3 of the second invocation, both inside an active episode after its first push; then resume).
+// Uninterrupted vs interrupted (quota stop on call 24, then on call 3 of the second invocation, both inside an active episode after its first push; then resume).
 const A = join(T, 'uninterrupted'), B = join(T, 'interrupted');
 r = run([`--keno-go=${today}`, ...common(A)]);
 const callsA = (r.stdout.match(/done: (\d+) calls/) || [])[1];
-check('mock report run completes on the throwaway set (45 items × no-action + active, 24 forced)', r.status === 0 && readdirSync(join(A, 'episodes')).length === 45 + 45 + 24, `${callsA} calls, ${readdirSync(join(A, 'episodes')).length} episodes`);
-const r1 = run([`--keno-go=${today}`, ...common(B), '--mock-quota-after=22']);
+check('mock report run completes on the throwaway set (45 items × no-action + active, 24 forced, 24 scripted)', r.status === 0 && readdirSync(join(A, 'episodes')).length === 45 + 45 + 24 + 24, `${callsA} calls, ${readdirSync(join(A, 'episodes')).length} episodes`);
+{ // amendment 3: default cap 480, four arms, and the worst case fits under the cap
+  const start = JSON.parse(readFileSync(join(A, 'run.jsonl'), 'utf8').split('\n').find((l) => l.includes('"start"')));
+  const worst = 45 * 7 + 45 + 24 * 3 + 24 * 1;
+  check('default cap is 480, the run uses the four arms (no-action, active, forced, scripted), and the worst case (456 calls) fits under it',
+    start.cap === 480 && JSON.stringify(start.arms) === JSON.stringify(['noaction', 'active', 'forced', 'scripted']) && worst === 456 && worst <= start.cap, `cap ${start.cap}, arms ${start.arms.join(', ')}`);
+}
+const r1 = run([`--keno-go=${today}`, ...common(B), '--mock-quota-after=24']);
 const r2 = run([`--keno-go=${today}`, ...common(B), '--mock-quota-after=3']);
 const r3 = run([`--keno-go=${today}`, ...common(B)]);
 check('a daily-quota stop ends the invocation (exit 4) and a rerun resumes', r1.status === 4 && /daily quota/.test(r1.stdout) && r2.status === 4 && r3.status === 0);
@@ -56,7 +62,7 @@ const resumes = readFileSync(join(B, 'run.jsonl'), 'utf8').split('\n').filter((l
 check('resumes happened mid-episode, after logged pushes, and are logged with the number of actions replayed', resumes.length >= 2 && resumes.every((x) => x.actionsReplayed > 0), resumes.map((x) => `${x.id} ${x.arm} (${x.callsLogged} calls, ${x.actionsReplayed} actions)`).join('; '));
 const rs = spawnSync('node', ['scripts/score_run.mjs', A, `--items=${join(A, 'items.json')}`, '--starts=600'], { encoding: 'utf8' });
 const rows = JSON.parse(readFileSync(join(A, 'scores.json'), 'utf8'));
-check('the report run scores end to end from its own items.json', rs.status === 0 && rows.length === 114 && rows.every((x) => x.status === 'done'));
+check('the report run scores end to end from its own items.json', rs.status === 0 && rows.length === 138 && rows.filter((x) => x.arm === 'scripted').length === 24 && rows.every((x) => x.status === 'done'));
 rmSync(T, { recursive: true, force: true });
 lines.push('', `Result: ${fails === 0 ? 'all checks pass' : `${fails} check(s) failed`}.`);
 mkdirSync('eval/report-runner-test', { recursive: true });

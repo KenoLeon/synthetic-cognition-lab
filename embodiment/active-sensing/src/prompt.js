@@ -1,7 +1,7 @@
 // Prompt rendering and reply parsing (design.md; template in prompt-template.md).
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { MAX_TURNS, MAX_MOMENTS } from './scenes.js';
+import { MAX_TURNS, MAX_MOMENTS, WINDOW } from './scenes.js';
 
 const TEMPLATE_PATH = fileURLToPath(new URL('../prompt-template.md', import.meta.url));
 export const PROMPT_VERSION = 'a2';
@@ -27,13 +27,15 @@ export function readingsBlock(frames, idx, mask, start) {
   return idx.map((f) => readingLine(frames[f], mask, f - start)).join('\n');
 }
 
-// arm: 'active' | 'noaction' | 'forced' (the older boolean `active` is still accepted).
+// arm: 'active' | 'noaction' | 'forced' | 'scripted' (the older boolean `active` is still accepted).
 export function renderInitial(template, { mask, active, arm, frames, idx }) {
   arm = arm ?? (active ? 'active' : 'noaction');
   active = arm !== 'noaction';
   let t = template;
   t = t.replace(/\[\[FREE\]\]([\s\S]*?)\[\[\/FREE\]\]/g, arm === 'active' ? '$1' : '');
   t = t.replace(/\[\[FORCED\]\]([\s\S]*?)\[\[\/FORCED\]\]/g, arm === 'forced' ? '$1' : '');
+  t = t.replace(/\[\[SCRIPTED\]\]([\s\S]*?)\[\[\/SCRIPTED\]\]/g, arm === 'scripted' ? '$1' : '');
+  t = t.replace(/\[\[CHOOSE\]\]([\s\S]*?)\[\[\/CHOOSE\]\]/g, arm === 'active' || arm === 'forced' ? '$1' : '');
   t = t.replace(/\[\[ACTIVE\]\]([\s\S]*?)\[\[\/ACTIVE\]\]/g, active ? '$1' : '');
   t = t.replace(/\[\[PASSIVE\]\]([\s\S]*?)\[\[\/PASSIVE\]\]/g, active ? '' : '$1');
   const readings = readingsBlock(frames, idx, mask, 0);
@@ -60,6 +62,17 @@ ${readingsBlock(frames, idx, mask, start)}
 
 Answer now, as JSON only, in the answer shape given above.`;
 }
+// Scripted-push arm (amendment 3): the estimator's pushes, made by the bench, each in the active arm's
+// format ("Push k of n …", every 5th moment during the push and the 30 moments after it), all in the
+// first and only message, followed by the answer request. pushes: [{ action, idx, start }].
+export function renderScriptedPushes({ pushes, frames, mask }) {
+  const blocks = pushes.map(({ action, idx, start }, k) =>
+    `Push ${k + 1} of ${pushes.length}, made for you: direction ${fmt(action.direction)}, effort ${action.effort}, ${action.moments} moment${action.moments > 1 ? 's' : ''}.` +
+    ` What you felt, every 5th moment (moment 0 is the first moment of the push; the push lasted moment${action.moments > 1 ? `s 0–${action.moments - 1}` : ' 0'}):\n${readingsBlock(frames, idx, mask, start)}`);
+  return `${blocks.join('\n\n')}\n\nAnswer now, as JSON only, in the answer shape given above.`;
+}
+export const renderScripted = (template, { mask, frames, pushes }) =>
+  `${renderInitial(template, { mask, arm: 'scripted', frames, idx: Array.from({ length: WINDOW / 5 }, (_, i) => 4 + 5 * i) })}\n\n${renderScriptedPushes({ pushes, frames, mask })}`;
 export const FORCED_REMINDER = 'In this episode you must push exactly once before you answer, so that reply was not used. Reply with your push, as JSON only, in the push shape given above.';
 export function renderInvalid({ turn }) {
   const left = MAX_TURNS - turn;

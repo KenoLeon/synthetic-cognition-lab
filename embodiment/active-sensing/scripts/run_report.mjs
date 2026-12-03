@@ -6,7 +6,7 @@
 // Resumes after a quota stop: rerun the same command; finished episodes are skipped, partial ones are
 // rebuilt by replaying their logged actions. Logs go to private/ by default (the set stays unpublished
 // while in use).
-//   node scripts/run_report.mjs --keno-go=2026-12-03 --adapter=gemini [--cap=450]
+//   node scripts/run_report.mjs --keno-go=2026-12-03 --adapter=gemini [--cap=480]   (amendment 3: four arms, worst case 456 calls)
 //   node scripts/run_report.mjs --keno-go=2026-12-02 --adapter=mock --policy=analytic \
 //        --heldout-dir=<throwaway> --fingerprint=<throwaway>/fp.json --out=<dir>   (tests only)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -22,7 +22,7 @@ import { runBatch } from '../src/batch.js';
 
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
 const refuse = (why) => { console.error(`REFUSED: ${why}`); process.exit(3); };
-const go = arg('keno-go', null), adapterName = arg('adapter', null), cap = Number(arg('cap', '450'));
+const go = arg('keno-go', null), adapterName = arg('adapter', null), cap = Number(arg('cap', '480'));
 const dir = resolve(arg('heldout-dir', HELDOUT_DIR)), fpFile = resolve(arg('fingerprint', FINGERPRINT_FILE));
 const out = resolve(arg('out', fileURLToPath(new URL('../../../private/active-sensing/report-run', import.meta.url))));
 

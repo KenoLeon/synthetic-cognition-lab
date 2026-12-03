@@ -20,10 +20,12 @@ export function itemsFromSeed(seed, nOrient, set) {
 export const devItems = () => itemsFromSeed(DEV_SEED, DEV_ORIENTATIONS, 'dev');
 // Episodes where pushing is needed for evidence (design.md, amendment 1): contact scenes under PA and PSA.
 export const needsPush = (it) => it.mask !== 'P' && it.scene !== 'zeroG';
-// Arms run per item, interleaved in this order. The forced-push arm runs only where pushing is needed.
-export const ARMS = ['noaction', 'active', 'forced'];
-export const armApplies = (arm, it) => arm !== 'forced' || needsPush(it);
+// Arms run per item, interleaved in this order. The forced-push and scripted-push arms (amendment 3)
+// run only where pushing is needed.
+export const ARMS = ['noaction', 'active', 'forced', 'scripted'];
+export const armApplies = (arm, it) => (arm !== 'forced' && arm !== 'scripted') || needsPush(it);
 export const FORCED_MAX_CALLS = 3;
+export const SCRIPTED_MAX_CALLS = 1;
 
 // Orientations used anywhere in the repo's development work (for the held-out freshness check).
 export function usedOrientations() {

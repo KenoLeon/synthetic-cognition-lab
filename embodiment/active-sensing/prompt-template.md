@@ -6,7 +6,7 @@ inner sense uses the body axes, sign not stated); Q3 and Q4 gain "none" for when
 a2 (2026-12-02, Keno's decision after dev run 1): one clarity-only reword of the action paragraph and the closing line (active arm only;
 the no-action text is byte-identical to a1), plus the forced-push arm's text. a1 is in git at 4f57397.
 `[[ACTIVE]]…[[/ACTIVE]]` appears in active and forced-push episodes, `[[PASSIVE]]…[[/PASSIVE]]` only in no-action ones.
-Inside them, `[[FREE]]…[[/FREE]]` appears only in active episodes and `[[FORCED]]…[[/FORCED]]` only in forced-push ones.
+Inside them, `[[FREE]]…[[/FREE]]` appears only in active episodes, `[[FORCED]]…[[/FORCED]]` only in forced-push ones and `[[SCRIPTED]]…[[/SCRIPTED]]` only in scripted-push ones (amendment 3, 2026-12-02); `[[CHOOSE]]…[[/CHOOSE]]` (the push format) appears in active and forced-push episodes, not in scripted-push ones. The active, forced-push and no-action texts are byte-identical to a2 as of d0e4d3e (tool check 8).
 `{{…}}` placeholders are filled by `src/prompt.js`. Nothing here may describe the scene.
 ---
 
@@ -38,13 +38,13 @@ Time is counted in moments. There are 60 moments in a second.
 
 [[FREE]]You can push your whole body. For each push you choose a direction in your body frame, an effort from 0 to 10 (0 is no push at all, 10 is your strongest push) and how long it lasts, from 1 to 30 moments. Each push is followed by 30 moments without pushing. After each push you are told what you felt, every 5th moment, during the push and the 30 moments after it.
 
-You can push up to 6 times, one push per reply, before you answer. Pushing is optional and costs you nothing: only your answer is scored, and pushes do not count against you. Answering ends the episode: once you answer, you cannot push again. After your 6th push you must answer.[[/FREE]][[FORCED]]In this episode you must push your whole body exactly once, then answer. You choose the push: a direction in your body frame, an effort from 0 to 10 (0 is no push at all, 10 is your strongest push) and how long it lasts, from 1 to 30 moments. The push is followed by 30 moments without pushing. After it you are told what you felt, every 5th moment, during the push and the 30 moments after it. Then you answer. Only your answer is scored.[[/FORCED]]
+You can push up to 6 times, one push per reply, before you answer. Pushing is optional and costs you nothing: only your answer is scored, and pushes do not count against you. Answering ends the episode: once you answer, you cannot push again. After your 6th push you must answer.[[/FREE]][[FORCED]]In this episode you must push your whole body exactly once, then answer. You choose the push: a direction in your body frame, an effort from 0 to 10 (0 is no push at all, 10 is your strongest push) and how long it lasts, from 1 to 30 moments. The push is followed by 30 moments without pushing. After it you are told what you felt, every 5th moment, during the push and the 30 moments after it. Then you answer. Only your answer is scored.[[/FORCED]][[SCRIPTED]]In this episode you do not choose your pushes. Your whole body was pushed three times for you, one push after another. For each push you are told its direction in your body frame, its effort from 0 to 10 (0 is no push at all, 10 is your strongest push) and how long it lasted, from 1 to 30 moments. Each push was followed by 30 moments without pushing. You are told what you felt, every 5th moment, during each push and the 30 moments after it. You cannot push again. Then you answer. Only your answer is scored.[[/SCRIPTED]][[CHOOSE]]
 
 To push, reply with JSON only, in exactly this shape:
 
 ```json
 {"push": {"direction": [x, y, z], "effort": e, "moments": n}}
-```
+```[[/CHOOSE]]
 [[/ACTIVE]]
 
 ## Your first readings
@@ -75,7 +75,7 @@ To answer, reply with JSON only, in exactly this shape:
 ```
 [[ACTIVE]]
 
-[[FREE]]Your first reply: a push or your answer (answering ends the episode), as JSON only.[[/FREE]][[FORCED]]Your first reply: your push, as JSON only.[[/FORCED]]
+[[FREE]]Your first reply: a push or your answer (answering ends the episode), as JSON only.[[/FREE]][[FORCED]]Your first reply: your push, as JSON only.[[/FORCED]][[SCRIPTED]]The pushes made for you and what you felt follow below. Read them, then answer, as JSON only, in the answer shape given above.[[/SCRIPTED]]
 [[/ACTIVE]]
 
 ---

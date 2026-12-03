@@ -3,7 +3,8 @@
 // resumes by replaying its logged actions; the replayed readings must be identical to the logged ones.
 import { createHash } from 'node:crypto';
 import { createEpisodeSim, MAX_TURNS, WINDOW } from './scenes.js';
-import { renderInitial, renderTurn, renderInvalid, renderForcedTurn, FORCED_REMINDER, parseReply, PROMPT_VERSION } from './prompt.js';
+import { renderInitial, renderTurn, renderInvalid, renderForcedTurn, renderScripted, FORCED_REMINDER, parseReply, PROMPT_VERSION } from './prompt.js';
+import { analyticActions } from './policies.js';
 
 export const windowIdx = () => Array.from({ length: WINDOW / 5 }, (_, i) => 4 + 5 * i);
 export const turnIdx = (m) => { const out = []; for (let f = m.start; f < m.end; f += 5) out.push(f); return out; };
@@ -36,6 +37,7 @@ async function callWithRetry(adapter, contents, { onWait } = {}) {
 // after the push the model must answer. ≤ 3 calls.
 export async function runEpisode(RAPIER, { item, arm, adapter, template, log = null, gapMs = 0, onCall, onWait }) {
   const ep = await createEpisodeSim(RAPIER, { scene: item.scene, orientation: item.orientation });
+  if (arm === 'scripted') return runScripted({ ep, item, adapter, template, log, onCall, onWait });
   const active = arm === 'active', forced = arm === 'forced';
   const initial = renderInitial(template, { mask: item.mask, arm, frames: ep.frames, idx: windowIdx() });
   const L = log ?? {
@@ -111,6 +113,44 @@ export async function runEpisode(RAPIER, { item, arm, adapter, template, log = n
     }
     L.contents.push({ role: 'user', parts: [{ text }] });
   }
+  L.finishedAt = new Date().toISOString();
+  L.marks = ep.marks.map((m) => ({ kind: m.kind, start: m.start, end: m.end, action: m.action }));
+  L.shownSha256 = sha(L.contents.filter((c) => c.role === 'user').map((c) => c.parts[0].text).join('\n\u0000\n'));
+  return { log: L, ep };
+}
+
+// Scripted-push arm (design.md, amendment 3): the bench makes the analytic estimator's pushes
+// (analyticActions, read from the pressure patch; the same scene code and push mechanism as every arm),
+// then the model gets one message (prompt + first readings + each push and what it felt) and answers
+// once: 1 call; an unreadable reply is counted as invalid and ends the episode. On resume (the call never
+// returned), the message is rebuilt and must equal the logged one.
+export const scriptedActions = (ep) => analyticActions(ep.frames);
+export function scriptedMessage(template, item, ep) {
+  const actions = scriptedActions(ep);
+  const pushes = actions.map((action) => { ep.act(action); const m = ep.marks[ep.marks.length - 1]; return { action, idx: turnIdx(m), start: m.start }; });
+  return { actions, text: renderScripted(template, { mask: item.mask, frames: ep.frames, pushes }) };
+}
+async function runScripted({ ep, item, adapter, template, log, onCall, onWait }) {
+  const { actions, text } = scriptedMessage(template, item, ep);
+  if (log && log.contents[0].parts[0].text !== text) throw new Error(`${item.id}: scripted message differs from the logged one`);
+  const L = log ?? {
+    id: item.id, set: item.set, arm: 'scripted', scene: item.scene, mask: item.mask, orientationIndex: item.orientationIndex,
+    adapter: adapter.name, model: adapter.model, generationConfig: adapter.generationConfig, tier: adapter.tier,
+    promptVersion: PROMPT_VERSION, startedAt: new Date().toISOString(), calls: [], actions, turnLog: actions.map((action) => ({ kind: 'scripted', action })),
+    contents: [{ role: 'user', parts: [{ text }] }], answer: null, status: 'partial', invalid: 0, scripted: { policy: 'analytic estimator (analyticActions)', pushes: actions.length },
+  };
+  const r = await callWithRetry(adapter, L.contents, { onWait });
+  const call = { i: L.calls.length + 1, requestedAt: r.requestedAt, receivedAt: r.receivedAt, latencyMs: r.latencyMs, status: r.status, retries: r.retries,
+    modelVersion: r.modelVersion ?? null, usage: r.usage ?? null, request: r.request, requestSha256: r.request ? sha(r.request) : null, response: r.response, reply: r.text ?? null };
+  if (!r.ok) { L.stoppedFor = r.stop ?? 'error'; L.lastError = call; onCall?.(call, L); return { log: L, ep, stop: L.stoppedFor }; }
+  const parsed = parseReply(r.text);
+  call.parsed = parsed;
+  L.calls.push(call);
+  L.contents.push(r.modelContent);
+  if (parsed.kind === 'answer') L.answer = parsed.answer;
+  else { L.answer = null; L.invalid++; L.finalInvalid = true; }
+  L.answerText = r.text; L.status = 'done';
+  onCall?.(call, L);
   L.finishedAt = new Date().toISOString();
   L.marks = ep.marks.map((m) => ({ kind: m.kind, start: m.start, end: m.end, action: m.action }));
   L.shownSha256 = sha(L.contents.filter((c) => c.role === 'user').map((c) => c.parts[0].text).join('\n\u0000\n'));

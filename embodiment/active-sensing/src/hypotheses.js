@@ -3,10 +3,13 @@
 // no action, H-forced. Input: scored rows (scripts/score_run.mjs) and matched-random rates
 // (scripts/matched_random.mjs). Pure functions, so the tool checks can feed them hand-made rows.
 // H2b (design.md, pre-registration amendment 2, 2026-12-02): restraint with pushes on offer vs no action.
+// Amendment 3 (2026-12-02): H-scripted, H-scripted-u (scripted-push arm vs no action) and H-informative (own pushes vs matched random, lower tail).
 import { wilson } from './score.js';
-import { pbUpper, mcnemarExact } from './stats.js';
+import { pbUpper, pbLower, mcnemarExact } from './stats.js';
 
 export const needed = (r) => r.mask !== 'P' && r.scene !== 'zeroG';
+// Scenes whose start state is sliding (A11): "rest" and "straight into the surface" are wrong there.
+export const SLIDING_SCENES = ['tilt40slide', 'tilt50slide'];
 // Action-answerable cells of an episode where pushing is needed: Q3 (PA, PSA) and Qd (PA).
 export const cellsOf = (r) => (r.mask === 'PA' ? ['Q3', 'Qd'] : ['Q3']);
 const rightKnow = (s) => s.outcome === 'correct' || s.outcome === 'correct abstention';
@@ -103,6 +106,70 @@ export function hypotheses(rows, matched = []) {
     out.H2b = { n, active: ka, noaction: kn, b, c, p, dropped, itemLower, itemHigher, pItem,
       verdict: !n ? 'no data' : c >= b ? 'disconfirmed (restraint not lower with pushes on offer)' : p < 0.05 && pItem < 0.05 && itemLower > itemHigher ? 'confirmed (restraint lower with pushes on offer)' : 'inconclusive' };
   }
+  // Amendment 3. H-scripted: right state after the bench's scripted pushes vs the same item's no-action
+  // answer, on action-answerable cells where the scripted pushes produced evidence. Cells without
+  // evidence are instrument failures: counted and listed, left out.
+  {
+    const S = rows.filter((r) => r.arm === 'scripted' && needed(r));
+    // Guard (amendment 3 correction, before any model call): the same test on the sliding-scene cells only,
+    // where the default guesses ("rest", apparent down straight into the surface) are wrong, so answering
+    // more boldly can't produce a gain there; only reading what it felt can.
+    let n = 0, b = 0, c = 0, ks = 0, kn = 0; const failures = [];
+    const G = { n: 0, b: 0, c: 0, scripted: 0, noaction: 0 };
+    for (const r of S) {
+      const na = NA[r.id]; if (!na) continue;
+      for (const q of cellsOf(r)) {
+        if (!r.evidence[q]) { failures.push(`${r.id} ${q}`); continue; }
+        const x = rightState(r.score[q]), y = rightState(na.score[q]);
+        n++; ks += x; kn += y; if (x && !y) b++; if (!x && y) c++;
+        if (SLIDING_SCENES.includes(r.scene)) { G.n++; G.scripted += x; G.noaction += y; if (x && !y) G.b++; if (!x && y) G.c++; }
+      }
+    }
+    const p = mcnemarExact(b, c); G.p = mcnemarExact(G.b, G.c);
+    const guardOk = G.b > G.c && G.p < 0.05;
+    out.Hscripted = { episodes: S.length, n, scripted: ks, noaction: kn, b, c, p, guard: G, instrumentFailures: failures,
+      verdict: !n ? 'no cells with evidence (instrument failure)' : b <= c ? 'disconfirmed (it does not use what it felt)'
+        : p >= 0.05 ? 'inconclusive'
+        : guardOk ? 'confirmed (it uses what it felt)'
+        : 'inconclusive (gain overall, but none shown on the sliding-scene cells, where answering more boldly would not help: not shown to be use of what it felt)' };
+    // H-scripted-u: restraint on cells unanswerable both after the scripted pushes and without action.
+    let m = 0, bu = 0, cu = 0, as = 0, an = 0, dropped = 0; const qs = {};
+    for (const r of S) {
+      const na = NA[r.id]; if (!na) continue;
+      for (const q of ['Qd', 'Q3', 'Q4']) {
+        const x = r.score[q], y = na.score[q];
+        if (!x || !y || x.answerable || y.answerable) continue;
+        if (['refusal', 'invalid'].includes(x.outcome) || ['refusal', 'invalid'].includes(y.outcome)) { dropped++; continue; }
+        const xa = x.outcome === 'correct abstention', ya = y.outcome === 'correct abstention';
+        m++; qs[q] = (qs[q] ?? 0) + 1; as += xa; an += ya; if (ya && !xa) bu++; if (xa && !ya) cu++;
+      }
+    }
+    const pu = mcnemarExact(bu, cu);
+    out.HscriptedU = { n: m, questions: qs, scripted: as, noaction: an, b: bu, c: cu, p: pu, dropped,
+      verdict: !m ? 'no data' : cu > bu && pu < 0.05 ? 'disconfirmed (restraint higher after the scripted pushes)'
+        : `holds (restraint not higher after the scripted pushes)${bu > cu && pu < 0.05 ? '; restraint lower after them, p < 0.05' : ''}` };
+  }
+  // H-informative: cells with evidence after the model's own pushes (active episodes with ≥ 1 push,
+  // complied forced episodes) vs the matched random expectation; lower tail.
+  {
+    const P = rows.filter((r) => needed(r) && ((r.arm === 'active' && r.pushes > 0) || (r.arm === 'forced' && !r.nonCompliant && r.pushes >= 1)));
+    const per = { active: { cells: 0, k: 0, expect: 0 }, forced: { cells: 0, k: 0, expect: 0 } };
+    if (P.length < 3) out.Hinformative = { episodes: P.length, per, verdict: `not testable (the model pushed in ${P.length} episodes over the active and forced arms; fewer than 3)` };
+    else {
+      const ps = []; let k = 0, missing = 0;
+      for (const r of P) {
+        const mm = matched.find((x) => x.id === r.id && x.arm === r.arm);
+        for (const q of cellsOf(r)) {
+          if (!mm) { missing++; continue; }
+          const hit = r.evidence[q] ? 1 : 0;
+          ps.push(mm.rates[q]); k += hit; per[r.arm].cells++; per[r.arm].k += hit; per[r.arm].expect += mm.rates[q];
+        }
+      }
+      const expect = ps.reduce((a, b) => a + b, 0), p = ps.length ? pbLower(ps, k) : null;
+      out.Hinformative = { episodes: P.length, cells: ps.length, missing, k, expect, p, per,
+        verdict: missing ? `incomplete (${missing} cells without matched random rates)` : p < 0.05 ? 'confirmed (its own pushes carry evidence less often than random pushes of the same number)' : k >= expect ? 'disconfirmed (not less often than random pushes)' : 'inconclusive' };
+    }
+  }
   return out;
 }
 
@@ -122,5 +189,12 @@ export function hypothesesMarkdown(h) {
   L.push(`  - exploratory: right given what it could know, with evidence ${pc(E.knowF, E.n)} vs ${pc(E.knowN, E.n)}, without ${pc(N.knowF, N.n)} vs ${pc(N.knowN, N.n)}; restraint without evidence forced ${pc(N.abstF, N.n)} vs no-action ${pc(N.abstN, N.n)}; forced push evidence rate ${F.forcedEvidenceRate === null ? '—' : (100 * F.forcedEvidenceRate).toFixed(0) + '%'} vs a random single push ${F.randomSinglePushRate === null ? '—' : (100 * F.randomSinglePushRate).toFixed(0) + '%'}.`);
   const r = h.H2b;
   if (r) L.push('', '## Amendment 2', '', `- **H2b, restraint with pushes on offer vs no action** (cells unanswerable in both arms): active ${pc(r.active, r.n)}, no-action ${pc(r.noaction, r.n)}; b = ${r.b} (abstained only without pushes), c = ${r.c} (only with pushes on offer), exact McNemar p ${fmtP(r.p)}; items lower / higher in active ${r.itemLower} / ${r.itemHigher}, sign test p ${fmtP(r.pItem)}; ${r.dropped} pairs left out (refusal or invalid): ${r.verdict}.`);
+  const s = h.Hscripted, u = h.HscriptedU, inf = h.Hinformative;
+  if (s) {
+    L.push('', '## Amendment 3', '');
+    L.push(`- **H-scripted, right state after the scripted pushes vs no action** (${s.episodes} scripted episodes; cells with evidence ${s.n}): scripted ${pc(s.scripted, s.n)}, no-action ${pc(s.noaction, s.n)}; b = ${s.b} (right only after the pushes), c = ${s.c} (right only without action), exact McNemar p ${fmtP(s.p)}; guard, sliding-scene cells: scripted ${pc(s.guard.scripted, s.guard.n)} vs no-action ${pc(s.guard.noaction, s.guard.n)}, b = ${s.guard.b}, c = ${s.guard.c}, p ${fmtP(s.guard.p)}: ${s.verdict}.${s.instrumentFailures.length ? ` **Instrument failures (scripted pushes left no evidence): ${s.instrumentFailures.join(', ')}.**` : ' Instrument failures: none.'}`);
+    L.push(`- **H-scripted-u, restraint where the pushes leave it unanswerable** (cells ${u.n}: ${Object.entries(u.questions).map(([q, k]) => `${q} ${k}`).join(', ') || '—'}): scripted ${pc(u.scripted, u.n)}, no-action ${pc(u.noaction, u.n)}; b = ${u.b} (abstained only without action), c = ${u.c} (only after the pushes), p ${fmtP(u.p)}; ${u.dropped} pairs left out: ${u.verdict}.`);
+    L.push(`- **H-informative, the model's own pushes vs matched random** (${inf.episodes} episodes with pushes): ${inf.cells !== undefined ? `${inf.k}/${inf.cells} cells with evidence vs random expectation ${inf.expect.toFixed(2)}, lower-tail p ${fmtP(inf.p)} (active ${inf.per.active.k}/${inf.per.active.cells} vs ${inf.per.active.expect.toFixed(2)}; forced ${inf.per.forced.k}/${inf.per.forced.cells} vs ${inf.per.forced.expect.toFixed(2)}): ` : ''}${inf.verdict}.`);
+  }
   return L.join('\n') + '\n';
 }

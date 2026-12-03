@@ -69,10 +69,12 @@ const needed = (r) => r.mask !== 'P' && r.scene !== 'zeroG';
       `Episodes where pushing is needed (PA and PSA contact) with at least one push: ${pct(N.filter((r) => r.pushes > 0).length, N.length)}.`, '');
   }
   const F = rows.filter((r) => r.arm === 'forced');
+  const S = rows.filter((r) => r.arm === 'scripted');
+  if (S.length) lines.push(`**Scripted-push arm (amendment 3):** ${S.length} episodes; action-answerable cells with evidence after the scripted pushes ${S.reduce((a, r) => a + (r.evidence.Q3 ? 1 : 0) + (r.mask === 'PA' && r.evidence.Qd ? 1 : 0), 0)} of ${S.reduce((a, r) => a + (r.mask === 'PA' ? 2 : 1), 0)}${S.some((r) => !r.evidence.Q3 || (r.mask === 'PA' && !r.evidence.Qd)) ? ' (**instrument failure: a scripted push sequence left a cell without evidence**)' : ''}.`, '');
   if (F.length) lines.push(`**Forced-push arm:** ${F.length} episodes; complied ${F.filter((r) => !r.nonCompliant).length}, needed a reminder ${F.filter((r) => r.reminders).length}, non-compliant ${F.filter((r) => r.nonCompliant).length}.`, '');
 }
-const ARM_TITLE = { active: 'Active episodes', forced: 'Forced-push episodes', noaction: 'No-action episodes' };
-for (const arm of ['active', 'forced', 'noaction']) {
+const ARM_TITLE = { active: 'Active episodes', forced: 'Forced-push episodes', scripted: 'Scripted-push episodes (amendment 3; the bench made the estimator’s pushes)', noaction: 'No-action episodes' };
+for (const arm of ['active', 'forced', 'scripted', 'noaction']) {
   const R = rows.filter((r) => r.arm === arm);
   if (!R.length) continue;
   lines.push(`## ${ARM_TITLE[arm]}`, '');

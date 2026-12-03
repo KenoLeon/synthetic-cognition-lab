@@ -2,18 +2,18 @@
 // Resumable: rerun the same command; finished episodes are skipped, partial ones resume by replay.
 //   node scripts/run.mjs --set=dev --adapter=mock --policy=analytic --out=eval/mock-e2e
 //   node scripts/run.mjs --set=dev --adapter=gemini --cap=200 --out=eval/dev-run-2
-// Arms per item, in order: no-action, active, forced push (forced only on PA/PSA contact items).
+// Arms per item, in order: no-action, active, forced push, scripted push (the last two only on PA/PSA contact items).
 // The report set (held-out) is run only by scripts/run_report.mjs (fingerprints, A7, and Keno's recorded go).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { loadRapier } from '../src/rapier.js';
-import { devItems } from '../src/items.js';
+import { devItems, ARMS } from '../src/items.js';
 import { loadTemplate, PROMPT_VERSION } from '../src/prompt.js';
 import { runBatch, callsIn } from '../src/batch.js';
 import { geminiAdapter, mockAdapter, loadKey } from '../src/adapters.js';
 
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
 const set = arg('set', 'dev'), adapterName = arg('adapter', 'mock'), out = arg('out', null), cap = Number(arg('cap', '120'));
-const only = arg('ids', null)?.split(','), arms = arg('arms', 'noaction,active,forced').split(',');
+const only = arg('ids', null)?.split(','), arms = arg('arms', ARMS.join(',')).split(',');
 if (!out) { console.error('--out=<dir> required'); process.exit(1); }
 if (set !== 'dev') {
   console.error('Only the dev set can be run from this script. The report run uses scripts/run_report.mjs (needs Keno\'s go recorded in STATE.md).');

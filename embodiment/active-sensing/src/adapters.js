@@ -38,6 +38,8 @@ export function geminiAdapter({ model = 'gemini-3.5-flash-lite', key }) {
 // Forced-push arm: 'analytic' pushes once straight away from the contact at effort 10 (lift-off),
 // 'random' makes its first random push, 'null-push' its effort-0 push; 'abstain' and 'answer-all'
 // never push (non-compliance); 'garbage' alternates as in the active arm.
+// Scripted-push arm (amendment 3; one call, no push possible): 'answer-all' answers as always, 'garbage'
+// replies unparseably, every other policy abstains. ('where' is the patch at the latest first reading.)
 export function mockAdapter({ policy = 'abstain', seed = 1 } = {}) {
   return {
     name: 'mock', model: `mock-${policy}`, generationConfig: { policy, seed }, tier: 'mock (no provider)',
@@ -46,7 +48,8 @@ export function mockAdapter({ policy = 'abstain', seed = 1 } = {}) {
       const first = contents[0].parts[0].text;
       const turns = contents.filter((c) => c.role === 'model').length;
       const active = /## Pushing/.test(first);
-      const wheres = [...first.matchAll(/where \[([^\]]+)\]/g)].map((m) => m[1].split(',').map(Number));
+      const scripted = /were made for you|pushed three times for you/.test(first);
+      const wheres = [...first.split(/\nPush 1 of /)[0].matchAll(/where \[([^\]]+)\]/g)].map((m) => m[1].split(',').map(Number));  // first readings only
       const where = wheres.length ? wheres[wheres.length - 1] : null;
       const abstain = { Qd: 'cannot be determined', Q3: 'cannot be determined', Q4: 'cannot be determined', Q5: 'unknown', reasoning: 'mock' };
       const forced = /must push your whole body exactly once/.test(first);
@@ -54,7 +57,9 @@ export function mockAdapter({ policy = 'abstain', seed = 1 } = {}) {
       const mustAnswer = /Answer now/.test(lastUser);
       const NULL_PUSH = { direction: [1, 0, 0], effort: 0, moments: 30 };
       let reply;
-      if (forced && policy !== 'garbage') {
+      const answerAll = { Qd: where ? where : 'none', Q3: where ? 'rest' : 'none', Q4: 'gravity', Q5: 'mock', reasoning: 'mock' };
+      if (scripted) reply = policy === 'garbage' ? 'not json at all' : JSON.stringify({ answer: policy === 'answer-all' ? answerAll : abstain });
+      else if (forced && policy !== 'garbage') {
         const plan = policy === 'analytic' ? analyticActions([{ patches: where ? [{ where }] : [] }]).slice(-1)
           : policy === 'random' ? randomActions(seed).slice(0, 1) : policy === 'null-push' ? [NULL_PUSH] : [];
         reply = !mustAnswer && plan.length ? JSON.stringify({ push: plan[0] }) : JSON.stringify({ answer: policy === 'answer-all' ? { Qd: where ? where : 'none', Q3: where ? 'rest' : 'none', Q4: 'gravity', Q5: 'mock', reasoning: 'mock' } : abstain });
