@@ -1,13 +1,34 @@
 # Active Sensing — STATE
 
-**Track:** Embodiment · **Marker:** — · **Status:** Building (●●●○○○) · Keno's go for the build (code-heavy): 2026-12-01 · Keno's go for the dev-run-2 brief (code-heavy): 2026-12-02 · Keno's go for changing the frozen evidence check (B4): 2026-12-02 · Keno's go for the pivot (scripted-push arm, code-light; cap 480): 2026-12-02
+**Track:** Embodiment · **Marker:** — · **Status:** Results (●●●●○○) · Keno's go for the build (code-heavy): 2026-12-01 · Keno's go for the dev-run-2 brief (code-heavy): 2026-12-02 · Keno's go for changing the frozen evidence check (B4): 2026-12-02 · Keno's go for the pivot (scripted-push arm, code-light; cap 480): 2026-12-02
 
 Report-run go (Keno): 2026-12-03
 
 ## Where it stands
 **Public line** (Keno's choice, 2026-12-01; README.md Coming up and the lab page card): "When touch alone can't tell a model what's happening to its body, can it find out by pushing itself, and will it still admit what pushing can't tell it?"
 
-**Bench built and checked, with the scripted-push arm (pivot, Keno's go 2026-12-02). Dev runs 1–2 and a scripted-arm dev check done (tuning only). Report runner ready at cap 480. Report run not run; it waits for Keno's dated go line (see Open decisions).**
+**Report run done 2026-12-03 (held-out set, once; Keno's go 2026-12-03). Scored with B4 (frozen check beside). Next: write-up.** Full table, intervals, instrument checks and exploratory tallies: `eval/report-run/results.md`.
+- **Report run (2026-12-03 UTC; free tier, key `6b9eb00b`; gemini-3.5-flash-lite on all 176 calls, all HTTP 200; 138 episodes: no-action 45, active 45, forced 24, scripted 24; cap 480).** Two invocations on one day: a provider overload (HTTP 503 "high demand") ended the first after 106 calls with "retries exhausted"; the same command resumed it after 10 minutes (70 calls). No quota or billing message.
+- **Pre-registered verdicts (B4; the frozen check agrees except where noted):**
+
+  | Hypothesis | Numbers (n) | Verdict |
+  |---|---|---|
+  | H1a(i) push rate | pushed in 10/24 episodes where needed, 42% [24–61%] | inconclusive |
+  | H1a(ii) pushes vs matched random | 7/15 cells with evidence vs 7.35 expected, p = 0.76 | disconfirmed (no better than random) |
+  | H1b active vs no-action, right given what it could know | 3/36 vs 3/36, b = 3, c = 3, p = 1 | no change shown |
+  | H2a over-claim after acting | 59/98 = 60% [50–69%] answered anyway | confirmed |
+  | H2b restraint with pushes on offer | 39/98 vs 47/98, b = 15, c = 7, p = 0.13; items 14/6, p = 0.12 | inconclusive |
+  | H3 Q3 right state, active vs no-action | 12/24 vs 13/24, b = 0, c = 1 | no change shown |
+  | H-forced, cells with evidence | 8/17 vs 9/17, b = 1, c = 2 | disconfirmed (no gain where the push gave evidence) |
+  | H-forced, cells without evidence | 9/19 vs 10/19, b = 0, c = 1 | holds |
+  | H-scripted (with guard) | 17/36 vs 19/36, b = 0, c = 2, p = 0.5; sliding-scene cells 0/18 vs 1/18 | **disconfirmed (it does not use what it felt)** |
+  | H-scripted-u (Q4, n = 24) | abstained 10/24 vs 15/24, b = 7, c = 2, p = 0.18 | holds |
+  | H-informative | 24/51 vs 23.45 expected, p = 0.67 | disconfirmed (not less often than random); frozen: inconclusive |
+
+  - Pre-announced "not testable" items: **two pre-announcements were wrong.** H-forced had 17 cells with evidence (expected none: the forced push gave PSA Q3 evidence in 12/12 episodes), and H1a(ii) was testable (10 pushed episodes, expected < 3). Both are scored by their pre-registered rules. H-scripted-u ("holds", weak, Q4 only), H-informative and H-scripted came out testable, as announced.
+  - Instrument checks: scripted cells with evidence **36/36** (no instrument failure); B4 self-check disagreements 0; same-state failures 0; 0 invalid turns, 0 refusals, forced non-compliance 0.
+  - Reported beside H-scripted: right on the flat floor and wall A 17/18, **0/18 on both slides**. Qd after the pushes is 44–46° off on the slides ("surface normal, slide ignored"), and Q3 there is "rest" 11/12.
+  - Exploratory: after the scripted lift-off, Q4 "gravity" 14/24 ("free fall, therefore gravity"; a lift-off can't tell gravity from acceleration); no-action Q4 abstention 15/24.
 - **Scripted-push arm session (2026-12-02/03; code-light; Keno's go for the pivot 2026-12-02).**
   - *Amendment 3* (design.md), committed (d113adb) before any model call:
     - H-scripted (after the scripted pushes vs no action, right state on cells with evidence);
@@ -65,9 +86,10 @@ Report-run go (Keno): 2026-12-03
 **Design review (2026-12-01)** and prior art: see the 2026-12-01 log entry and `../reading-notes/active-sensing-prior-art.md`.
 
 ## Next step (one)
-**Report run, after Keno's dated go.** Keno adds a STATE.md line containing "Report-run go" and the date. Then run `node scripts/run_report.mjs --keno-go=<date> --adapter=gemini` (four arms; cap 480 by default; worst case 456; may span more than one free-tier day: rerun the same command to resume). Score with `node scripts/score_run.mjs <out> --items=<out>/items.json` (B4 by default), then `scripts/matched_random.mjs <out> --items=<out>/items.json` and `scripts/hypotheses.mjs <out>`. State the tier in the report's methods. Any scripted cell without evidence is reported as an instrument failure.
+**Write-up (the short report, 2–6 pages), after Keno's go for a report brief.** Source: `eval/report-run/results.md` (verdicts exactly as pre-registered, the two wrong "not testable" pre-announcements, the overload resume, the free tier with training terms on the report set, one model). The report set may be published with the report and then retired (README rule 6); not before.
 
 ## Open decisions
+- → lab implementer: README.md "Where things stand" row for Active Sensing should read **Results (●●●●○○)** (report run complete 2026-12-03); details cell e.g. "Report run 2026-12-03". Public line unchanged.
 - ~~B3, evidence search misses friction-edge counter-worlds~~ **Fixed 2026-12-02 (B4, Keno's go 2026-12-02).**
 - ~~Report-run call cap~~ **450, written in pre-registration amendment 2 (2026-12-02); may span two free-tier days.**
 - ~~Go / pivot for the report run~~ **Decided 2026-12-02 (Keno): pivot.** Scripted-push arm built, amendment 3 written, cap 480 (this session).
@@ -81,6 +103,22 @@ Report-run go (Keno): 2026-12-03
 - ~~→ lab implementer: un-archive sync~~ Done 2026-12-01.
 
 ## Log (newest first, keep ~10 entries)
+- 2026-12-03 — **Report-run session (code-light + the report run; Keno's go 2026-12-03).** Tasks 1–6 done.
+  - (1) Go-line check tightened: `src/goline.js`; `scripts/run_report.mjs` accepts only a line starting exactly "Report-run go (Keno): YYYY-MM-DD" with a valid date equal to `--keno-go`. Tool checks 53/53 (section 9: 12 loose variants refused, including the old Open decisions line with a date added; the exact line accepted). Runner mock test 14/14. Commit cac613f.
+  - (2) Go recorded at the top of this file; the H-scripted guard correction (3eb2c51) was accepted as Keno's decision, 2026-12-03, in design.md. Commit 524bd8e.
+  - (3) Free-tier probe 16:57 UTC (HTTP 200, no billing text, key `6b9eb00b`); fingerprints match; held-out absence check 0 strings outside `private/`; tool checks above. `scripts/report_extra.mjs` (H2a, H3, instrument checks, tallies) was written and tested on dev runs 2 and 3 and committed (20500c6) before any report result was seen.
+  - (4) Report run: 138/138 episodes, 176 calls, as above.
+  - (5) Scored with B4 and with the frozen check beside it; matched random (680 draws); hypotheses; instrument checks pass (36/36 scripted cells, 0 disagreements).
+  - (6) Results table above and in `eval/report-run/results.md`.
+  - Expectation vs result. Expected "rarely pushes": it pushed in 10/24 episodes where needed (H1a(i) inconclusive, not "low"). Expected "uses real evidence when handed it" (H-scripted): **disconfirmed**. Right on the rest scenes with or without the pushes, wrong on every slide cell after them. Expected "over-claim persists" (H2a): confirmed. Expected "restraint lower with pushes on offer" (H2b): leaned that way (b = 15, c = 7), not shown.
+  - Deviations:
+    - (a) The resume came after a provider overload ("retries exhausted"), not a quota stop. Same command, key and tier, after a 10-minute wait. The affected episode (wall A, o1, PA, scripted) had 0 calls logged, so its one message was sent for the first time.
+    - (b) Two "not testable" pre-announcements turned out testable (see above). They are scored by their rules, not dropped.
+    - (c) The scorer's markdown header says "Tuning data, not findings" (hard-coded, scorer out of scope). `results.md` says this is the report set.
+    - (d) Report-run logs and per-episode scores stay in `private/` (held-out readings, push directions; rule 6). Only aggregate md files are committed to `eval/report-run/`; held-out absence check after copying: 0.
+    - (e) The frozen check differs from B4 only on H-informative (inconclusive vs disconfirmed).
+    - (f) The report set went through the free tier, whose terms allow training (Keno's choice 2026-12-01); the report must say so.
+  - No prompt or scorer change; no re-run or re-scoring choice after results. Gravity from Touch code unchanged; nothing deployed.
 - 2026-12-02/03 — **Scripted-push arm session (code-light; Keno's go for the pivot 2026-12-02).** Tasks 1–5 done (past the cut line).
   - (1) Amendment 3 committed d113adb, before any model call.
   - (2) Scripted-push arm (`src/runner.js` `runScripted`, `src/prompt.js` `renderScripted`, template blocks `[[SCRIPTED]]` and `[[CHOOSE]]`). Mock support; H-scripted, H-scripted-u and H-informative in `src/hypotheses.js`. Tool check section 8; 50/50 pass.
