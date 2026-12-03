@@ -15,17 +15,9 @@ const SENSES = {
 };
 const fmt = (v) => `[${v.join(', ')}]`;
 
-// One line per shown frame. `offset` = the frame index the moment numbers count from.
-export function readingLine(fr, mask, moment) {
-  const useS = mask.includes('S'), useI = mask.includes('A');
-  const touch = fr.patches.length
-    ? fr.patches.map((p, k) => `patch${fr.patches.length > 1 ? ` ${k + 1}` : ''} where ${fmt(p.where)}  press ${p.press} N${useS ? `  slide ${fmt(p.slide)} N` : ''}  size ${p.size}`).join('; ')
-    : 'nothing';
-  return `moment ${moment}: touch: ${touch}${useI ? ` | inner sense ${fmt(fr.inner)}` : ''}`;
-}
-export function readingsBlock(frames, idx, mask, start) {
-  return idx.map((f) => readingLine(frames[f], mask, f - start)).join('\n');
-}
+export { readingLine, readingsBlock } from './readings.js';
+import { readingsBlock, normalizePush } from './readings.js';
+export { normalizePush } from './readings.js';
 
 // arm: 'active' | 'noaction' | 'forced' | 'scripted' (the older boolean `active` is still accepted).
 export function renderInitial(template, { mask, active, arm, frames, idx }) {
@@ -91,12 +83,8 @@ export function parseReply(text) {
   } catch { return { kind: 'invalid', why: 'not JSON' }; }
   if (j && typeof j === 'object' && j.answer && typeof j.answer === 'object' && !j.push) return { kind: 'answer', answer: j.answer };
   if (j && typeof j === 'object' && j.push && typeof j.push === 'object' && !j.answer) {
-    const p = j.push, d = p.direction;
-    if (!Array.isArray(d) || d.length !== 3 || !d.every((x) => typeof x === 'number' && Number.isFinite(x)) || Math.hypot(...d) === 0) return { kind: 'invalid', why: 'bad direction' };
-    const e = Number(p.effort), n = Number(p.moments);
-    if (!Number.isFinite(e) || !Number.isFinite(n)) return { kind: 'invalid', why: 'bad effort or moments' };
-    const effort = Math.min(10, Math.max(0, e)), moments = Math.min(MAX_MOMENTS, Math.max(1, Math.round(n)));
-    return { kind: 'push', action: { direction: d, effort, moments }, clipped: effort !== e || moments !== n };
+    const r = normalizePush(j.push);
+    return r.ok ? { kind: 'push', action: r.action, clipped: r.clipped } : { kind: 'invalid', why: r.why };
   }
   return { kind: 'invalid', why: 'neither a push nor an answer' };
 }

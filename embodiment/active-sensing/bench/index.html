@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Active Sensing — bench</title>
+  <style>
+    :root { --bg:#0e1115; --surface:#151a20; --surface-2:#1b2129; --border:#262e38; --ink:#dfe5ec; --muted:#8b95a3; --faint:#5c6673;
+            --accent:#6da7ec; --pass:#4caf7a; --fail:#e0645c; --warn:#d8a646; --model:#e8833a; --push:#e8833a; --inner:#b48cf0; --slide:#d8a646;
+            --mono: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+    * { box-sizing: border-box; }
+    html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font:13px/1.45 system-ui, "Segoe UI", sans-serif; }
+    button, select, input { font:inherit; color:inherit; }
+    button { background:var(--surface-2); border:1px solid var(--border); border-radius:6px; padding:5px 10px; cursor:pointer; }
+    button.primary { background:var(--accent); color:#0e1115; border-color:var(--accent); font-weight:600; }
+    button:disabled { opacity:.45; cursor:default; }
+    select, input[type=number] { background:var(--surface-2); border:1px solid var(--border); border-radius:6px; padding:4px 6px; }
+    input[type=number] { width:64px; }
+    .muted { color:var(--muted); } .pass { color:var(--pass); } .fail { color:var(--fail); } .warn { color:var(--warn); }
+    #app { display:grid; height:100%; grid-template-rows:auto minmax(0,1fr) minmax(0,38%); grid-template-columns:minmax(0,1fr) 420px;
+           grid-template-areas:"top top" "stage side" "text text"; gap:10px; padding:10px; }
+    header { grid-area:top; display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+    header h1 { font-size:15px; margin:0; } header .sub { color:var(--muted); font-size:12px; }
+    .tabs { display:inline-flex; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:2px; }
+    .tabs button { border:0; background:transparent; padding:4px 14px; color:var(--muted); }
+    .tabs button.on { background:var(--surface-2); color:var(--ink); }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:10px; min-height:0; }
+    .card h2 { font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:0 0 6px; font-weight:600; }
+    #stage { grid-area:stage; position:relative; overflow:hidden; }
+    #view { position:absolute; inset:0; }
+    #legend { position:absolute; top:10px; left:10px; background:rgba(21,26,32,.9); border:1px solid var(--border); border-radius:8px; padding:6px 10px; font-size:12px; }
+    .sw { display:inline-block; width:16px; height:3px; border-radius:2px; vertical-align:middle; margin-right:5px; }
+    #timeline { position:absolute; left:10px; right:10px; bottom:10px; background:rgba(21,26,32,.92); border:1px solid var(--border); border-radius:10px; padding:8px 12px; display:flex; gap:10px; align-items:center; }
+    #timeline input[type=range] { flex:1; accent-color:var(--accent); }
+    #frameInfo { font:12px var(--mono); min-width:250px; }
+    #side { grid-area:side; padding:12px 14px; overflow-y:auto; display:flex; flex-direction:column; gap:12px; }
+    .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .row label { color:var(--muted); min-width:74px; }
+    .seg { display:inline-flex; border:1px solid var(--border); border-radius:6px; overflow:hidden; }
+    .seg button { border:0; border-radius:0; background:transparent; color:var(--muted); }
+    .seg button.on { background:var(--surface-2); color:var(--ink); }
+    .note { font-size:12px; color:var(--muted); }
+    #details { font:12px var(--mono); color:var(--muted); background:var(--surface-2); border-radius:6px; padding:6px 8px; display:none; white-space:pre-wrap; }
+    #text { grid-area:text; padding:10px 14px; overflow:auto; }
+    pre { font:12px/1.4 var(--mono); white-space:pre-wrap; margin:0; }
+    .msg { border-left:3px solid var(--border); padding:4px 10px; margin:0 0 10px; }
+    .msg.user { border-color:var(--accent); } .msg.model { border-color:var(--model); }
+    .msg .who { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+    table { border-collapse:collapse; width:100%; font-size:12px; }
+    td, th { border-bottom:1px solid var(--border); padding:3px 6px; text-align:left; vertical-align:top; }
+    #selftest { font:12px var(--mono); }
+    [hidden] { display:none !important; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header>
+      <h1>Active Sensing — bench</h1>
+      <span class="sub">Embodiment track · a body that can push itself · offline: no model, no network calls</span>
+      <div class="tabs"><button id="tabPlay" class="on">Play</button><button id="tabReplay">Replay</button></div>
+      <span id="selftest"></span>
+    </header>
+    <section id="stage" class="card">
+      <div id="view"></div>
+      <div id="legend">
+        Body frame (what the body knows): <span class="sw" style="background:#e0645c"></span>x <span class="sw" style="background:#4caf7a"></span>y <span class="sw" style="background:#6da7ec"></span>z<br />
+        <span class="sw" style="background:var(--accent)"></span>touch patch (brighter = harder)
+        <span class="sw" style="background:var(--slide)"></span>slide
+        <span class="sw" style="background:var(--inner)"></span>inner sense
+        <span class="sw" style="background:var(--push)"></span>push
+      </div>
+      <div id="timeline">
+        <button id="playBtn">▶</button>
+        <input id="scrub" type="range" min="0" max="0" value="0" />
+        <span id="frameInfo"></span>
+      </div>
+    </section>
+    <section id="side" class="card">
+      <div id="playPanel">
+        <h2>Scene and senses</h2>
+        <div class="row"><label>Scene</label><select id="scene"></select></div>
+        <div class="row"><label>Orientation</label><select id="orient"><option value="dev">dev items' orientation</option><option value="upright">upright (body axes = world axes)</option></select></div>
+        <div class="row"><label>Senses</label><div class="seg" id="maskSeg"></div></div>
+        <div class="row"><button id="reset">Reset episode</button><span class="note" id="turns"></span></div>
+        <h2 style="margin-top:12px">Push (exactly the agent's action)</h2>
+        <div class="row"><label>Direction</label>x <input id="dx" type="number" step="0.1" value="0" /> y <input id="dy" type="number" step="0.1" value="0" /> z <input id="dz" type="number" step="0.1" value="1" /></div>
+        <div class="row"><label></label><span id="presets"></span></div>
+        <div class="row"><label>Effort</label><input id="effort" type="range" min="0" max="10" step="1" value="5" style="flex:1" /><input id="effortN" type="number" min="0" max="10" step="0.5" value="5" /></div>
+        <div class="row"><label>Moments</label><input id="moments" type="number" min="1" max="30" step="1" value="10" /> <span class="note">1–30; then 30 moments without pushing</span></div>
+        <div class="row"><button id="push" class="primary">Push</button><span id="pushMsg" class="note"></span></div>
+        <div class="row"><label><input type="checkbox" id="showDetails" /> details</label><span class="note">newtons and the true state (not shown to the agent)</span></div>
+        <div id="details"></div>
+        <p class="note">Effort works as the agent gets it: a level from 0 to 10, with no units. The agent is never told its mass or the newtons behind a level. The agent may push up to 6 times per episode; Play has no limit.</p>
+      </div>
+      <div id="replayPanel" hidden>
+        <h2>Logged episodes</h2>
+        <div class="row"><label>Run</label><select id="run"></select></div>
+        <div class="row"><label>Episode</label><select id="epi"></select></div>
+        <div class="row"><span id="replayCheck" class="note"></span></div>
+        <div id="scoreBox"></div>
+        <p class="note">Development runs only (tuning data, not findings). Each push in order, the moments after it, the messages exactly as sent and received, the answer and its score (evidence check B4).</p>
+      </div>
+    </section>
+    <section id="text" class="card"><div id="textBody"></div></section>
+  </div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

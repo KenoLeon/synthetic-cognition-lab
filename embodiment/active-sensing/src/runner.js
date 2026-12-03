@@ -6,8 +6,8 @@ import { createEpisodeSim, MAX_TURNS, WINDOW } from './scenes.js';
 import { renderInitial, renderTurn, renderInvalid, renderForcedTurn, renderScripted, FORCED_REMINDER, parseReply, PROMPT_VERSION } from './prompt.js';
 import { analyticActions } from './policies.js';
 
-export const windowIdx = () => Array.from({ length: WINDOW / 5 }, (_, i) => 4 + 5 * i);
-export const turnIdx = (m) => { const out = []; for (let f = m.start; f < m.end; f += 5) out.push(f); return out; };
+export { windowIdx, turnIdx } from './readings.js';
+import { windowIdx, turnIdx } from './readings.js';
 const sha = (s) => createHash('sha256').update(s).digest('hex');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
