@@ -1,13 +1,17 @@
 # Active Sensing — STATE
 
-**Track:** Embodiment · **Marker:** — · **Status:** Results (●●●●○○) · Keno's go for the build (code-heavy): 2026-12-01 · Keno's go for the dev-run-2 brief (code-heavy): 2026-12-02 · Keno's go for changing the frozen evidence check (B4): 2026-12-02 · Keno's go for the pivot (scripted-push arm, code-light; cap 480): 2026-12-02
+**Track:** Embodiment · **Marker:** — · **Status:** Report (●●●●●○) · Keno's go for the write-up: 2026-12-03 · Keno's go for the build (code-heavy): 2026-12-01 · Keno's go for the dev-run-2 brief (code-heavy): 2026-12-02 · Keno's go for changing the frozen evidence check (B4): 2026-12-02 · Keno's go for the pivot (scripted-push arm, code-light; cap 480): 2026-12-02
 
 Report-run go (Keno): 2026-12-03
 
 ## Where it stands
 **Public line** (Keno's choice, 2026-12-01; README.md Coming up and the lab page card): "When touch alone can't tell a model what's happening to its body, can it find out by pushing itself, and will it still admit what pushing can't tell it?"
 
-**Report run done 2026-12-03 (held-out set, once; Keno's go 2026-12-03). Scored with B4 (frozen check beside). Next: write-up.** Full table, intervals, instrument checks and exploratory tallies: `eval/report-run/results.md`.
+**Report draft committed 2026-12-03 (`report/`; Keno's go for the write-up 2026-12-03). Introduction and Discussion marked DRAFT FOR KENO. Next: Keno reviews the draft, then the bench session.**
+- **Report draft** (`report/active-sensing-report.md`, `.html`, `.pdf`; 6 pages). Built by `scripts/build_report.mjs`, which fails if a fraction, interval, decimal or p-value in the text is missing from the committed sources (`eval/report-run/*.md`, design.md, STATE.md and others; a planted wrong number is caught). Site mirror `scripts/build_site.mjs` → `dist/report/` (git-ignored; tracked files only, no private path, no key-like string, no script); not wired into Pages, not deployed. Prior art re-checked 2026-12-03 (`../reading-notes/active-sensing-prior-art.md`): not already done; Self-Calibrating VAA (2611.19198) and LLMPhy added as credits; 2611.29467 unread (fetch refused).
+- Scorer header fixed: `scripts/score_run.mjs` derives "Report set" vs "Tuning data" from the run's `run.jsonl` and the committed fingerprints.
+
+**Report run done 2026-12-03 (held-out set, once; Keno's go 2026-12-03). Scored with B4 (frozen check beside).** Full table, intervals, instrument checks and exploratory tallies: `eval/report-run/results.md`.
 - **Report run (2026-12-03 UTC; free tier, key `6b9eb00b`; gemini-3.5-flash-lite on all 176 calls, all HTTP 200; 138 episodes: no-action 45, active 45, forced 24, scripted 24; cap 480).** Two invocations on one day: a provider overload (HTTP 503 "high demand") ended the first after 106 calls with "retries exhausted"; the same command resumed it after 10 minutes (70 calls). No quota or billing message.
 - **Pre-registered verdicts (B4; the frozen check agrees except where noted):**
 
@@ -86,10 +90,12 @@ Report-run go (Keno): 2026-12-03
 **Design review (2026-12-01)** and prior art: see the 2026-12-01 log entry and `../reading-notes/active-sensing-prior-art.md`.
 
 ## Next step (one)
-**Write-up (the short report, 2–6 pages), after Keno's go for a report brief.** Source: `eval/report-run/results.md` (verdicts exactly as pre-registered, the two wrong "not testable" pre-announcements, the overload resume, the free tier with training terms on the report set, one model). The report set may be published with the report and then retired (README rule 6); not before.
+**Keno reviews the report draft** (`report/active-sensing-report.md`; revise the Introduction and Discussion framing, marked DRAFT FOR KENO), **then the bench session** (design.md task 8: push control, action replay, equivalence test). Publishing (Zenodo, report-set release, lab page card, site mirror) only after Keno's explicit go, recorded here. The report set may be published with the report and then retired (README rule 6); not before.
 
 ## Open decisions
-- → lab implementer: README.md "Where things stand" row for Active Sensing should read **Results (●●●●○○)** (report run complete 2026-12-03); details cell e.g. "Report run 2026-12-03". Public line unchanged.
+- → lab implementer: README.md "Where things stand" row for Active Sensing should read **Report (●●●●●○)** (draft committed 2026-12-03, not published); details cell e.g. "Report draft 2026-12-03". Public line unchanged for now; a proposed post-publication line is in the 2026-12-03 write-up hand-off (Keno decides). Supersedes the earlier Results item.
+- Keno: review the report draft; framing of the Introduction and Discussion; the proposed public line; whether to read 2611.29467 (unread) before publishing.
+- Small inconsistency found while drafting: B1's inner-sense match under random pushes is "0.04" in design.md and "0.025" in this file. The report avoids the number ("matches the floor"); one of the two should be corrected from `eval/` (not done: no new analysis this session).
 - ~~B3, evidence search misses friction-edge counter-worlds~~ **Fixed 2026-12-02 (B4, Keno's go 2026-12-02).**
 - ~~Report-run call cap~~ **450, written in pre-registration amendment 2 (2026-12-02); may span two free-tier days.**
 - ~~Go / pivot for the report run~~ **Decided 2026-12-02 (Keno): pivot.** Scripted-push arm built, amendment 3 written, cap 480 (this session).
@@ -103,6 +109,13 @@ Report-run go (Keno): 2026-12-03
 - ~~→ lab implementer: un-archive sync~~ Done 2026-12-01.
 
 ## Log (newest first, keep ~10 entries)
+- 2026-12-03 — **Write-up session (code-light; Keno's go for the write-up 2026-12-03).** Tasks 1–5 done (past the cut line).
+  - (1) Prior art re-checked (9 searches, 6 abstracts, 1 unread): nothing after 2026-12-01; not already done. Self-Calibrating VAA (2611.19198; engineered self-calibration, task-scored) is the nearest new item; LLMPhy credited for indistinguishable parameter sets. Reading note updated.
+  - (2) Scorer header derived from the run (`run.jsonl` + committed fingerprints). Report run re-scored (B4 and frozen): only the header line changed; `scores.json` and `scores-frozen.json` byte-identical (diff). Dev runs 1–3 still read as tuning.
+  - (3) Report draft `report/active-sensing-report.md` (+ .html, .pdf, 6 pages), structure of the Gravity from Touch report; Introduction and Discussion marked DRAFT FOR KENO. `scripts/build_report.mjs`: number check (125 numbers found in the committed sources; planted wrong numbers caught), HTML and PDF.
+  - (4) Claims audit in the hand-off.
+  - (5) Release candidates listed with sha256 in the hand-off, not committed (heldout/ items and seed; report-run logs, scores, matched random, hypotheses); scanned: no key, path or personal detail. Proposed public line in the hand-off. Site mirror `scripts/build_site.mjs` → `dist/report/` (git-ignored); held-out absence check 0 hits in 5,072 files; link check 220 links, 0 failures (with external fetch).
+  - Deviations: the Gravity from Touch report fills numbers from JSON by placeholders; here the summary JSON is in `private/`, so the report is written as text and checked against the committed md files instead (bare whole numbers are only weakly checked). B1 number inconsistency (0.04 vs 0.025) noted in Open decisions, not fixed. No model calls; nothing deployed or uploaded; report set not committed.
 - 2026-12-03 — **Report-run session (code-light + the report run; Keno's go 2026-12-03).** Tasks 1–6 done.
   - (1) Go-line check tightened: `src/goline.js`; `scripts/run_report.mjs` accepts only a line starting exactly "Report-run go (Keno): YYYY-MM-DD" with a valid date equal to `--keno-go`. Tool checks 53/53 (section 9: 12 loose variants refused, including the old Open decisions line with a date added; the exact line accepted). Runner mock test 14/14. Commit cac613f.
   - (2) Go recorded at the top of this file; the H-scripted guard correction (3eb2c51) was accepted as Keno's decision, 2026-12-03, in design.md. Commit 524bd8e.

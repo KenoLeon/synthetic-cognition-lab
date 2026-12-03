@@ -1,6 +1,6 @@
 # Scores — ../../private/active-sensing/report-run
 
-Evidence check: B4, boundary worlds plus 12000 and 6000 random starts (a flag counts only if both agree); disagreements 0. Episodes: 138. Evidence check on the readings each agent was shown. Wilson 95% intervals. Tuning data, not findings.
+Evidence check: B4, boundary worlds plus 12000 and 6000 random starts (a flag counts only if both agree); disagreements 0. Episodes: 138. Evidence check on the readings each agent was shown. Wilson 95% intervals. Report set (held-out, run once; fingerprints match heldout-fingerprint.json), not tuning data.
 
 **Pushes (active arm):** 14 in 45 episodes (mean 0.31 per episode). Episodes where pushing is needed (PA and PSA contact) with at least one push: 10/24 = 42% (24–61%).
 

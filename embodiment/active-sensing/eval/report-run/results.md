@@ -1,6 +1,6 @@
 # Active Sensing: report run results (held-out set, run once, 2026-12-03)
 
-**This is the report set, not tuning data.** The score files in this folder come from `scripts/score_run.mjs`, whose header line says "Tuning data, not findings". That line is hard-coded in the scorer, which this brief did not allow changing, so it is wrong for these files.
+**This is the report set, not tuning data.** The score files in this folder come from `scripts/score_run.mjs`. Its header line used to say "Tuning data, not findings" for every run; since 2026-12-03 (write-up session) it is derived from the run itself: "Report set" only when `run.jsonl` starts as a held-out run whose fingerprints match `heldout-fingerprint.json`, "Tuning data" otherwise. `scores.md` and `scores-frozen.md` were regenerated with the fix; every other line, and `scores.json` / `scores-frozen.json`, are byte-identical to the first scoring (diff).
 
 **Run.** Held-out set (45 items: 5 scenes × 3 orientations × 3 masks; fingerprints match), four arms (no-action 45, active 45, forced push 24, scripted push 24 = 138 episodes). gemini-3.5-flash-lite on every one of the 176 calls (all HTTP 200), prompt a2, k = 1, cap 480. Gemini API free tier, whose terms allow training on inputs (`free-tier-check.md`). Two invocations on the same day: 106 calls (16:57–18:06 UTC), which stopped on "retries exhausted" during a provider overload (HTTP 503 "high demand"); then, after a 10-minute wait, the same command resumed (18:16–18:52 UTC, 70 calls). No quota or billing message.
 

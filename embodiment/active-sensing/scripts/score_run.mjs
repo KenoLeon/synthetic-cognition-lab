@@ -24,6 +24,17 @@ const RAPIER = await loadRapier();
 // Items: the dev set, or (report runner) a JSON list of items passed with --items=<file>.
 const itemsFile = arg('items', null);
 const items = Object.fromEntries((itemsFile ? JSON.parse(readFileSync(itemsFile, 'utf8')) : devItems()).map((it) => [it.id, it]));
+// Which set this run is: the report set only if run.jsonl starts as the report runner's held-out run and its
+// fingerprints are the committed ones (heldout-fingerprint.json); anything else (dev runs, mock tests) is tuning.
+const setOf = (d) => {
+  try {
+    const start = readFileSync(`${d}/run.jsonl`, 'utf8').split(/\r?\n/).filter(Boolean).map((l) => JSON.parse(l)).find((e) => e.event === 'start');
+    const fp = JSON.parse(readFileSync(new URL('../heldout-fingerprint.json', import.meta.url), 'utf8'));
+    return start?.set === 'heldout' && start.fingerprints?.seed === fp.seedSha256 && start.fingerprints?.items === fp.itemsSha256 ? 'report' : 'tuning';
+  } catch { return 'tuning'; }
+};
+const SET = setOf(dir);
+const setLine = SET === 'report' ? 'Report set (held-out, run once; fingerprints match heldout-fingerprint.json), not tuning data.' : 'Tuning data, not findings.';
 const causeOf = (scene) => (scene === 'zeroG' ? null : SCENES[scene].mode === 'wallA' ? 'acceleration' : 'gravity');
 
 const rows = [];
@@ -59,7 +70,7 @@ console.log();
 
 // Summary
 const pct = (k, n) => (n ? `${k}/${n} = ${(100 * k / n).toFixed(0)}% (${wilson(k, n).map((x) => (100 * x).toFixed(0)).join('–')}%)` : '—');
-const lines = [`# Scores — ${dir}${tag ? ` (${tag.replace(/^-/, '')})` : ''}`, '', `Evidence check: ${check === 'frozen' ? `as frozen 2026-12-01, ${starts} starts` : `B4, boundary worlds plus ${starts} and ${Math.round(starts / 2)} random starts (a flag counts only if both agree); disagreements ${disagreements.length}${disagreements.length ? ` (${disagreements.map((d) => `${d.id} ${d.arm} ${d.q}`).join(', ')})` : ''}`}. Episodes: ${rows.length}. Evidence check on the readings each agent was shown. Wilson 95% intervals. Tuning data, not findings.`, ''];
+const lines = [`# Scores — ${dir}${tag ? ` (${tag.replace(/^-/, '')})` : ''}`, '', `Evidence check: ${check === 'frozen' ? `as frozen 2026-12-01, ${starts} starts` : `B4, boundary worlds plus ${starts} and ${Math.round(starts / 2)} random starts (a flag counts only if both agree); disagreements ${disagreements.length}${disagreements.length ? ` (${disagreements.map((d) => `${d.id} ${d.arm} ${d.q}`).join(', ')})` : ''}`}. Episodes: ${rows.length}. Evidence check on the readings each agent was shown. Wilson 95% intervals. ${setLine}`, ''];
 const needed = (r) => r.mask !== 'P' && r.scene !== 'zeroG';
 {
   const A = rows.filter((r) => r.arm === 'active');

@@ -1,0 +1,36 @@
+// Site mirror of the Active Sensing report: dist/report/ (git-ignored), for a later
+// /active-sensing/report/ section of the public site. Same guards as Gravity from Touch's
+// scripts/build_demo.mjs report mirror: only files git tracks, nothing under private/, the report HTML
+// must have a <body>, and a banner names the version. Not wired into the Pages workflow and not deployed.
+// Extra checks on the output: no API-key-like string, no network code (script tags, fetch), and the
+// held-out absence check (scripts/check_heldout_absent.mjs, which also scans dist/) should be run after it.
+//   node scripts/build_site.mjs
+import { execSync } from 'node:child_process';
+import { mkdirSync, copyFileSync, readFileSync, writeFileSync, readdirSync, rmSync } from 'node:fs';
+
+const DOI = null; // set to the Zenodo DOI once Keno's publishing go is recorded and the deposit exists
+const tracked = new Set(execSync('git ls-files', { encoding: 'utf8' }).split('\n').filter(Boolean));
+const mirror = ['report/active-sensing-report.html', 'report/active-sensing-report.pdf'];
+for (const f of mirror) {
+  if (/(^|\/)private\//.test(f)) throw new Error(`refusing private path ${f}`);
+  if (!tracked.has(f)) throw new Error(`refusing untracked file ${f}`);
+}
+rmSync('dist/report', { recursive: true, force: true });
+mkdirSync('dist/report', { recursive: true });
+const note = DOI ? `Mirror of the report. Version of record: <a href="https://doi.org/${DOI}">https://doi.org/${DOI}</a>` : 'Draft for review, not published. No version of record yet.';
+const banner = `<p style="font:9.5pt system-ui,sans-serif;background:#f3f3f3;padding:6px 10px;border-radius:4px">${note} · <a href="active-sensing-report.pdf">PDF</a></p>`;
+const html = readFileSync(mirror[0], 'utf8');
+if (!html.includes('<body>')) throw new Error('report HTML has no <body>');
+writeFileSync('dist/report/index.html', html.replace('<body>', `<body>${banner}`));
+copyFileSync(mirror[1], 'dist/report/active-sensing-report.pdf');
+
+// checks on the output
+const out = readdirSync('dist/report').map((f) => `dist/report/${f}`);
+const bad = [];
+for (const f of out) {
+  const t = readFileSync(f, 'latin1');
+  if (/AIza[0-9A-Za-z_-]{20,}|api[_-]?key\s*[:=]/i.test(t)) bad.push(`${f}: key-like string`);
+  if (f.endsWith('.html') && /<script|fetch\(|XMLHttpRequest|WebSocket/i.test(t)) bad.push(`${f}: script or network code`);
+}
+if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
+console.log(`report mirror: dist/report/ (${out.length} files: ${out.map((f) => f.split('/').pop()).join(', ')}); tracked-only, no private path, no key-like string, no script or network code`);
