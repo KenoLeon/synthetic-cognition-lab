@@ -291,3 +291,4 @@ Arms, RL, learned policies, memory across episodes; noise model, Hertzian patch,
 - Inner sense named vs. unnamed ablation (~72 queries).
 - A second model family on the TactileGravity suite and Active Sensing.
 - "Assumes rest" as a benchmark axis: both models tested did it in 8 of 20 items.
+- Multi-turn scripted arm (2026-12-03, from the write-up): the bench makes the same three pushes, but each is shown as the model's own turn (push, then what it felt, then the next), as in the active arm. Tests whether the one-message format of the scripted arm explains "no gain seen" in H-scripted. Not built.
