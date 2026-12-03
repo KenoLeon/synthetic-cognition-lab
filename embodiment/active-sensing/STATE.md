@@ -1,6 +1,6 @@
 # Active Sensing — STATE
 
-**Track:** Embodiment · **Marker:** — · **Status:** Building (●●●○○○) · Keno's go for the build (code-heavy): 2026-12-01 · Keno's go for the dev-run-2 brief (code-heavy): 2026-12-02 · Keno's go for changing the frozen evidence check (B4): 2026-12-02
+**Track:** Embodiment · **Marker:** — · **Status:** Building (●●●○○○) · Keno's go for the build (code-heavy): 2026-12-01 · Keno's go for the dev-run-2 brief (code-heavy): 2026-12-02 · Keno's go for changing the frozen evidence check (B4): 2026-12-02 · Keno's go for the pivot (scripted-push arm, code-light; cap 480): 2026-12-02
 
 ## Where it stands
 **Public line** (Keno's choice, 2026-12-01; README.md Coming up and the lab page card): "When touch alone can't tell a model what's happening to its body, can it find out by pushing itself, and will it still admit what pushing can't tell it?"

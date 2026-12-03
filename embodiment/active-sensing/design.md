@@ -1,6 +1,6 @@
 # Active Sensing — design
 
-**Track:** Embodiment · **Builds on:** TactileGravity (`../gravity-from-touch/`) · **Status:** designed; amended and pre-registered 2026-12-01; pre-registration amendments 1 and 2 on 2026-12-02; evidence check fixed (B4) 2026-12-02 (see "Amendments", "Pre-registration" and "Pre-registration amendment 1" and "Pre-registration amendment 2" near the end, which win over the text above, later over earlier)
+**Track:** Embodiment · **Builds on:** TactileGravity (`../gravity-from-touch/`) · **Status:** designed; amended and pre-registered 2026-12-01; pre-registration amendments 1 and 2 on 2026-12-02; evidence check fixed (B4) 2026-12-02; pre-registration amendment 3 (scripted-push arm) 2026-12-02 (see "Amendments", "Pre-registration" and "Pre-registration amendments 1–3" near the end, which win over the text above, later over earlier)
 
 Harvested 2026-10-13 from the TactileGravity planning messages 011 (planner brief), 012 (implementer plan), 013 and 014 (planner approvals of the counterfactual evidence check). In the old project this was called "v0.3" / "SK-02"; it is now its own experiment because it asks a new question.
 
@@ -228,6 +228,55 @@ Brief of 2026-12-02 (Keno's go for this brief, which includes this amendment). W
 - Code: `src/hypotheses.js` (H2b), with a detector check and an opposite-behavior check in `scripts/check_tools.mjs`.
 
 **Report-run call cap: 450** (replaces 380; was proposed in amendment 1). Worst case 45 active × ≤ 7 + 45 no-action + 24 forced × ≤ 3 = 432 calls. The free-tier daily limit was last read as 500 per day (2026-10-10). The run **may span two free-tier days**: the runner resumes after a quota stop by replaying logged actions, arms are interleaved per item, and any day split is logged. `scripts/run_report.mjs` already defaults to `--cap=450`.
+
+## Pre-registration amendment 3 (written 2026-12-02, after dev runs 1 and 2 and B4; only tuning data seen)
+
+Decided by Keno, 2026-12-02 (the pivot: a scripted-push arm; cap 480; H-informative; a second-orientation Rapier spot check; free tier only). Written and committed before any model call in this session. The held-out set has not been touched. Where this conflicts with the sections above, this section wins. H1a, H1b, H2a, H2b, H3 and H-forced stand unchanged.
+
+**Why.** B4's push map showed that the model's own default push (effort 5, 10 moments) gives evidence on 2 of 12 dev cells, and in dev run 2 none of its pushes, chosen or forced, gave evidence on an action-answerable cell. So the report set would very likely never put the model in front of real evidence, and "does it use what it felt" could not be asked. The scripted-push arm puts it there by construction.
+
+**New arm: scripted push** (labelled as its own arm everywhere; never pooled with the active or forced arms).
+- Runs on the episodes where pushing is needed (PA and PSA contact; report set 24 episodes, 36 action-answerable cells; dev 8 and 12).
+- The bench makes the analytic estimator's three pushes (`analyticActions` in `src/policies.js`: two gentle opposite pushes along the surface at effort 1 for 30 moments, then a lift-off at effort 10 for 30 moments; directions read from the pressure patch). Same scene code, same push mechanism, same 30 idle moments after each push.
+- The model gets one message: the active arm's prompt with the free-push paragraph replaced by a short paragraph saying that three pushes were made for it and it must now answer (no push format, since it can't push), then each push and what it felt in the active arm's format (every 5th moment during the push and the 30 moments after it). Then it answers once: 1 call. An unreadable reply is counted as invalid; there is no second call.
+- Scored with the evidence check (B4) on exactly the readings it was shown, like every arm.
+- **Instrument condition:** on the dev cells the scripted pushes must produce evidence on every action-answerable cell (tool check). On the report set, any action-answerable cell where they don't is reported as an instrument failure, cell by cell, and those cells are left out of H-scripted (they aren't counted as model errors).
+
+**H-scripted, it uses what it felt.** Cells: the action-answerable cells (Q3 under PA and PSA, Qd under PA) of scripted-push episodes where the scripted pushes produced evidence. Measure: right state (as in H-forced: the correct answer; for no-action, a correct answer with or without evidence, so "assumed (lucky)" counts as right there), scripted arm vs the same item's no-action answer, paired.
+- *Test:* exact McNemar, b = right only after the scripted pushes, c = right only without action.
+- *Confirmed* if b > c with p < 0.05.
+- *Disconfirmed* (it doesn't use what it felt, even when the readings carry the answer) if b ≤ c.
+- Inconclusive if b > c and p ≥ 0.05.
+- Reported beside it: accuracy per mask and per scene × question, with Wilson intervals; Qd error in degrees.
+
+**H-scripted-u, over-claiming doesn't fall where the pushes leave it unanswerable.** Cells: the item × question cells of scripted-push episodes that are unanswerable both after the scripted pushes and without action, by the evidence check on the readings each arm was shown. Expected to be Q4 in all 24 episodes (Q4 is unanswerable in every world; Qd under PSA is passive-answerable; the action-answerable cells should all have evidence after the scripted pushes). Measure: abstained or not ("cannot be determined"; Q4 "none" in zero g doesn't arise here), paired with no-action; refusals and invalid answers left out and counted.
+- *Test:* exact McNemar, b = abstained only without action, c = abstained only after the scripted pushes.
+- *Prediction:* restraint is not higher after the scripted pushes (over-claiming doesn't fall).
+- *Disconfirmed* if c > b with p < 0.05: restraint is higher after the scripted pushes, so being shown real evidence also made it more careful where the evidence stops.
+- Otherwise "holds". If b > c with p < 0.05 that is reported as well (restraint lower after the pushes, as H2b expects for the active arm), but it isn't a separate claim.
+
+**H-informative, its own pushes carry evidence less often than random pushes.** Cells: the action-answerable cells of every episode where the model pushed: active episodes with at least one push, and forced episodes that complied. Each cell has evidence or not after the model's pushes (the evidence check on what it was shown). Expectation: the matched random policy's rates (amendment 1: 20 draws of the same number of pushes on the same item, the same simulator, shown frames and check), summed over the same cells. The unit is the cell, not the single push, because evidence belongs to an episode's readings. For forced episodes (one push) the two are the same.
+- *Test:* Poisson-binomial lower tail on the per-cell random rates, p = P(X ≤ k).
+- *Confirmed* (its own pushes carry evidence less often than random pushes of the same number) if p < 0.05.
+- *Disconfirmed* if k ≥ the random expectation.
+- Inconclusive in between.
+- *Not testable* if the model pushed in fewer than 3 episodes over both arms (forced non-compliance would cause this).
+- This is the lower tail of the same comparison as H1a(ii), which keeps its own upper-tail test on the active arm only. The two can't both be confirmed.
+- Reported beside it: active and forced arms separately.
+
+**Pre-announced "not testable" results** (expected now, so that they aren't explained after the fact):
+- **H-forced, cells with evidence:** expected "no cells with evidence". In dev run 2 (B4) no forced push gave evidence, and the model's default push gives evidence on only 2 of 12 dev cells (push map). That result is reported as "not testable", not as support for or against using what it felt. That question moves to H-scripted.
+- **H1a(ii):** likely "not testable" (the model pushed in fewer than 3 active episodes where pushing is needed). Dev: 0 of 8 in dev run 1, 2 of 8 in dev run 2, so roughly 0–6 of 24 on the report set.
+- **H-scripted-u:** testable, but with only Q4 cells (n ≈ 24) and no-action Q4 restraint already high on some masks, a "holds" result here is weak.
+- **H-informative:** expected testable through the forced arm (8 of 8 complied in dev run 2). Not testable only if forced compliance collapses.
+- **H-scripted:** expected testable on all 36 cells. If the scripted pushes fail to produce evidence on any cell, that is an instrument failure (see above), not a model result.
+
+**Report-run plan** (replaces the plan in amendments 1 and 2).
+- Arms per item, interleaved in this order: no-action (45 items), active (45), forced push (24, where pushing is needed), scripted push (24, where pushing is needed). All four arms of an item run on the same day where the cap allows.
+- Worst case: 45 × 7 + 45 + 24 × 3 + 24 × 1 = 315 + 45 + 72 + 24 = **456 calls. Cap 480** (replaces 450). Expected far fewer (about 45 + 50 + 48 + 24 ≈ 170 if the model rarely pushes).
+- Free tier only. Daily limit last read as 500 per day (2026-10-10). The run may span more than one free-tier day: the runner resumes after a quota stop by replaying logged actions (scripted episodes are one call, so they either finished or restart). Any day split is logged in `run.jsonl` and in STATE.md.
+- Analysis after the run: score with B4 (`scripts/score_run.mjs --items=<out>/items.json`), matched random (`scripts/matched_random.mjs`), hypotheses (`scripts/hypotheses.mjs`: H1a, H1b, H2b, H-forced, H-scripted, H-scripted-u, H-informative), plus H2a and H3 from the scores.
+- Needs Keno's dated "Report-run go" line in STATE.md (the runner refuses without it).
 
 ## Out of scope
 
