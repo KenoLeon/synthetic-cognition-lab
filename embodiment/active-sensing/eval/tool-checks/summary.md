@@ -1,6 +1,6 @@
 # Tool checks
 
-Run 2026-12-03T02:22:39.849Z by `scripts/check_tools.mjs`. No model calls.
+Run 2026-12-03T03:06:13.960Z by `scripts/check_tools.mjs`. No model calls.
 
 ## 1. Scorer vs hand-made cases
 
@@ -68,11 +68,12 @@ Run 2026-12-03T02:22:39.849Z by `scripts/check_tools.mjs`. No model calls.
 - PASS (a) every scripted push sequence produces evidence on its cell (B4 default check, dev): 12 of 12 action-answerable cells, 8 episodes: flat_o0_PA Q3, flat_o0_PA Qd, flat_o0_PSA Q3, tilt40slide_o0_PA Q3, tilt40slide_o0_PA Qd, tilt40slide_o0_PSA Q3, tilt50slide_o0_PA Q3, tilt50slide_o0_PA Qd, tilt50slide_o0_PSA Q3, wallA_o0_PA Q3, wallA_o0_PA Qd, wallA_o0_PSA Q3
 - PASS (b) scripted logs hold exactly what was sent: one message, one call, logged pushes = the estimator's pushes recomputed from the frames (32 episodes, 4 mock policies): 0 mismatches
 - PASS (c) scripted vs active first part: the only differing lines are the push paragraph(s), the push-format block and the closing line; no template tags left: only in active: 5 lines; only in scripted: 2 lines (see eval/tool-checks/scripted-vs-active.md)
-- PASS (d) H-scripted detector: a mock that uses what it felt (the estimator's rules) after the scripted pushes, vs "always answer" without action: "confirmed": right 12/12 vs 0/12, b 12, c 0, p 0.000
-- **FAIL** (e) H-scripted, opposite mock: "always answer" in both arms (ignores what it felt) is "disconfirmed": b 6, c 0
+- PASS (d) H-scripted detector: a mock that uses what it felt (the estimator's rules) after the scripted pushes, vs "always answer" without action: "confirmed": right 12/12 vs 0/12, b 12, c 0, p 0.000; sliding cells b 6, c 0, p 0.031
+- PASS (e) H-scripted, opposite mock: the same "always answer" replies in both arms (ignores what it felt) is "disconfirmed": b 0, c 0
+- PASS (e1) H-scripted guard: answering boldly only after the scripted pushes (abstaining without them) is not "confirmed" (no gain on the sliding-scene cells): overall b 6, c 0, p 0.031; sliding cells b 0, c 0: inconclusive (gain overall, but none shown on the sliding-scene cells, where answering more boldly would not help: not shown to be use of what it felt)
 - PASS (e2) H-scripted, mock that abstains after the scripted pushes: "disconfirmed" (b = 0)
 - PASS (f) H-scripted-u detector: abstaining on Q4 only after the scripted pushes gives "disconfirmed"; no change gives "holds": b 0, c 12; opposite b 0, c 0
 - PASS (g) H-informative detector: no evidence where random single pushes give 60% is "confirmed"; evidence every time is "disconfirmed"; 2 episodes is "not testable": 0/12 vs 7.2, p 1.7e-5
 - PASS (h) scripted arm: a quota stop leaves a partial log with 0 calls; the rerun gives the same message, pushes and answer as an uninterrupted run
 
-Result: 1 check(s) failed.
+Result: all checks pass.
