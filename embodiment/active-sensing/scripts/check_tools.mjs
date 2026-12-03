@@ -4,6 +4,7 @@
 //   5 an interrupted episode resumes to the same result            6 mock runs end to end + opposite-behavior checks
 //   7 forced-push arm, matched random policy and the amended-hypothesis detectors (amendment 1), each with an opposite-behavior mock
 //   8 scripted-push arm (amendment 3): every scripted sequence gives evidence, logs, resume, H-scripted / H-scripted-u / H-informative detectors with opposite mocks
+//   9 report-run go line: only "Report-run go (Keno): YYYY-MM-DD" at the start of a line is accepted
 // Writes eval/tool-checks/summary.md.   node scripts/check_tools.mjs
 import { mkdirSync, rmSync, writeFileSync, readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -22,6 +23,7 @@ import { mockAdapter } from '../src/adapters.js';
 import { analyticActions } from '../src/policies.js';
 import { normalFromWhere, vec } from '../src/model.js';
 import { seededOrientations } from '../../gravity-from-touch/src/orient.js';
+import { reportRunGoOk } from '../src/goline.js';
 
 const R = await loadRapier();
 const lines = ['# Tool checks', '', `Run ${new Date().toISOString()} by \`scripts/check_tools.mjs\`. No model calls.`, ''];
@@ -418,6 +420,28 @@ lines.push('', '## 8. Scripted-push arm (amendment 3)', '');
       a.log.status === 'partial' && a.log.calls.length === 0 && a.stop === 'daily quota' && b.log.calls.length === 1 && strip(b.log) === strip(c.log));
     b.ep.free(); c.ep.free();
   }
+}
+
+// ---- 9. report-run go line (src/goline.js, used by scripts/run_report.mjs) ----------------------
+lines.push('', '## 9. Report-run go line', '');
+{
+  const D = '2026-12-03';
+  const wrap = (l) => `# Active Sensing — STATE\n\nsome text\n${l}\nmore text\n`;
+  // the loose line the runner used to accept: the Open decisions item, with a date added anywhere on it
+  const loose = [
+    `- **Report-run go — Keno.** Needs a dated line in STATE.md containing "Report-run go"; the runner refuses without it. ${D}`,
+    `Report-run go: ${D}`, `Report-run go (Keno) ${D}`, `Report-run go ${D} (Keno)`, `- Report-run go (Keno): ${D}`, `  Report-run go (Keno): ${D}`,
+    `**Report-run go (Keno): ${D}**`, `report-run go (keno): ${D}`, `Report-run go (Keno): ${D}1`, `Report-run go (Keno):  ${D}`, `Report-run go (Keno): 2026-12-02`,
+    `Waiting for Report-run go (Keno): ${D}`,
+  ];
+  const refused = loose.filter((l) => !reportRunGoOk(wrap(l), D));
+  check(`loose go lines are refused (${loose.length} variants, including the Open decisions line with a date added)`, refused.length === loose.length,
+    loose.filter((l) => reportRunGoOk(wrap(l), D)).map((l) => JSON.stringify(l)).join('; '));
+  const exact = `Report-run go (Keno): ${D}`;
+  check('the exact line "Report-run go (Keno): 2026-12-03" is accepted (LF and CRLF files, trailing note after a space)',
+    reportRunGoOk(wrap(exact), D) && reportRunGoOk(wrap(exact).replace(/\n/g, '\r\n'), D) && reportRunGoOk(wrap(`${exact} (given by pasting the brief)`), D));
+  check('the exact line is refused for any other --keno-go date, and an impossible date is refused even when the line matches it',
+    !reportRunGoOk(wrap(exact), '2026-12-02') && !reportRunGoOk(wrap('Report-run go (Keno): 2026-02-30'), '2026-02-30') && !reportRunGoOk(wrap(exact), '2026-12-3'));
 }
 
 lines.push('', `Result: ${fails === 0 ? 'all checks pass' : `${fails} check(s) failed`}.`);

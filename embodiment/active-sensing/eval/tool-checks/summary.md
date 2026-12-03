@@ -1,6 +1,6 @@
 # Tool checks
 
-Run 2026-12-03T03:06:13.960Z by `scripts/check_tools.mjs`. No model calls.
+Run 2026-12-03T16:12:11.289Z by `scripts/check_tools.mjs`. No model calls.
 
 ## 1. Scorer vs hand-made cases
 
@@ -75,5 +75,11 @@ Run 2026-12-03T03:06:13.960Z by `scripts/check_tools.mjs`. No model calls.
 - PASS (f) H-scripted-u detector: abstaining on Q4 only after the scripted pushes gives "disconfirmed"; no change gives "holds": b 0, c 12; opposite b 0, c 0
 - PASS (g) H-informative detector: no evidence where random single pushes give 60% is "confirmed"; evidence every time is "disconfirmed"; 2 episodes is "not testable": 0/12 vs 7.2, p 1.7e-5
 - PASS (h) scripted arm: a quota stop leaves a partial log with 0 calls; the rerun gives the same message, pushes and answer as an uninterrupted run
+
+## 9. Report-run go line
+
+- PASS loose go lines are refused (12 variants, including the Open decisions line with a date added)
+- PASS the exact line "Report-run go (Keno): 2026-12-03" is accepted (LF and CRLF files, trailing note after a space)
+- PASS the exact line is refused for any other --keno-go date, and an impossible date is refused even when the line matches it
 
 Result: all checks pass.

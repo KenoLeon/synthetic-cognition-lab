@@ -36,8 +36,10 @@ r = run([`--keno-go=${today}`, '--adapter=mock', `--heldout-dir=${set}`, `--fing
 check('refuses when the fingerprints differ', r.status === 3 && /fingerprints differ/.test(r.stderr), r.stderr.trim());
 r = run([`--keno-go=${today}`, '--adapter=gemini', `--heldout-dir=${set}`, `--fingerprint=${fp}`, `--out=${join(T, 'x')}`]);
 check('refuses real calls on any set other than the real held-out set (no call made)', r.status === 3 && /real calls only/.test(r.stderr), r.stderr.trim());
-r = run([`--keno-go=${today}`, '--adapter=gemini', `--out=${join(T, 'x')}`]);
-check('refuses real calls when STATE.md has no "Report-run go" line with that date', r.status === 3 && /STATE.md/.test(r.stderr), r.stderr.trim());
+// A fixed past date with no go line in STATE.md (not today: once Keno's go for today is recorded, a real-adapter
+// call here would pass this check and reach the held-out set).
+r = run(['--keno-go=2026-11-30', '--adapter=gemini', `--out=${join(T, 'x')}`]);
+check('refuses real calls when STATE.md has no line starting exactly "Report-run go (Keno): <date>" for that date', r.status === 3 && /STATE.md/.test(r.stderr), r.stderr.trim());
 
 // Uninterrupted vs interrupted (quota stop on call 24, then on call 3 of the second invocation, both inside an active episode after its first push; then resume).
 const A = join(T, 'uninterrupted'), B = join(T, 'interrupted');

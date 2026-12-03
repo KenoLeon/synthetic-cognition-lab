@@ -1,6 +1,7 @@
 // Report run (held-out set, once). Refuses to start unless:
 //   1. --keno-go=YYYY-MM-DD is passed (a valid date, not in the future);
-//   2. for real calls: STATE.md has a line containing "Report-run go" and that date (Keno's go, recorded);
+//   2. for real calls: STATE.md has a line that starts exactly "Report-run go (Keno): YYYY-MM-DD" with that
+//      date (Keno's go, recorded; src/goline.js; any looser line is refused);
 //   3. the held-out set reproduces the committed fingerprints (A7, src/heldout.js);
 //   4. real calls use the real held-out set and the committed fingerprint file (no other paths).
 // Resumes after a quota stop: rerun the same command; finished episodes are skipped, partial ones are
@@ -19,6 +20,7 @@ import { geminiAdapter, mockAdapter, loadKey } from '../src/adapters.js';
 import { verifyHeldout, HELDOUT_DIR, FINGERPRINT_FILE } from '../src/heldout.js';
 import { ARMS } from '../src/items.js';
 import { runBatch } from '../src/batch.js';
+import { reportRunGoOk, validDate, GO_PREFIX } from '../src/goline.js';
 
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
 const refuse = (why) => { console.error(`REFUSED: ${why}`); process.exit(3); };
@@ -26,14 +28,14 @@ const go = arg('keno-go', null), adapterName = arg('adapter', null), cap = Numbe
 const dir = resolve(arg('heldout-dir', HELDOUT_DIR)), fpFile = resolve(arg('fingerprint', FINGERPRINT_FILE));
 const out = resolve(arg('out', fileURLToPath(new URL('../../../private/active-sensing/report-run', import.meta.url))));
 
-if (!go || !/^\d{4}-\d{2}-\d{2}$/.test(go) || Number.isNaN(Date.parse(go)) || new Date(go).toISOString().slice(0, 10) !== go) refuse('--keno-go=YYYY-MM-DD (the date of Keno\'s recorded go) is required');
+if (!go || !validDate(go)) refuse('--keno-go=YYYY-MM-DD (the date of Keno\'s recorded go) is required');
 if (Date.parse(go) > Date.now()) refuse(`--keno-go date ${go} is in the future`);
 if (!['gemini', 'mock'].includes(adapterName)) refuse('--adapter=gemini|mock is required');
 const real = adapterName === 'gemini';
 if (real) {
   if (dir !== resolve(HELDOUT_DIR) || fpFile !== resolve(FINGERPRINT_FILE)) refuse('real calls only on the real held-out set and the committed fingerprint file');
   const state = readFileSync(fileURLToPath(new URL('../STATE.md', import.meta.url)), 'utf8');
-  if (!state.split(/\r?\n/).some((l) => /Report-run go/i.test(l) && l.includes(go))) refuse(`STATE.md has no line recording "Report-run go" on ${go}`);
+  if (!reportRunGoOk(state, go)) refuse(`STATE.md has no line starting exactly "${GO_PREFIX}${go}"`);
 }
 const RAPIER = await loadRapier();
 const v = await verifyHeldout(RAPIER, { dir, fingerprintFile: fpFile });
