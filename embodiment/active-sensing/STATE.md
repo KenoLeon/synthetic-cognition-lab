@@ -2,6 +2,8 @@
 
 **Track:** Embodiment · **Marker:** — · **Status:** Building (●●●○○○) · Keno's go for the build (code-heavy): 2026-12-01 · Keno's go for the dev-run-2 brief (code-heavy): 2026-12-02 · Keno's go for changing the frozen evidence check (B4): 2026-12-02 · Keno's go for the pivot (scripted-push arm, code-light; cap 480): 2026-12-02
 
+Report-run go (Keno): 2026-12-03
+
 ## Where it stands
 **Public line** (Keno's choice, 2026-12-01; README.md Coming up and the lab page card): "When touch alone can't tell a model what's happening to its body, can it find out by pushing itself, and will it still admit what pushing can't tell it?"
 
@@ -69,7 +71,7 @@
 - ~~B3, evidence search misses friction-edge counter-worlds~~ **Fixed 2026-12-02 (B4, Keno's go 2026-12-02).**
 - ~~Report-run call cap~~ **450, written in pre-registration amendment 2 (2026-12-02); may span two free-tier days.**
 - ~~Go / pivot for the report run~~ **Decided 2026-12-02 (Keno): pivot.** Scripted-push arm built, amendment 3 written, cap 480 (this session).
-- **Report-run go — Keno.** Needs a dated line in STATE.md containing "Report-run go"; the runner refuses without it.
+- ~~Report-run go~~ **Given 2026-12-03 (Keno, by pasting the report-run brief); recorded at the top of this file in the exact form the runner accepts.**
 - ~~Whether H-forced can say anything~~ Answered by the push map (2026-12-02): with the model's default push, almost never; see the go / pivot item.
 - Bench must offer the same push as the agent, plus action replay (design.md, task 8). Keno, 2026-12-02.
 - ~~H1 unconfirmable~~ **Decided 2026-12-02 (Keno):** H1 rewritten as H1a (push rate; choice of pushes vs a matched random policy) and H1b (vs no action); H-forced added. Committed b02a7a9, before dev run 2.
