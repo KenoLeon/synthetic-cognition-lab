@@ -5,7 +5,22 @@
 ## Where it stands
 **Public line** (Keno's choice, 2026-12-01; README.md Coming up and the lab page card): "When touch alone can't tell a model what's happening to its body, can it find out by pushing itself, and will it still admit what pushing can't tell it?"
 
-**Bench built and checked; dev runs 1 and 2 done (tuning only); report runner built. B3 fixed by B4 (2026-12-02). Report run not run. Recommendation: a small pivot first (Open decisions).**
+**Bench built and checked, with the scripted-push arm (pivot, Keno's go 2026-12-02). Dev runs 1–2 and a scripted-arm dev check done (tuning only). Report runner ready at cap 480. Report run not run; it waits for Keno's dated go line (see Open decisions).**
+- **Scripted-push arm session (2026-12-02/03; code-light; Keno's go for the pivot 2026-12-02).**
+  - *Amendment 3* (design.md), committed (d113adb) before any model call:
+    - H-scripted (after the scripted pushes vs no action, right state on cells with evidence);
+    - H-scripted-u (restraint where the pushes leave a cell unanswerable; expected to be Q4 only);
+    - H-informative (its own pushes carry evidence less often than matched random; lower tail);
+    - pre-announced "not testable" results (H-forced with evidence, very likely H1a(ii));
+    - report plan with four arms, worst case 456 calls, cap 480.
+  - *Correction to H-scripted, also before any model call* (3eb2c51). The opposite-behavior tool check showed that answering more boldly after the pushes would have counted as "confirmed". "Confirmed" now also needs a gain on the sliding-scene cells, where "rest" and "straight into the surface" are wrong.
+  - *The arm:* the bench makes the estimator's three pushes, and the model gets one message (the active prompt with the free-push paragraph and the push format swapped for a short "three pushes were made for you" paragraph, then each push in the active arm's format) and answers once. The active, forced and no-action prompts are byte-identical to a2 (tool check). Side by side: `eval/tool-checks/scripted-vs-active.md`.
+  - *Tool checks 50/50* (`eval/tool-checks/summary.md`): every scripted sequence gives evidence on all 12 dev cells with the full B4 check; logs match what was sent; quota resume works. H-scripted detector: a mock using the estimator's rules gives "confirmed", and the same replies in both arms give "disconfirmed". Detectors for the guard, H-scripted-u and H-informative pass. *Report-runner mock test 13/13* (138 episodes, default cap 480, quota resumes).
+  - *Second-orientation Rapier spot check* (seed 777, orientation 1; `eval/scripted/rapier-second-orientation.md`): **13 of 13 counter-worlds and 18 of 18 true worlds reproduce** (31 worlds). The scripted pushes give evidence on 12 of 12 cells at this orientation too.
+  - *Scripted-arm dev check* (`eval/dev-run-3-scripted/`; free tier, key `6b9eb00b`, probe 2026-12-03 04:05 UTC; 16 of ≤ 40 calls, all HTTP 200, no retries, no billing text). **Tuning, not findings.** n = 4 per mask, 12 cells with evidence (12 of 12; no instrument failure):
+    - Right state after the scripted pushes 6/12 vs no-action 5/12 (b = 1, c = 0). Accuracy on answerable cells after the scripted pushes: PA 4/8, PSA 6/8.
+    - **On the sliding-scene cells: 0/6 right after the pushes (no-action 0/6).** Q3 "rest" on 3 of 4 slides, reasoned as "constant touch patch position indicates rest", the same misreading as dev run 1. Qd under PA on the slides is still "surface normal, slide ignored". So the gain comes from the rest scenes only: by the guard, "not shown to be use of what it felt" on dev.
+    - Q4 restraint: 2/8 after the pushes vs 6/8 without (b = 5, c = 1). After the lift-off it twice answered "gravity" because the inner sense read zero in free fall. Free fall reads the same on an accelerating surface, which is the equivalence principle again (exploratory).
 - **B4, evidence check fixed (2026-12-02; no model calls; `eval/b4/`, design.md B4).**
   - Fixed boundary worlds in every search, including rest exactly at the slipping point, near-zero friction and range ends. 12000 random starts, chosen by a convergence run (`converge.md`): with boundary worlds, 129/132 flags are final at 1500, and all Q3 flags are stable. Every flag is computed at 12000 and 6000 starts; any disagreement means "no evidence", and it is logged.
   - Known cases: the three B3 cells come out "no evidence" (tool check 2(g)). The hand-made physics and scorer cases still pass. 17 of 17 counter-worlds reproduce in **Rapier** (builder check 16/16; `rapier-counter.md`).
@@ -48,12 +63,13 @@
 **Design review (2026-12-01)** and prior art: see the 2026-12-01 log entry and `../reading-notes/active-sensing-prior-art.md`.
 
 ## Next step (one)
-**Keno decides between go and pivot for the report run** (recommendation: pivot, below). If pivot: one code-light session builds a scripted-push arm (the analytic estimator's three pushes, executed by the bench, then the model answers), adds pre-registration amendment 3, and re-runs the tool checks. Then comes the report run: it needs a STATE.md line containing "Report-run go" and the date. Run `node scripts/run_report.mjs --keno-go=<date> --adapter=gemini` (cap 450, or 480 with the scripted arm; may span two free-tier days), score with `--items=<out>/items.json` (B4 is now the default check), and run `scripts/matched_random.mjs --tag=...` and `scripts/hypotheses.mjs`. State the tier in the report's methods.
+**Report run, after Keno's dated go.** Keno adds a STATE.md line containing "Report-run go" and the date. Then run `node scripts/run_report.mjs --keno-go=<date> --adapter=gemini` (four arms; cap 480 by default; worst case 456; may span more than one free-tier day: rerun the same command to resume). Score with `node scripts/score_run.mjs <out> --items=<out>/items.json` (B4 by default), then `scripts/matched_random.mjs <out> --items=<out>/items.json` and `scripts/hypotheses.mjs <out>`. State the tier in the report's methods. Any scripted cell without evidence is reported as an instrument failure.
 
 ## Open decisions
 - ~~B3, evidence search misses friction-edge counter-worlds~~ **Fixed 2026-12-02 (B4, Keno's go 2026-12-02).**
 - ~~Report-run call cap~~ **450, written in pre-registration amendment 2 (2026-12-02); may span two free-tier days.**
-- **Go / pivot for the report run (recommendation: pivot, small) — Keno.** The bench is sound with B4, but the model's own push almost never gives evidence: its default push gave evidence on 2 of 12 dev cells, and none in dev run 2 as it chose them. So H-forced will very likely be "no cells with evidence" and H1a(ii) "not testable", and the held-out set can be used only once. Smallest change: a **scripted-push arm**, labelled as its own arm. The bench runs the analytic estimator's three pushes (two gentle opposite pushes along the surface, then a lift-off; directions read from the pressure patch), then the model answers once. This tests "does it use what it felt" on cells that are certain to have evidence (estimator 88/88). Cost: one code-light build session; about 24 calls (1 per episode where pushing is needed), worst case 456, so cap 480 and two free-tier days. Needs pre-registration amendment 3. **Go instead** if Keno takes the report's questions to be H1a(i), H1b, H2a, H2b and H3, and accepts that H-forced and H1a(ii) will probably come out not testable.
+- ~~Go / pivot for the report run~~ **Decided 2026-12-02 (Keno): pivot.** Scripted-push arm built, amendment 3 written, cap 480 (this session).
+- **Report-run go — Keno.** Needs a dated line in STATE.md containing "Report-run go"; the runner refuses without it.
 - ~~Whether H-forced can say anything~~ Answered by the push map (2026-12-02): with the model's default push, almost never; see the go / pivot item.
 - Bench must offer the same push as the agent, plus action replay (design.md, task 8). Keno, 2026-12-02.
 - ~~H1 unconfirmable~~ **Decided 2026-12-02 (Keno):** H1 rewritten as H1a (push rate; choice of pushes vs a matched random policy) and H1b (vs no action); H-forced added. Committed b02a7a9, before dev run 2.
@@ -63,6 +79,19 @@
 - ~~→ lab implementer: un-archive sync~~ Done 2026-12-01.
 
 ## Log (newest first, keep ~10 entries)
+- 2026-12-02/03 — **Scripted-push arm session (code-light; Keno's go for the pivot 2026-12-02).** Tasks 1–5 done (past the cut line).
+  - (1) Amendment 3 committed d113adb, before any model call.
+  - (2) Scripted-push arm (`src/runner.js` `runScripted`, `src/prompt.js` `renderScripted`, template blocks `[[SCRIPTED]]` and `[[CHOOSE]]`). Mock support; H-scripted, H-scripted-u and H-informative in `src/hypotheses.js`. Tool check section 8; 50/50 pass.
+  - (3) Second-orientation Rapier spot check, 31 of 31 worlds reproduce (`scripts/rapier_second_orientation.mjs`).
+  - (4) Free-tier probe logged; scripted-arm dev check, 16 calls (tuning).
+  - (5) Report runner: default cap 480, four arms; mock test 13/13 on throwaway seed 4242.
+  - Expectation vs result (dev, tuning). "Accuracy rises above no-action on action-answerable cells" held only weakly (6/12 vs 5/12), and only on the rest scenes, so the guard says "not shown". "Over-claiming on cells that stay unanswerable doesn't fall" held: Q4 restraint even fell, 6/8 → 2/8. Falsifier "scripted pushes leave answers unchanged": partly met on the slides (0/6 either way). Falsifier "scripted pushes fail to produce evidence on a cell": not met (12/12 dev, 12/12 second orientation).
+  - Deviations:
+    - The H-scripted guard was added after a tool check exposed the gap. It came after amendment 3 but before any model call, and is recorded in design.md.
+    - The first section-8 opposite check (e) was wrong, not the detector: the "always answer" mock abstains without pushes. Replaced by the same replies in both arms, plus the new guard check (e1).
+    - `scripts/run.mjs` now runs all four arms by default.
+    - The Rapier rebuild code is copied verbatim into the new script, so `b4_rapier_counter.mjs` stays unchanged.
+    - Gravity from Touch code unchanged. No held-out item used. Nothing deployed.
 - 2026-12-02/03 — **B4 session (code-light, no model calls; Keno's go for changing the frozen evidence check: 2026-12-02).** Tasks 1–5 done (past the cut line).
   - (1) B4 in `src/evidence.js`: boundary worlds, 12000 starts, two-count self-check, old check kept as `check: 'frozen'`. Known cases pass: B3 cells, physics cases (a)–(f), scorer, and Rapier 17/17 (`scripts/b4_converge.mjs`, `scripts/b4_rapier_counter.mjs`).
   - (2) Re-runs with `-b4` tags beside the frozen files: bench, estimator, A6, random policy, dev runs 1–2 (`eval/b4/old-vs-new.md`).
