@@ -2,7 +2,7 @@
 
 *When touch alone can't tell a language model what is happening to its body, can it find out by pushing itself, and will it still admit what pushing can't tell it?*
 
-Keno Leon · Synthetic Cognition Lab, Embodiment track · v1.0, 2026-12-04 · full methods and analyses: [technical supplement](active-sensing-supplement.md) (S1–S10)
+Keno Leon · Synthetic Cognition Lab, Embodiment track · v1.0, 2026-12-04 · version of record: <https://doi.org/10.5281/zenodo.24839049> · full methods and analyses: [technical supplement](active-sensing-supplement.md) (S1–S10)
 
 ## Summary
 

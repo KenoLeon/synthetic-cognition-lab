@@ -2,7 +2,7 @@
 
 *Companion to the three-page report, [active-sensing-report.md](active-sensing-report.md). No page limit: full methods, the four arms, the pre-registered hypotheses and outcomes, how the bench was built, the claims audit, extra analyses, prior art and how to reproduce. The report points here by section (S1 to S10).*
 
-Keno Leon · Synthetic Cognition Lab, Embodiment track · v1.0, 2026-12-04
+Keno Leon · Synthetic Cognition Lab, Embodiment track · v1.0, 2026-12-04 · version of record (report and supplement): <https://doi.org/10.5281/zenodo.24839049>
 
 *Rates and counts here come from the committed result files in `eval/report-run/`; `scripts/build_report.mjs` fails if a fraction, interval, decimal or p-value in this text is not found in the committed sources. One model (gemini-3.5-flash-lite, free tier of the Gemini API), one bench, one run of 138 episodes on a fresh, private set of items, one sample per episode.*
 

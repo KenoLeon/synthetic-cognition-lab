@@ -1,7 +1,8 @@
 # Builds the public site and deploys it to GitHub Pages:
 #   /                      the lab page (scripts/build-lab-page.py)
 #   /gravity-from-touch/   the Gravity from Touch workbench (static build with replay of development items)
-#   /active-sensing/       the Active Sensing bench (static build; replays of development runs only; scripts/build_bench.mjs, with its own guards)
+#   /active-sensing/       the Active Sensing workbench (static build; replays of the released report run and the development runs; scripts/build_bench.mjs, with its own guards)
+#   /active-sensing/report/  Active Sensing report and technical supplement mirror (DOI banner; scripts/build_site.mjs; committed files only)
 #   /shutdown-after-the-task/  Shutdown After the Task: report mirror (DOI banner) and replay (scripts/build-site-shutdown-after-the-task.py; committed files only)
 # Skipped while the repository is private. The bench must pass its own checks before it is published.
 name: Pages
@@ -38,11 +39,12 @@ jobs:
           npm ci
           npm run verify
           npm run build:demo
-      - name: Active Sensing — bench equivalence and build (uses Gravity from Touch's node_modules)
+      - name: Active Sensing — bench equivalence and build, report mirror (uses Gravity from Touch's node_modules)
         working-directory: embodiment/active-sensing
         run: |
           node scripts/bench_equivalence.mjs
           node scripts/build_bench.mjs
+          node scripts/build_site.mjs
       - name: Shutdown After the Task — report mirror and replay
         run: python scripts/build-site-shutdown-after-the-task.py
       - name: Lab page
@@ -57,6 +59,7 @@ jobs:
           cp dist/lab/index.html _site/index.html
           cp -r embodiment/gravity-from-touch/dist _site/gravity-from-touch
           cp -r embodiment/active-sensing/dist/bench _site/active-sensing
+          cp -r embodiment/active-sensing/dist/report _site/active-sensing/report
           cp -r dist/shutdown-after-the-task _site/shutdown-after-the-task
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v5

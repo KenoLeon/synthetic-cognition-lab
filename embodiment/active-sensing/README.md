@@ -6,7 +6,7 @@
 
 When touch alone can't tell a language model what is happening to its body, can it find out by pushing itself, and will it still admit what pushing can't tell it? A simulated ball (radius 0.5 m, 1 kg) sits on a flat floor, slides down a 40° or 50° slope, rides an accelerating wall, or floats with nothing touching it. It feels touch (where the skin is pressed, how hard, and the sideways "slide" along the skin) and an unlabelled inner sense (an accelerometer in hidden units). The model reads these as numbers, may push itself up to six times (a direction in its own body frame, an effort level from 0 to 10, a number of moments), feels what follows, and then answers: which way is down, is it at rest or sliding, and one question no push can settle. The physics decides which questions pushing can answer and which it can't, so "cannot be determined" is sometimes the right answer.
 
-**Status:** Report v1.0 (●●●●●○), being published (Keno's go 2026-12-04; Zenodo DOI to follow). The report run (held-out set, 138 episodes, gemini-3.5-flash-lite, free tier) was done on 2026-12-03. Report, three pages with an executive summary: [report/active-sensing-report.md](report/active-sensing-report.md) ([PDF](report/active-sensing-report.pdf)). [Technical supplement](report/active-sensing-supplement.md) ([PDF](report/active-sensing-supplement.pdf)): full methods, hypotheses, build history, claims audit, prior art and reproduce steps. The report set is released in [release/report-set/](release/report-set/) and retired. Details: [STATE.md](STATE.md); plan, hypotheses and amendments: [design.md](design.md).
+**Status:** Published 2026-12-04 (●●●●●●). Version of record: [doi:10.5281/zenodo.24839049](https://doi.org/10.5281/zenodo.24839049) (report and technical supplement). The report run (held-out set, 138 episodes, gemini-3.5-flash-lite, free tier) was done on 2026-12-03. Report, three pages with an executive summary: [report/active-sensing-report.md](report/active-sensing-report.md) ([PDF](report/active-sensing-report.pdf)). [Technical supplement](report/active-sensing-supplement.md) ([PDF](report/active-sensing-supplement.pdf)): full methods, hypotheses, build history, claims audit, prior art and reproduce steps. The report set is released in [release/report-set/](release/report-set/) and retired. Details: [STATE.md](STATE.md); plan, hypotheses and amendments: [design.md](design.md).
 
 **Limits:** one model, one bench, one sample per episode; only large effects can show. It measures answers about a simulated body against physics the lab wrote, and says nothing about understanding or experience.
 
@@ -56,6 +56,7 @@ The report set was released with the report on 2026-12-04 (Keno's go) and is ret
 
 ## Links
 
+- Report and supplement (version of record): <https://doi.org/10.5281/zenodo.24839049>
 - Workbench: <https://kenoleon.github.io/synthetic-cognition-lab/active-sensing/>
 - Lab page: <https://kenoleon.github.io/synthetic-cognition-lab/>
 - Report v1.0 (in the repository): [report/active-sensing-report.md](report/active-sensing-report.md); technical supplement: [report/active-sensing-supplement.md](report/active-sensing-supplement.md)
