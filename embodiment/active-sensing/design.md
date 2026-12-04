@@ -293,3 +293,5 @@ Arms, RL, learned policies, memory across episodes; noise model, Hertzian patch,
 - A second model family on the TactileGravity suite and Active Sensing.
 - "Assumes rest" as a benchmark axis: both models tested did it in 8 of 20 items.
 - Multi-turn scripted arm (2026-12-03, from the write-up): the bench makes the same three pushes, but each is shown as the model's own turn (push, then what it felt, then the next), as in the active arm. Tests whether the one-message format of the scripted arm explains "no gain seen" in H-scripted. Not built.
+- Push off the floor (2026-12-03, from Keno's review of the workbench): the push works through a contact point, as real bodies move by pushing off a surface, so the body's own force registers on the skin (a pressure and slide change at the contact), not only through the inner sense. The current push is a whole-body thrust with no contact point (report, "What this does not show"). Not built.
+- Someone pushes you (2026-12-03, same review): an outside force applied at a skin location, felt at that spot. Question: can the model tell its own pushes from outside ones? Not built.

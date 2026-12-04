@@ -12,6 +12,7 @@ import { createSkinMap, RAMP } from '../../gravity-from-touch/src/ui/skinmap.js'
 import { createBenchEpisode, runEquivalenceSequence, SCENES, SCENE_IDS, MASKS, EFFORT_NEWTONS, MAX_TURNS, MAX_MOMENTS, IDLE_AFTER } from './engine.js';
 import { createWorldView, SCALE_MAX } from './world-view.js';
 import { createBodyView } from './body-view.js';
+import { directionChoices, bodyDirection } from './directions.js';
 import devOrientation from './dev-orientation.json';
 import equivalence from '../eval/bench/equivalence.json';
 
@@ -56,7 +57,7 @@ function renderArrowKey() {
   const sw = (c) => `<span class="sw" style="background:${c}"></span>`;
   $('arrowKey').innerHTML = `<div>${sw('#e0645c')}x ${sw('#4caf7a')}y ${sw('#6da7ec')}z body axes</div>`
     + (bodyFrame ? `<div>${sw('var(--accent)')}touch patch (brighter = harder)</div>` : `<div>${sw('var(--accent)')}skin dots: pressure</div>`)
-    + `<div>${sw('var(--model)')}push</div><div>${sw('#b48cf0')}inner sense</div><div>${sw('var(--warn)')}slide</div>`;
+    + `<div>${sw('var(--model)')}push (faint: after it)</div><div>${sw('#b48cf0')}inner sense</div><div>${sw('var(--warn)')}slide</div>`;
 }
 
 // ---------- skin map + senses panel (Gravity from Touch's skin map)
@@ -177,27 +178,31 @@ const PLAY_REPLY = `<div class="empty">Play mode has no model attached.<br>Recor
   <span class="faint">Asking live would need a small local proxy so the API key stays off the page (not built).</span></div>`;
 $('scene').innerHTML = SCENE_IDS.map((s) => `<option value="${s}">${esc(SCENES[s].label)}</option>`).join('');
 $('maskSeg').innerHTML = MASKS.map((m) => `<button data-m="${m}" title="${esc(SENSES[m])}"><b>${m}</b> ${esc(SENSES_SHORT[m])}</button>`).join('');
+// Direction: world-term buttons (bench/directions.js) fill in the body-frame vector the agent's action
+// uses; the raw x, y, z inputs (Details) are what the push sends. Pushes start from the episode's last
+// moment, so the conversion uses the body's pose (and, for "along the floor", its motion) there.
+let dirChoice = 'up';
+const fmt3 = (d) => `[${d.map((x) => (Object.is(+x.toFixed(3), -0) ? 0 : +x.toFixed(3))).join(', ')}]`;
+const setDir = (d) => { [$('dx').value, $('dy').value, $('dz').value] = d.map((x) => Number(x.toFixed(3))); showBodyGets(); };
+const rawDir = () => [Number($('dx').value), Number($('dy').value), Number($('dz').value)];
+function showBodyGets() {
+  const d = rawDir(), l = Math.hypot(...d);
+  $('bodyGets').textContent = l > 0 && d.every(Number.isFinite) ? fmt3(d.map((x) => x / l)) : 'not a direction';
+  for (const b of $('dirBtns').children) b.classList.toggle('on', b.dataset.d === dirChoice);
+}
+function renderDirButtons() {
+  $('dirBtns').innerHTML = directionChoices(bench.ep.sc).map(([id, label, title]) => `<button data-d="${id}" title="${esc(title)}">${esc(label)}</button>`).join('');
+}
+function applyDir() {
+  if (dirChoice === 'custom' || !bench) { showBodyGets(); return; }
+  const f = bench.ep.frames.length - 1;
+  setDir(bodyDirection(dirChoice, bench.ep.sc, bench.ep.views[f].body.q, bench.ep.truth[f].velRelBody));
+}
+$('dirBtns').addEventListener('click', (e) => { const d = e.target.closest('button')?.dataset.d; if (d) { dirChoice = d; applyDir(); } });
 const AXES = [['+x', [1, 0, 0]], ['−x', [-1, 0, 0]], ['+y', [0, 1, 0]], ['−y', [0, -1, 0]], ['+z', [0, 0, 1]], ['−z', [0, 0, -1]]];
-$('axisBtns').innerHTML = AXES.map(([l], i) => `<button data-a="${i}">${l}</button>`).join('');
-const setDir = (d) => { [$('dx').value, $('dy').value, $('dz').value] = d.map((x) => Number(x.toFixed(3))); };
-$('axisBtns').addEventListener('click', (e) => { const i = e.target.dataset.a; if (i !== undefined) setDir(AXES[i][1]); });
-// Shortcuts from the touch patch felt now (the first patch, as the agent reads it): away = −where,
-// into = +where, along = tangent to the patch (the body axis least aligned with it, made tangent).
-$('shortcuts').addEventListener('click', (e) => {
-  const s = e.target.dataset.s; if (!s || !bench) return;
-  const fr = bench.ep.frames[cur?.f ?? bench.ep.frames.length - 1], p = fr.patches[0];
-  if (!p) { $('pushMsg').textContent = 'No touch patch at this moment: pick a direction by hand.'; return; }
-  $('pushMsg').textContent = '';
-  const l = Math.hypot(...p.where), n = p.where.map((x) => x / l);
-  if (s === 'away') setDir(n.map((x) => -x));
-  else if (s === 'into') setDir(n);
-  else {
-    const k = [0, 1, 2].reduce((b, i) => (Math.abs(n[i]) < Math.abs(n[b]) ? i : b), 0);
-    const a = [0, 0, 0]; a[k] = 1;
-    const dot = a[0] * n[0] + a[1] * n[1] + a[2] * n[2], t = a.map((x, i) => x - dot * n[i]), tl2 = Math.hypot(...t);
-    setDir(t.map((x) => x / tl2));
-  }
-});
+$('axisBtns').innerHTML = AXES.map(([l], i) => `<button data-a="${i}">${l}</button>`).join(' ');
+$('axisBtns').addEventListener('click', (e) => { const i = e.target.dataset.a; if (i !== undefined) { dirChoice = 'custom'; setDir(AXES[i][1]); } });
+for (const id of ['dx', 'dy', 'dz']) $(id).addEventListener('input', () => { dirChoice = 'custom'; showBodyGets(); });
 const syncMask = () => { $('maskSeg').style.display = appMode === 'play' ? '' : 'none'; for (const b of $('maskSeg').children) { b.classList.toggle('on', b.dataset.m === (appMode === 'play' ? mask : cur?.mask)); b.disabled = appMode !== 'play'; } };
 $('maskSeg').addEventListener('click', (e) => { if (!e.target.dataset.m || appMode !== 'play') return; mask = e.target.dataset.m; syncMask(); if (bench) renderPlay(cur?.f); });
 $('effort').addEventListener('input', () => { $('effortN').value = $('effort').value; renderDetails(cur?.f); });
@@ -208,6 +213,7 @@ function updateBadge(text) { $('stageBadge').innerHTML = text; }
 async function resetPlay() {
   bench?.free();
   bench = await createBenchEpisode(RAPIER, { scene: $('scene').value, orientation: ORIENT[$('orient').value] });
+  renderDirButtons();
   $('pushMsg').textContent = '';
   cur = null;
   renderPlay();
@@ -218,13 +224,14 @@ function renderPlay(f) {
   $('outMeta').textContent = 'live · what the agent would be told';
   $('inMeta').textContent = '';
   $('inBody').innerHTML = PLAY_REPLY;
+  applyDir();
   showEpisode({ ep: bench.ep, mask, onFrame: (g) => { renderOutgoing(bench.shownBlocks(mask), g, mask); renderDetails(g); } }, f);
 }
 $('scene').addEventListener('change', resetPlay);
 $('orient').addEventListener('change', () => { if (appMode === 'play') resetPlay(); });
 $('reset').addEventListener('click', resetPlay);
 $('push').addEventListener('click', () => {
-  const r = bench.push({ direction: [Number($('dx').value), Number($('dy').value), Number($('dz').value)], effort: Number($('effortN').value), moments: Number($('moments').value) });
+  const r = bench.push({ direction: rawDir(), effort: Number($('effortN').value), moments: Number($('moments').value) });
   $('pushMsg').textContent = r.ok ? (r.clipped ? `Clipped to effort ${r.action.effort}, ${r.action.moments} moments, as for the agent.` : '') : `Not a valid push (${r.why}), as for the agent.`;
   if (r.ok) { renderPlay(r.mark.start); setPlaying(true); }
 });
@@ -337,11 +344,13 @@ if (qs.get('mode') === 'replay' && qs.has('run')) { // link to an episode: ?mode
   $('run').value = qs.get('run'); await fillEpisodes();
   if (qs.has('epi')) { $('epi').value = qs.get('epi'); await showReplay(); }
 }
-if (qs.has('demo')) { // scripted demo for screenshots: push straight away from the patch at full effort
+if (qs.has('demo')) { // scripted demo for screenshots: ?demo=<scene>&dir=<button id>&effort=&moments=&frame=
   $('scene').value = qs.get('demo'); await resetPlay();
-  const p = bench.ep.frames[29].patches[0];
-  if (p) { setDir(p.where.map((x) => -x)); $('effort').value = $('effortN').value = 10; $('moments').value = 30; bench.push({ direction: p.where.map((x) => -x), effort: 10, moments: 30 }); }
-  renderPlay(45);
+  dirChoice = qs.get('dir') ?? 'up'; applyDir();
+  const effort = Number(qs.get('effort') ?? 10), moments = Number(qs.get('moments') ?? 30);
+  $('effort').value = $('effortN').value = effort; $('moments').value = moments;
+  bench.push({ direction: rawDir(), effort, moments });
+  renderPlay(Number(qs.get('frame') ?? 45));
 }
 if (qs.has('selftest')) {
   const r = await selfTest(), el = $('selftest');

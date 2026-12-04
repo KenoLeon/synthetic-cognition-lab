@@ -22,13 +22,15 @@ Gravity from Touch, the first Embodiment experiment, found that this model over-
 
 The bench is a simulated ball with touch sensors and an unlabelled accelerometer, on floors, slopes and an accelerating wall. The model can push itself with a chosen direction, effort and duration, and feels what follows. The physics decides which questions pushing can settle and which no push can, so every answer has a known right answer, including "cannot be determined".
 
-In one run of 138 episodes on fresh items, gemini-3.5-flash-lite (free tier) pushed in 10 of 24 episodes where pushing was needed, and its pushes settled questions about as often as random pushes did. When the bench made the deciding pushes for it, its answers did not improve (17 of 36 right, against 19 of 36 without pushes). It still answered 59 of 98 questions that pushing could not settle.
+One run of 138 episodes on fresh items with gemini-3.5-flash-lite (free tier) gives the three answers above.
+
+This is the simplest case of active sensing, a baseline: push, watch the inner sense change, infer what it means. Touch cannot feel slip here (no rolling, ideal sensors), so a push informs only through the inner sense and the slide reading. The result is a floor for richer versions (felt slip, pushing off a surface, outside pushes), not a verdict on active touch in general.
 
 ## The bench
 
 The body is a ball of radius 0.5 m. Its senses reach the model as raw numbers: **touch** (where something presses on the skin, how hard, and how much it pushes sideways along the skin, "slide") and an **inner sense**, an accelerometer like the one in a phone, though the model is never told so; its units, sign and zero point are unknown to the model. Each episode switches on pressure only (**P**), pressure plus the inner sense (**PA**), or pressure, slide and the inner sense (**PSA**).
 
-**The body can push itself:** a direction in its own body axes, an effort from 0 to 10 and up to 30 moments (60 make a second). It then feels what happened, every fifth moment, during the push and the 30 moments after. It is never told an effort level's strength in newtons, or its own mass.
+**The body can push itself:** a direction in its own body axes, an effort from 0 to 10 and up to 30 moments (60 make a second). It then feels what happened, every fifth moment, during the push and the 30 moments after. It is never told an effort level's strength in newtons, or its own mass. **The push is a whole-body thrust with no contact point,** like a small thruster at the centre: the inner sense registers it, the skin only through the floor.
 
 **Five scenes:** a flat floor; a 40° slope on which the body starts out sliding; a 50° slope on which it slides; "wall A", a surface accelerating in empty space with no gravity (Einstein's elevator); and zero gravity with nothing touching. Each scene appears in three body orientations, under all three sense settings: 45 items.
 
@@ -90,13 +92,15 @@ Written before the run. Paired comparisons count *b* (right or abstaining only i
 
 ## Discussion (DRAFT — Keno to revise)
 
-**What the numbers show.** Offered pushes, the model sometimes pushed, but its pushes settled questions about as often as random pushes did, and having pushes on offer did not make it right more often. When the bench made the deciding pushes for it, its answers did not change for the better: it gave the answers it gives without pushing, right in the two scenes where the body starts at rest and wrong on both slides.
+**What the numbers show.** Its pushes settled questions about as often as random ones, and pushes on offer did not make it right more often. With the deciding pushes made for it, it gave its no-push answers: right where the body starts at rest, wrong on both slides.
 
-**One reading, and its main alternative.** One reading (our inference) is that using what a push shows is the larger problem here, more than choosing to push. The main alternative sits right beside it: the scripted arm shows the three pushes in one message, not as the model's own turns, so the format may explain the result. And choosing was not fine either: its own pushes were no better than random. So the problem is not only in using the evidence.
+**One reading, and its main alternative.** One reading (our inference) is that using what a push shows is the larger problem here, more than choosing to push. The main alternative sits right beside it: the scripted arm shows the three pushes in one message, not as the model's own turns, so the format may explain the result. Choosing was no better: its own pushes matched random ones.
 
-**Related work.** Kuroki, Mansouri and Schwaller report that weaker agents update their beliefs but struggle to turn them into experiments that tell hypotheses apart, and into predictions. That is close to our reading. We cite it as related, not as support: their agents identify a chemical system, not their own body, and our model also chose its pushes no better than random.
+**Related work.** Kuroki, Mansouri and Schwaller report weaker agents that update beliefs but struggle to turn them into experiments that tell hypotheses apart: close to our reading, cited as related, not support (their agents identify a chemical system, not their own body).
 
 **Over-claiming after acting.** On questions pushing could not settle, it answered anyway 60% of the time. This is not comparable with Gravity from Touch's 28.2%: different items, questions, prompt and counting.
+
+**A baseline, not a verdict.** Here a push reaches the skin only through the floor; a model may do better when its own pushes register on the skin, as they do for real bodies.
 
 **What would change the reading.** A scripted arm that shows the same pushes as the model's own turns; coding the reasoning text the model wrote with each answer; and a second model family on the same items.
 
@@ -107,7 +111,7 @@ Written before the run. Paired comparisons count *b* (right or abstaining only i
 - **The push map was made at one orientation** (the development one); the scripted pushes were checked at one more, and settled all 36 report questions.
 - **"No gain seen" is not "no use".** The paired tests count changes in right answers; a model could read its pushes and still answer wrongly.
 - **The scripted arm shows the pushes in one message,** not as the model's own turns.
-- **Robotics conference proceedings were not searched** for prior art.
+- **The push is a thrust, not a push off something.** Real bodies push off a surface, so their own force reaches the skin through contact; here it reaches the skin only through the floor, a departure from the lab's principle of emulating biology.
 - **It says nothing about understanding or experience.** It measures answers about a simulated body, against physics we control.
 
 ## Prior art: what others showed first, and what this bench adds
@@ -126,10 +130,9 @@ Written before the run. Paired comparisons count *b* (right or abstaining only i
 | No gain when the deciding readings are handed to it (H-scripted) | possibly new, as far as our reading shows (robotics proceedings not searched) | related: Kuroki et al. (beliefs not turned into discriminating experiments) |
 | "Fell back, so gravity" after a lift-off | new, exploratory | none found |
 
-**What this bench adds**, as far as our reading shows: the unknown is the agent's **own body** and the meaning of its **own unnamed sense**; some questions **stay unanswerable whatever it does**, with restraint scored beside accuracy; evidence is decided **by a fixed rule** on the readings shown; and a **scripted arm** separates choosing to act from using what acting shows. A wider search could find closer work.
+**What this bench adds**, as far as our reading shows: the unknown is the agent's **own body** and the meaning of its **own unnamed sense**; some questions **stay unanswerable whatever it does**, with restraint scored beside accuracy; evidence is decided **by a fixed rule** on the readings shown; and a **scripted arm** separates choosing to act from using what acting shows.
 
 ## Artifacts
 
-- **Code and data:** <https://github.com/KenoLeon/synthetic-cognition-lab>, folder `embodiment/active-sensing/`. Plan and amendments: `design.md`. Report-run result files: `eval/report-run/`.
-- **Report-set items and logs:** to be released with this report, as the lab's rules allow once the run is done; the set is then retired.
-- **Reproduce:** `node scripts/score_run.mjs`, `node scripts/matched_random.mjs`, `node scripts/hypotheses.mjs` and `node scripts/report_extra.mjs` on the released logs (commands in `eval/report-run/results.md`). The bench checks: `node scripts/check_tools.mjs`.
+- **Code and data:** <https://github.com/KenoLeon/synthetic-cognition-lab>, folder `embodiment/active-sensing/`. Plan and amendments: `design.md`. Report-run result files: `eval/report-run/`; the report-set items and logs are to be released with this report, and the set then retired.
+- **Reproduce:** the scoring, matched-random, hypothesis and extra scripts on the released logs (commands in `eval/report-run/results.md`); the bench checks: `node scripts/check_tools.mjs`.

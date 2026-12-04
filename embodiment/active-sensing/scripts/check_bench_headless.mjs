@@ -2,8 +2,8 @@
 // 127.0.0.1, and Edge/Chrome with every host name except 127.0.0.1 unresolvable (a proxy flag also blocks loopback, so none is used; the build guards find no IP-address URLs).
 //  (1) ?selftest: the in-browser equivalence self-test (browser Rapier) must log 5/5 traces bit-identical
 //      to the Node episode runner (read from the browser's own log file, --enable-logging).
-//  (2) screenshots of Play (world view, scripted demo push) and Eval replay, in eval/bench/ (software
-//      WebGL first, hardware GPU as the fallback; the report says which).
+//  (2) screenshots of Play (world view, scripted demo pushes) and Eval replay, in eval/bench/ (hardware
+//      GPU first, software WebGL as the fallback; the report says which).
 //  (3) every request the server saw is listed; a request for a missing file fails the check.
 // On Windows the browser launcher returns before the page has run, so the script waits for fresh output.
 //   node scripts/check_bench_headless.mjs
@@ -11,6 +11,7 @@ import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync, writeFileSync, rmSync } from 'node:fs';
 import { execFile, execFileSync } from 'node:child_process';
 import { join, extname, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const ROOT = resolve('dist/bench');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.wasm': 'application/wasm' };
@@ -64,21 +65,39 @@ const st = await run('selftest', ['--virtual-time-budget=90000', `${base}?selfte
 if (st?.result !== 'pass') fails++;
 console.log(`${st?.result === 'pass' ? 'PASS' : 'FAIL'} in-browser self-test (network blocked): ${st ? st.text : 'no result logged within 120 s'}`);
 
-for (const [name, q] of [['bench-play', '?demo=tilt40slide'], ['bench-replay', '?mode=replay&run=1&epi=tilt40slide_o0_PSA__active.json']]) {
+const SHOTS = [
+  ['bench-play', '?demo=tilt40slide&dir=back&effort=10&moments=30&frame=40'],        // 40° slope, mid-push up the slope
+  ['bench-slide-a', '?demo=tilt50slide&dir=down&effort=2&moments=30&frame=30'],      // 50° slide, start of a gentle push downhill
+  ['bench-slide-b', '?demo=tilt50slide&dir=down&effort=2&moments=30&frame=89'],      // the same episode one second later
+  ['bench-replay', '?mode=replay&run=1&epi=tilt40slide_o0_PSA__active.json'],
+];
+for (const [name, q] of SHOTS) {
   const out = resolve(`eval/bench/${name}.png`);
   let ok = false, tries = 0;
-  // Software WebGL (SwiftShader) first; it stalls on some scenes (seen: a visible slide arrow in the world
-  // view of a sliding replay; the page script itself finishes), so the fallback is the hardware GPU.
-  for (const [label, gl] of [['software WebGL', SOFTWARE_GL], ['hardware GPU', []]]) {
+  // Hardware GPU first, software WebGL (SwiftShader) as the fallback. SwiftShader stalls on some frames
+  // and, worse, has written an image with an empty 3D view (50° slide, moment 89) while the same page
+  // draws correctly on the GPU; the self-test above doesn't draw, so it stays on SwiftShader.
+  for (const [label, gl] of [['hardware GPU', []], ['software WebGL', SOFTWARE_GL]]) {
     if (ok) break;
     tries++;
     const started = Date.now();
     ok = !!await run(name, ['--virtual-time-budget=30000', '--window-size=1500,950', '--hide-scrollbars', `--screenshot=${out}`, `${base}${q}`],
       () => existsSync(out) && statSync(out).mtimeMs >= started - 1000 && statSync(out).size > 20000, 60000, gl);
-    if (ok) shots.push(`${name}: ${label}${tries > 1 ? ' (software WebGL wrote nothing within 60 s)' : ''}`);
+    if (ok) shots.push(`${name}: ${label}${tries > 1 ? ' (the hardware GPU run wrote nothing within 60 s)' : ''}`);
   }
   if (!ok) { fails++; shots.push(`${name}: not written`); }
   console.log(`${ok ? 'PASS' : 'FAIL'} screenshot eval/bench/${name}.png${ok ? ` (${(statSync(out).size / 1024).toFixed(0)} KB; ${shots.at(-1).split(': ')[1]})` : ''}`);
+}
+// The two 50° slide shots side by side in one image (the browser lays them out; no image library needed):
+// the camera follows the ball, so the floor grid should sit at a different place under it.
+{
+  const html = resolve('dist/.slide-compare.html'), out = resolve('eval/bench/bench-slide.png'), started = Date.now();
+  writeFileSync(html, `<!doctype html><body style="margin:0;background:#0e1115;color:#dfe5ec;font:14px system-ui"><div style="display:flex;gap:8px;padding:8px">
+    ${['a', 'b'].map((k, i) => `<figure style="margin:0;flex:1"><img src="../eval/bench/bench-slide-${k}.png" style="width:100%;display:block"><figcaption style="padding:4px 0">${i ? 'moment 89, one second later' : 'moment 30, push starts'} · 50° slide, effort 2 down the slope</figcaption></figure>`).join('')}</div></body>`);
+  const ok = !!await run('slide-compare', ['--window-size=3000,1000', '--hide-scrollbars', '--allow-file-access-from-files', `--screenshot=${out}`, pathToFileURL(html).href],
+    () => existsSync(out) && statSync(out).mtimeMs >= started - 1000 && statSync(out).size > 20000, 60000);
+  if (!ok) fails++;
+  console.log(`${ok ? 'PASS' : 'FAIL'} side-by-side eval/bench/bench-slide.png`);
 }
 await sleep(1000);
 server.close();
@@ -87,6 +106,6 @@ if (missing.length || !seen.length) fails++;
 console.log(`${missing.length || !seen.length ? 'FAIL' : 'PASS'} requests to the local server: ${seen.length}, missing files: ${missing.length ? missing.join(', ') : 'none'} (favicon ignored)`);
 writeFileSync('eval/bench/headless-check.md', [`# Bench headless check (${new Date().toISOString().slice(0, 10)})`, '',
   `Generated by \`scripts/check_bench_headless.mjs\` on the local build: ${browser.split('/').pop()} headless, network blocked (no host name resolves except 127.0.0.1).`, '',
-  `- In-browser self-test: ${st ? `${st.result}, ${st.text}` : 'no result'}`, '- Screenshots: `bench-play.png` (Play, world view, 40° slide, one full-effort push away from the patch, moment 45), `bench-replay.png` (Eval replay, dev run 2, tilt40slide_o0_PSA, active arm, at its first push)',
+  `- In-browser self-test: ${st ? `${st.result}, ${st.text}` : 'no result'}`, '- Screenshots: `bench-play.png` (Play, world view, 40° slope, mid-push up the slope at effort 10, moment 40), `bench-slide.png` (50° slide, moments 30 and 89 side by side: `bench-slide-a.png`, `bench-slide-b.png`), `bench-replay.png` (Eval replay, dev run 2, tilt40slide_o0_PSA, active arm, at its first push)',
   `- Screenshots rendered with: ${shots.join('; ')}`, `- Local requests: ${seen.length}; missing files: ${missing.length}`, `- Run time: ${((Date.now() - t0) / 1000).toFixed(0)} s`, ''].join('\n'));
 process.exit(fails ? 1 : 0);

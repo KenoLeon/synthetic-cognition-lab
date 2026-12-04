@@ -33,22 +33,17 @@
         <div class="timeline"><button id="playBtnP" class="tl-play">▶</button><input class="tl-scrub" type="range" min="0" max="0" value="0" aria-label="Moment" /><span class="tl-info"></span></div>
         <div class="pushrow">
           <select id="scene" aria-label="Scene"></select>
-          <span class="grp"><span class="muted">Push direction</span>
-            x <input id="dx" type="number" step="0.1" value="0" /> y <input id="dy" type="number" step="0.1" value="0" /> z <input id="dz" type="number" step="0.1" value="1" /></span>
-          <span class="grp" id="axisBtns"></span>
+          <span class="grp" id="dirBtns" role="group" aria-label="Push direction"></span>
         </div>
         <div class="pushrow">
-          <span class="grp" id="shortcuts">
-            <button data-s="away" title="straight away from the touch patch (the opposite of where it is)">away from patch</button>
-            <button data-s="along" title="a direction tangent to the touch patch, along the surface">along the surface</button>
-            <button data-s="into" title="straight toward the touch patch">into the surface</button>
-          </span>
+          <span class="bodygets">the body gets: <code id="bodyGets">—</code></span>
           <span class="grp"><span class="muted">Effort</span><input id="effort" type="range" min="0" max="10" step="1" value="5" /><input id="effortN" type="number" min="0" max="10" step="0.5" value="5" /><span class="muted">of 10</span></span>
           <span class="grp"><span class="muted">Moments</span><input id="moments" type="number" min="1" max="30" step="1" value="10" /></span>
           <button id="push" class="primary">Push</button>
           <button id="reset">Reset</button>
         </div>
-        <div class="hint wide" id="hintLine">Try: away from patch, effort 10, then watch the inner sense. <span id="pushMsg" class="warn"></span></div>
+        <div class="hint wide">The push works like a small thruster at the body's center: it doesn't touch the skin. You feel it through the floor (pressure, slide) and through the inner sense.</div>
+        <div class="hint wide" id="hintLine">Try: up, effort 10, then watch the inner sense. <span id="pushMsg" class="warn"></span></div>
       </div>
 
       <!-- Eval replay controls -->
@@ -93,6 +88,11 @@
 
     <h2>About this page</h2>
     <p class="note">Offline: no model, no network calls. The physics runs in your browser (Rapier), through the same code as the episode runner: the same scenes, the same push, the same clipping, the same reading lines. Eval replay re-simulates each logged episode from its logged pushes and checks that every reading line it regenerates is in the logged messages.</p>
+
+    <h2>Push direction, body frame (Play)</h2>
+    <p class="note">What the agent sends: a direction in its own body axes. The buttons under the scene fill these in; type here for any other direction.</p>
+    <div class="row">x <input id="dx" type="number" step="0.1" value="0" /> y <input id="dy" type="number" step="0.1" value="1" /> z <input id="dz" type="number" step="0.1" value="0" /></div>
+    <div class="row" id="axisBtns"></div>
 
     <h2>Effort</h2>
     <p class="note">The agent gets effort as a level from 0 to 10, with no units, and is never told its mass or the newtons behind a level. The agent may push up to 6 times per episode; Play has no limit.</p>
