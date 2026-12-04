@@ -56,7 +56,7 @@ The report set was released with the report on 2026-12-04 (Keno's go) and is ret
 
 ## Links
 
-- Report and supplement (version of record): <https://doi.org/10.5281/zenodo.24839049>
+- Report and supplement (version of record): <https://doi.org/10.5281/zenodo.24839049>; on the site: <https://kenoleon.github.io/synthetic-cognition-lab/active-sensing/report/>
 - Workbench: <https://kenoleon.github.io/synthetic-cognition-lab/active-sensing/>
 - Lab page: <https://kenoleon.github.io/synthetic-cognition-lab/>
 - Report v1.0 (in the repository): [report/active-sensing-report.md](report/active-sensing-report.md); technical supplement: [report/active-sensing-supplement.md](report/active-sensing-supplement.md)
