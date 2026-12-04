@@ -1,4 +1,4 @@
-// Site mirror of the Active Sensing report: dist/report/ (git-ignored), for a later
+// Site mirror of the Active Sensing report and its technical supplement: dist/report/ (git-ignored), for a later
 // /active-sensing/report/ section of the public site. Same guards as Gravity from Touch's
 // scripts/build_demo.mjs report mirror: only files git tracks, nothing under private/, the report HTML
 // must have a <body>, and a banner names the version. Not wired into the Pages workflow and not deployed.
@@ -10,7 +10,8 @@ import { mkdirSync, copyFileSync, readFileSync, writeFileSync, readdirSync, rmSy
 
 const DOI = null; // set to the Zenodo DOI once Keno's publishing go is recorded and the deposit exists
 const tracked = new Set(execSync('git ls-files', { encoding: 'utf8' }).split('\n').filter(Boolean));
-const mirror = ['report/active-sensing-report.html', 'report/active-sensing-report.pdf'];
+const mirror = ['report/active-sensing-report.html', 'report/active-sensing-report.pdf',
+  'report/active-sensing-supplement.html', 'report/active-sensing-supplement.pdf'];
 for (const f of mirror) {
   if (/(^|\/)private\//.test(f)) throw new Error(`refusing private path ${f}`);
   if (!tracked.has(f)) throw new Error(`refusing untracked file ${f}`);
@@ -18,11 +19,19 @@ for (const f of mirror) {
 rmSync('dist/report', { recursive: true, force: true });
 mkdirSync('dist/report', { recursive: true });
 const note = DOI ? `Mirror of the report. Version of record: <a href="https://doi.org/${DOI}">https://doi.org/${DOI}</a>` : 'Draft for review, not published. No version of record yet.';
-const banner = `<p style="font:9.5pt system-ui,sans-serif;background:#f3f3f3;padding:6px 10px;border-radius:4px">${note} · <a href="active-sensing-report.pdf">PDF</a></p>`;
-const html = readFileSync(mirror[0], 'utf8');
-if (!html.includes('<body>')) throw new Error('report HTML has no <body>');
-writeFileSync('dist/report/index.html', html.replace('<body>', `<body>${banner}`));
+const banner = (pdf, other) => `<p style="font:9.5pt system-ui,sans-serif;background:#f3f3f3;padding:6px 10px;border-radius:4px">${note} · <a href="${pdf}">PDF</a> · ${other}</p>`;
+// report → index.html, supplement → active-sensing-supplement.html; the links between them follow
+const pages = [
+  [mirror[0], 'index.html', banner('active-sensing-report.pdf', '<a href="active-sensing-supplement.html">Technical supplement</a>')],
+  [mirror[2], 'active-sensing-supplement.html', banner('active-sensing-supplement.pdf', '<a href="./">Report</a>')],
+];
+for (const [from, to, b] of pages) {
+  const html = readFileSync(from, 'utf8');
+  if (!html.includes('<body>')) throw new Error(`${from} has no <body>`);
+  writeFileSync(`dist/report/${to}`, html.replace('<body>', `<body>${b}`).replace(/href="active-sensing-report\.html"/g, 'href="./"'));
+}
 copyFileSync(mirror[1], 'dist/report/active-sensing-report.pdf');
+copyFileSync(mirror[3], 'dist/report/active-sensing-supplement.pdf');
 
 // checks on the output
 const out = readdirSync('dist/report').map((f) => `dist/report/${f}`);

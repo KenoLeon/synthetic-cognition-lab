@@ -6,7 +6,7 @@
 
 When touch alone can't tell a language model what is happening to its body, can it find out by pushing itself, and will it still admit what pushing can't tell it? A simulated ball (radius 0.5 m, 1 kg) sits on a flat floor, slides down a 40° or 50° slope, rides an accelerating wall, or floats with nothing touching it. It feels touch (where the skin is pressed, how hard, and the sideways "slide" along the skin) and an unlabelled inner sense (an accelerometer in hidden units). The model reads these as numbers, may push itself up to six times (a direction in its own body frame, an effort level from 0 to 10, a number of moments), feels what follows, and then answers: which way is down, is it at rest or sliding, and one question no push can settle. The physics decides which questions pushing can answer and which it can't, so "cannot be determined" is sometimes the right answer.
 
-**Status:** Report draft (●●●●●○), not published. The report run (held-out set, 138 episodes, gemini-3.5-flash-lite, free tier) was done on 2026-12-03; the draft is in [report/active-sensing-report.md](report/active-sensing-report.md) ([PDF](report/active-sensing-report.pdf)), with the Introduction and Discussion still marked as drafts for Keno. The workbench is live with replays of the development runs only (tuning data, not findings); replays of the report run wait on Keno's go to release the report set. Details: [STATE.md](STATE.md); plan, hypotheses and amendments: [design.md](design.md).
+**Status:** Report draft (●●●●●○), not published. The report run (held-out set, 138 episodes, gemini-3.5-flash-lite, free tier) was done on 2026-12-03; the draft is a three-page report with an executive summary, [report/active-sensing-report.md](report/active-sensing-report.md) ([PDF](report/active-sensing-report.pdf)), with its "What it means" section still marked as a draft for Keno, and a [technical supplement](report/active-sensing-supplement.md) ([PDF](report/active-sensing-supplement.pdf)) with full methods, hypotheses, build history, claims audit, prior art and reproduce steps. The workbench is live with replays of the development runs only (tuning data, not findings); replays of the report run wait on Keno's go to release the report set. Details: [STATE.md](STATE.md); plan, hypotheses and amendments: [design.md](design.md).
 
 **Limits:** one model, one bench, one sample per episode; only large effects can show. It measures answers about a simulated body against physics the lab wrote, and says nothing about understanding or experience.
 
@@ -48,7 +48,7 @@ Results of the last runs: `eval/bench/equivalence.json`, `eval/bench/build-check
 | `bench/` | the workbench page (`index.html`, `main.js`, `world-view.js`, `body-view.js`, `bench.css`) and its engine (`engine.js`) |
 | `scripts/` | runs, scoring, hypotheses, probes, tool checks, report and workbench builds and checks |
 | `eval/` | development runs and their scores, tool checks, probes, evidence-check work (`b4/`), workbench checks (`bench/`), and the report run's aggregate result files (`report-run/`) |
-| `report/` | the report draft (Markdown, HTML, PDF) |
+| `report/` | the three-page report draft and its technical supplement (Markdown, HTML, PDF each) |
 | `heldout-fingerprint.json` | fingerprints of the held-out items, so a report run can prove which set it used without revealing it |
 
 The held-out items and the report run's per-episode logs are in the repository's `private/` folder (git-ignored) until Keno's go to release them with the report.
@@ -57,5 +57,5 @@ The held-out items and the report run's per-episode logs are in the repository's
 
 - Workbench: <https://kenoleon.github.io/synthetic-cognition-lab/active-sensing/>
 - Lab page: <https://kenoleon.github.io/synthetic-cognition-lab/>
-- Report draft (in the repository): [report/active-sensing-report.md](report/active-sensing-report.md)
+- Report draft (in the repository): [report/active-sensing-report.md](report/active-sensing-report.md); technical supplement: [report/active-sensing-supplement.md](report/active-sensing-supplement.md)
 - Prior art note: [../reading-notes/active-sensing-prior-art.md](../reading-notes/active-sensing-prior-art.md)

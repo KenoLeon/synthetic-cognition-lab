@@ -1,5 +1,5 @@
-// Active Sensing report: check every number in report/active-sensing-report.md against the committed source
-// files, then render HTML and PDF (same Markdown subset, style and PDF route as Gravity from Touch's
+// Active Sensing report and technical supplement: check every number in report/active-sensing-report.md and
+// report/active-sensing-supplement.md against the committed source files, then render HTML and PDF for each (same Markdown subset, style and PDF route as Gravity from Touch's
 // scripts/build_report.mjs; copied, because that script runs on import and can't be imported).
 //   node scripts/build_report.mjs [--no-pdf]
 // Number check: every number in the prose (outside links, URLs and code) must appear in a source file:
@@ -11,8 +11,7 @@ import { readFileSync, writeFileSync, existsSync, statSync, readdirSync } from '
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 
-const OUT = 'report/active-sensing-report';
-const md = readFileSync(`${OUT}.md`, 'utf8');
+const DOCS = ['report/active-sensing-report', 'report/active-sensing-supplement'];
 const SOURCES = [
   ...readdirSync('eval/report-run').filter((f) => f.endsWith('.md')).map((f) => `eval/report-run/${f}`),
   'design.md', 'STATE.md', 'prompt-template.md', 'eval/scripted/rapier-second-orientation.md', 'eval/b4/push-map.md',
@@ -20,6 +19,9 @@ const SOURCES = [
 ];
 const src = SOURCES.map((f) => readFileSync(f, 'utf8')).join('\n').replace(/\u2009/g, ' ');
 
+let failed = false;
+for (const OUT of DOCS) {
+const md = readFileSync(`${OUT}.md`, 'utf8');
 // ---- number check
 let prose = md.replace(/\]\([^)]*\)/g, ']').replace(/<https?:[^>]*>/g, '').replace(/`[^`]*`/g, '');
 const SKIP = [/\b(?:Q[d345]|H\d[a-z]?(?:\([iv]+\))?|B[1-4]|A\d{1,2}|v\d(?:\.\d)+)\b/g, /\b20\d\d-\d\d-\d\d\b/g, /95% (?:interval|intervals)/g,
@@ -46,13 +48,13 @@ for (const m of prose.matchAll(/(?<![\w.])(\d+(?:[.,]\d+)?)(?![\w])/g)) {
   const pat = n.includes('.') ? `${esc(n)}0*` : esc(n);
   if (!has(new RegExp(`(?<![\\d.])${pat}(?![\\d])`))) fails.push(`${n}  …${prose.slice(Math.max(0, m.index - 30), m.index + 20).replace(/\s+/g, ' ')}…`);
 }
-if (fails.length) { for (const f of fails) console.error(`not found in sources: ${f}`); process.exit(1); }
-console.log(`number check: ${checked.length} numbers, all found in ${SOURCES.length} source files`);
+if (fails.length) { for (const f of fails) console.error(`${OUT}.md: not found in sources: ${f}`); failed = true; continue; }
+console.log(`${OUT}.md number check: ${checked.length} numbers, all found in ${SOURCES.length} source files`);
 
 // ---- HTML (small Markdown subset: headings, paragraphs, lists, tables, links, emphasis, code)
 const h = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const inline = (s) => h(s)
-  .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>')
+  .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, t, u) => `<a href="${u.replace(/^(active-sensing-(?:report|supplement))\.md$/, '$1.html')}">${t}</a>`)
   .replace(/&lt;(https?:[^&]+)&gt;/g, '<a href="$1">$1</a>')
   .replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*]+)\*/g, '<i>$1</i>');
 const body = [];
@@ -68,9 +70,9 @@ for (const b of md.split(/\n\s*\n/)) {
   if (/^- /.test(t)) { body.push(`<ul>${t.split(/\n(?=- )/).map((li) => `<li>${inline(li.replace(/^- /, '').replace(/\n\s*/g, ' '))}</li>`).join('')}</ul>`); continue; }
   body.push(`<p>${inline(t.replace(/\n/g, ' '))}</p>`);
 }
-const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Active Sensing</title><style>
+const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${h(/^# (.*)$/m.exec(md)?.[1] ?? 'Active Sensing')}</title><style>
 @page{size:A4;margin:18mm 18mm 18mm 18mm}
-body{font:10.5pt/1.45 Georgia,"Times New Roman",serif;color:#111;max-width:760px;margin:24px auto;padding:0 16px}
+body{font:11pt/1.45 Georgia,"Times New Roman",serif;color:#111;max-width:760px;margin:24px auto;padding:0 16px}
 h1{font:600 22pt/1.2 system-ui,sans-serif;margin:0 0 4px}h2{font:600 13pt/1.3 system-ui,sans-serif;margin:18px 0 6px;border-bottom:1px solid #ccc;padding-bottom:2px}
 p,li{margin:0 0 6px}ul{padding-left:20px;margin:0 0 8px}table{border-collapse:collapse;width:100%;margin:6px 0 10px;font-size:9.5pt}
 th,td{border-bottom:1px solid #ddd;padding:3px 6px;text-align:left;vertical-align:top}th{border-bottom:1.5px solid #888}
@@ -94,3 +96,5 @@ if (!process.argv.includes('--no-pdf')) {
     console.log(`wrote ${OUT}.html and .pdf (${pages} pages)`);
   }
 }
+}
+if (failed) process.exit(1);
