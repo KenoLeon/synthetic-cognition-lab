@@ -18,8 +18,10 @@ export const EQUIV_SEQUENCE = [
   { direction: [0, 1, 0], effort: 12, moments: 4.6 },
 ];
 
+// The bench always records the display views (world poses, per-taxel pressure); the runner never does.
+// The equivalence test compares this path, views on, against the runner's.
 export async function createBenchEpisode(RAPIER, { scene, orientation }) {
-  const ep = await createEpisodeSim(RAPIER, { scene, orientation });
+  const ep = await createEpisodeSim(RAPIER, { scene, orientation, recordView: true });
   return {
     ep,
     // A push exactly as the agent's: the same normalisation as the runner's reply parser, then act().

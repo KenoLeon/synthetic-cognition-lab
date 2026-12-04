@@ -71,7 +71,10 @@ function truthFrame(sim, raw) {
 
 // The episode simulator. Deterministic: the sim steps only when the agent acts (probe 1b), so an
 // interrupted episode resumes by replaying its logged actions.
-export async function createEpisodeSim(RAPIER, { scene, orientation }) {
+// recordView (browser workbench only): also keep, per frame, the world poses and the per-taxel
+// pressure for drawing. Read after the frame's sensing, in a separate array (views) that is not part
+// of frames, truth or marks, so traces are unchanged (scripts/bench_equivalence.mjs checks this).
+export async function createEpisodeSim(RAPIER, { scene, orientation, recordView = false }) {
   const sc = SCENES[scene];
   if (!sc) throw new Error(`unknown scene ${scene}`);
   const sim = createSim(RAPIER, { mode: sc.mode, gravity: sc.gravity, tiltDeg: sc.tiltDeg ?? 0, bodyRotation: orientation, floorSize: FLOOR_HALF });
@@ -97,12 +100,15 @@ export async function createEpisodeSim(RAPIER, { scene, orientation }) {
   const frames = [];   // agent-facing, every frame since the first reading
   const truth = [];    // scorer-side, same frames
   const marks = [];    // { kind: 'window'|'turn', start, end, action }
+  const views = recordView ? [] : null; // display only (see above)
+  const pose = (b) => { if (!b) return null; const p = b.translation(), q = b.rotation(); return { p: [p.x, p.y, p.z], q: [q.x, q.y, q.z, q.w] }; };
   const run = (n, kind, action) => {
     const start = frames.length;
     for (let i = 0; i < n; i++) {
       const raw = step();
       frames.push({ f: frames.length, ...readFrame(skin, raw), pushing: !!action && i < (action.moments ?? 0) && action.effort > 0 });
       truth.push(truthFrame(sim, raw));
+      if (views) views.push({ body: pose(sim.sphereBody), floor: pose(sim.floorBody), wall: pose(sim.wallBody), pressure: Float32Array.from(skin.pressure) });
     }
     marks.push({ kind, start, end: frames.length, action: action ?? null });
     return frames.slice(start);
@@ -110,7 +116,7 @@ export async function createEpisodeSim(RAPIER, { scene, orientation }) {
   run(WINDOW, 'window', null);
 
   return {
-    scene, sc, frames, truth, marks,
+    scene, sc, frames, truth, marks, views, skin,
     // action: { direction: [x,y,z] (body frame, any length > 0), effort: 0–10, moments: 1–30 }
     act(action) {
       const d = action.direction, l = Math.hypot(d[0], d[1], d[2]);

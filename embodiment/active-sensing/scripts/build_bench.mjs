@@ -1,5 +1,5 @@
-// Build the Active Sensing browser bench into dist/bench/ (git-ignored) and check the output.
-// Local only; not wired into the Pages workflow; not deployed.
+// Build the Active Sensing browser workbench into dist/bench/ (git-ignored) and check the output.
+// Run locally and by the Pages workflow (.github/workflows/pages.yml); deploying needs Keno's go.
 //   node scripts/build_bench.mjs
 // Steps: vite build; copy replay data (development runs only: committed episode logs and B4 score
 // files; only files git tracks, never private/, every log must be set "dev"); then guards on dist/bench:

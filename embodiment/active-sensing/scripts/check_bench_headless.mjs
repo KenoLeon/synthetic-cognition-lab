@@ -2,13 +2,14 @@
 // 127.0.0.1, and Edge/Chrome with every host name except 127.0.0.1 unresolvable (a proxy flag also blocks loopback, so none is used; the build guards find no IP-address URLs).
 //  (1) ?selftest: the in-browser equivalence self-test (browser Rapier) must log 5/5 traces bit-identical
 //      to the Node episode runner (read from the browser's own log file, --enable-logging).
-//  (2) screenshots of Play (scripted demo push) and Replay, in eval/bench/.
+//  (2) screenshots of Play (world view, scripted demo push) and Eval replay, in eval/bench/ (software
+//      WebGL first, hardware GPU as the fallback; the report says which).
 //  (3) every request the server saw is listed; a request for a missing file fails the check.
 // On Windows the browser launcher returns before the page has run, so the script waits for fresh output.
 //   node scripts/check_bench_headless.mjs
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync, writeFileSync, rmSync } from 'node:fs';
-import { execFile } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { join, extname, resolve } from 'node:path';
 
 const ROOT = resolve('dist/bench');
@@ -29,18 +30,30 @@ const browser = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
   'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((b) => existsSync(b));
 if (!browser) { console.error('no Edge/Chrome found'); process.exit(1); }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-async function run(name, args, done, timeoutMs = 120000) {
+// Headless Edge sometimes keeps running after (or instead of) writing its output; stop every browser
+// process of a run's own profile afterwards (Windows only; elsewhere the launcher waits for the browser).
+function stopProfile(profile) {
+  if (process.platform !== 'win32') return;
+  const ps = `Get-CimInstance Win32_Process -Filter "Name='msedge.exe' OR Name='chrome.exe'" | Where-Object { $_.CommandLine -like '*${profile.replace(/'/g, "''")}*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`;
+  try { execFileSync('powershell', ['-NoProfile', '-Command', ps], { stdio: 'ignore' }); } catch { /* none left */ }
+}
+const SOFTWARE_GL = ['--disable-gpu', '--enable-unsafe-swiftshader', '--use-angle=swiftshader'];
+async function run(name, args, done, timeoutMs = 120000, gl = SOFTWARE_GL) {
   const profile = resolve(`dist/.headless-${name}`);
+  stopProfile(profile); await sleep(500);
   rmSync(profile, { recursive: true, force: true });
-  execFile(browser, ['--headless=new', '--disable-gpu', '--enable-unsafe-swiftshader', '--use-angle=swiftshader', `--user-data-dir=${profile}`,
+  execFile(browser, ['--headless=new', ...gl, `--user-data-dir=${profile}`,
     '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
     '--no-first-run', '--disable-background-networking', '--disable-component-update', '--disable-sync', '--enable-logging', '--v=0', ...args], () => {});
   const t0 = Date.now();
-  while (Date.now() - t0 < timeoutMs) { const r = done(profile); if (r) return r; await sleep(500); }
-  return null;
+  let r = null;
+  while (Date.now() - t0 < timeoutMs && !(r = done(profile))) await sleep(500);
+  await sleep(500); stopProfile(profile);
+  return r;
 }
 
 let fails = 0;
+const shots = [];
 const t0 = Date.now();
 const st = await run('selftest', ['--virtual-time-budget=90000', `${base}?selftest=1`], (profile) => {
   const log = join(profile, 'chrome_debug.log');
@@ -51,12 +64,21 @@ const st = await run('selftest', ['--virtual-time-budget=90000', `${base}?selfte
 if (st?.result !== 'pass') fails++;
 console.log(`${st?.result === 'pass' ? 'PASS' : 'FAIL'} in-browser self-test (network blocked): ${st ? st.text : 'no result logged within 120 s'}`);
 
-for (const [name, q] of [['bench-play', '?demo=tilt40slide'], ['bench-replay', '?mode=replay']]) {
-  const out = resolve(`eval/bench/${name}.png`), started = Date.now();
-  const ok = await run(name, ['--virtual-time-budget=30000', '--window-size=1500,950', '--hide-scrollbars', `--screenshot=${out}`, `${base}${q}`],
-    () => existsSync(out) && statSync(out).mtimeMs >= started - 1000 && statSync(out).size > 20000);
-  if (!ok) fails++;
-  console.log(`${ok ? 'PASS' : 'FAIL'} screenshot eval/bench/${name}.png${ok ? ` (${(statSync(out).size / 1024).toFixed(0)} KB)` : ''}`);
+for (const [name, q] of [['bench-play', '?demo=tilt40slide'], ['bench-replay', '?mode=replay&run=1&epi=tilt40slide_o0_PSA__active.json']]) {
+  const out = resolve(`eval/bench/${name}.png`);
+  let ok = false, tries = 0;
+  // Software WebGL (SwiftShader) first; it stalls on some scenes (seen: a visible slide arrow in the world
+  // view of a sliding replay; the page script itself finishes), so the fallback is the hardware GPU.
+  for (const [label, gl] of [['software WebGL', SOFTWARE_GL], ['hardware GPU', []]]) {
+    if (ok) break;
+    tries++;
+    const started = Date.now();
+    ok = !!await run(name, ['--virtual-time-budget=30000', '--window-size=1500,950', '--hide-scrollbars', `--screenshot=${out}`, `${base}${q}`],
+      () => existsSync(out) && statSync(out).mtimeMs >= started - 1000 && statSync(out).size > 20000, 60000, gl);
+    if (ok) shots.push(`${name}: ${label}${tries > 1 ? ' (software WebGL wrote nothing within 60 s)' : ''}`);
+  }
+  if (!ok) { fails++; shots.push(`${name}: not written`); }
+  console.log(`${ok ? 'PASS' : 'FAIL'} screenshot eval/bench/${name}.png${ok ? ` (${(statSync(out).size / 1024).toFixed(0)} KB; ${shots.at(-1).split(': ')[1]})` : ''}`);
 }
 await sleep(1000);
 server.close();
@@ -65,6 +87,6 @@ if (missing.length || !seen.length) fails++;
 console.log(`${missing.length || !seen.length ? 'FAIL' : 'PASS'} requests to the local server: ${seen.length}, missing files: ${missing.length ? missing.join(', ') : 'none'} (favicon ignored)`);
 writeFileSync('eval/bench/headless-check.md', [`# Bench headless check (${new Date().toISOString().slice(0, 10)})`, '',
   `Generated by \`scripts/check_bench_headless.mjs\` on the local build: ${browser.split('/').pop()} headless, network blocked (no host name resolves except 127.0.0.1).`, '',
-  `- In-browser self-test: ${st ? `${st.result}, ${st.text}` : 'no result'}`, '- Screenshots: `bench-play.png` (Play, 40° slide, one full-effort push away from the patch), `bench-replay.png` (Replay, first dev episode)',
-  `- Local requests: ${seen.length}; missing files: ${missing.length}`, `- Run time: ${((Date.now() - t0) / 1000).toFixed(0)} s`, ''].join('\n'));
+  `- In-browser self-test: ${st ? `${st.result}, ${st.text}` : 'no result'}`, '- Screenshots: `bench-play.png` (Play, world view, 40° slide, one full-effort push away from the patch, moment 45), `bench-replay.png` (Eval replay, dev run 2, tilt40slide_o0_PSA, active arm, at its first push)',
+  `- Screenshots rendered with: ${shots.join('; ')}`, `- Local requests: ${seen.length}; missing files: ${missing.length}`, `- Run time: ${((Date.now() - t0) / 1000).toFixed(0)} s`, ''].join('\n'));
 process.exit(fails ? 1 : 0);
