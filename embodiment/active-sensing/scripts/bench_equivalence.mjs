@@ -5,6 +5,7 @@
 //      the bench shows are byte-for-byte the readings the runner sent.
 //  (2) Replay check: every committed dev-run episode, re-simulated by the bench engine from its logged
 //      actions, regenerates every reading line that its logged messages contain.
+//  (3) The same replay check on the released report run (release/report-set/), at each item's orientation.
 //  Writes eval/bench/equivalence.json (digests are what the in-browser self-test compares against) and
 //  bench/dev-orientation.json (the dev items' body orientation, for the bench; dev set only).
 //   node scripts/bench_equivalence.mjs
@@ -70,10 +71,26 @@ for (const run of RUNS) {
 }
 check(missing === 0 && eps > 0, `replay check: ${eps} committed dev episodes re-simulated; ${lines - missing}/${lines} reading lines found verbatim in the logged messages`);
 
+// (3) the same replay check on the released report run (release/report-set/, 2026-12-04), each episode at
+// its own item's orientation from the released items, as the workbench replays it
+const REL = 'release/report-set/report-run';
+const relOrient = Object.fromEntries(JSON.parse(readFileSync(`${REL}/items.json`, 'utf8')).map((it) => [it.id, it.orientation]));
+let rEps = 0, rLines = 0, rMissing = 0;
+for (const f of readdirSync(`${REL}/episodes`).filter((x) => x.endsWith('.json')).sort()) {
+  const L = JSON.parse(readFileSync(`${REL}/episodes/${f}`, 'utf8'));
+  if (L.set !== 'heldout' || !relOrient[L.id]) { rMissing++; continue; }
+  const b = await createBenchEpisode(RAPIER, { scene: L.scene, orientation: relOrient[L.id] });
+  for (const a of L.actions) b.push(a);
+  const sentAll = L.contents.filter((c) => c.role === 'user').map((c) => c.parts[0].text).join('\n');
+  for (const bl of b.shownBlocks(L.mask)) for (const l of bl.lines) { rLines++; if (!sentAll.includes(l.text)) rMissing++; }
+  rEps++; b.free();
+}
+check(rMissing === 0 && rEps === 138, `replay check, released report run: ${rEps} episodes re-simulated at their own orientations; ${rLines - rMissing}/${rLines} reading lines found verbatim in the logged messages`);
+
 mkdirSync('eval/bench', { recursive: true });
 writeFileSync('eval/bench/equivalence.json', JSON.stringify({
   generatedBy: 'scripts/bench_equivalence.mjs', orientation: 'dev items, orientation 0', sequence: EQUIV_SEQUENCE, digests: benchDigests,
-  replayCheck: { episodes: eps, lines, missing }, pass, fail,
+  replayCheck: { episodes: eps, lines, missing }, reportRunReplayCheck: { episodes: rEps, lines: rLines, missing: rMissing }, pass, fail,
 }, null, 1) + '\n');
 console.log(`${pass}/${pass + fail} pass`);
 process.exit(fail ? 1 : 0);

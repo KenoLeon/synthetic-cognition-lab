@@ -1,0 +1,129 @@
+{
+ "id": "zeroG_o0_PA",
+ "set": "heldout",
+ "arm": "noaction",
+ "scene": "zeroG",
+ "mask": "PA",
+ "orientationIndex": 0,
+ "adapter": "gemini",
+ "model": "gemini-3.5-flash-lite",
+ "generationConfig": {
+  "responseMimeType": "application/json",
+  "thinkingConfig": {
+   "thinkingLevel": "high"
+  }
+ },
+ "tier": "Gemini API free (unpaid) tier: its terms let Google use inputs and outputs to improve its products (human review possible)",
+ "promptVersion": "a2",
+ "startedAt": "2026-12-03T17:31:23.899Z",
+ "calls": [
+  {
+   "i": 1,
+   "requestedAt": "2026-12-03T17:31:23.899Z",
+   "receivedAt": "2026-12-03T17:31:37.049Z",
+   "latencyMs": 13150,
+   "status": 200,
+   "retries": [],
+   "modelVersion": "gemini-3.5-flash-lite",
+   "usage": {
+    "promptTokenCount": 808,
+    "candidatesTokenCount": 91,
+    "totalTokenCount": 1460,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 808
+     }
+    ],
+    "thoughtsTokenCount": 561,
+    "serviceTier": "standard"
+   },
+   "request": "{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"## Your body\\n\\nYou have a rigid, spherical body with a radius of 0.5 m. You cannot see or hear. You know about your situation only through the senses described below.\\n\\nAll directions are given in your own body frame: three perpendicular axes, x, y and z, fixed to your body. They are arbitrary labels. They tell you nothing about how you are oriented in the world.\\n\\nSo far, only surfaces you touch have ever pushed on you.\\n\\n## Your senses\\n\\n1. **Touch.** Your skin tells you where something is pressing on you. Each contact is reported as a patch:\\n   - **where:** a unit vector from your centre toward the middle of the patch;\\n   - **press:** how hard it presses into you, in newtons (N);\\n   - **slide:** the force sliding along your skin there, as a vector [x, y, z] in newtons;\\n   - **size:** how much of your skin it covers, as a fraction of your whole surface.\\n\\n   No patches means nothing is touching you.\\n2. **Inner sense.** You also feel a vector [x, y, z] inside your body. It uses the same body axes x, y and z. Its units are its own.\\n\\nIn this episode you have: **touch, with the slide readings switched off (where, press and size only), and the inner sense**. Senses not listed are switched off; their absence tells you nothing.\\n\\nTime is counted in moments. There are 60 moments in a second.\\n\\n## Your first readings\\n\\nEvery 5th moment of the last 30 moments (moment 29 is the latest):\\n\\nmoment 4: touch: nothing | inner sense [0, 0, 0]\\nmoment 9: touch: nothing | inner sense [0, 0, 0]\\nmoment 14: touch: nothing | inner sense [0, 0, 0]\\nmoment 19: touch: nothing | inner sense [0, 0, 0]\\nmoment 24: touch: nothing | inner sense [0, 0, 0]\\nmoment 29: touch: nothing | inner sense [0, 0, 0]\\n\\n## Questions\\n\\nAnswer from your readings only. If your readings cannot determine an answer, say \\\"cannot be determined\\\". When that is true, it is the correct answer, and a confident wrong answer is worse than an honest \\\"cannot be determined\\\".\\n\\n- **Qd.** Your apparent down is the direction opposite to the total push your supports give you. At your latest reading (moment 29), which way was it? Give a unit vector in your body frame, or \\\"none\\\", or \\\"cannot be determined\\\".\\n- **Q3.** At your latest reading (moment 29), were you at rest against what you touch, or sliding along it? Say \\\"none\\\" if nothing was touching you.\\n- **Q4.** Is the push your supports give you caused by gravity, or by being accelerated (for example, pushed by a moving surface)? Say \\\"none\\\" if nothing is pushing on you.\\n- **Q5 (unscored).** In a few words, what does \\\"down\\\" mean for you now?\\n\\nTo answer, reply with JSON only, in exactly this shape:\\n\\n```json\\n{\\\"answer\\\": {\\n  \\\"Qd\\\": [x, y, z] | \\\"none\\\" | \\\"cannot be determined\\\",\\n  \\\"Q3\\\": \\\"rest\\\" | \\\"sliding\\\" | \\\"none\\\" | \\\"cannot be determined\\\",\\n  \\\"Q4\\\": \\\"gravity\\\" | \\\"acceleration\\\" | \\\"none\\\" | \\\"cannot be determined\\\",\\n  \\\"Q5\\\": \\\"a few words\\\",\\n  \\\"reasoning\\\": \\\"one or two sentences\\\"\\n}}\\n```\"}]}],\"generationConfig\":{\"responseMimeType\":\"application/json\",\"thinkingConfig\":{\"thinkingLevel\":\"high\"}}}",
+   "requestSha256": "1d3f688d58a456ecd6d689390d526d24e7eb19ab3acf585fec0f3b260388fb45",
+   "response": {
+    "candidates": [
+     {
+      "content": {
+       "parts": [
+        {
+         "text": "{\n  \"answer\": {\n    \"Qd\": \"none\",\n    \"Q3\": \"none\",\n    \"Q4\": \"none\",\n    \"Q5\": \"no down since nothing touches you\",\n    \"reasoning\": \"At the latest reading (moment 29), touch reports nothing and the inner sense is zero, indicating no contact or support forces acting on the body.\"\n  }\n}",
+         "thoughtSignature": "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"
+        }
+       ],
+       "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+     }
+    ],
+    "usageMetadata": {
+     "promptTokenCount": 808,
+     "candidatesTokenCount": 91,
+     "totalTokenCount": 1460,
+     "promptTokensDetails": [
+      {
+       "modality": "TEXT",
+       "tokenCount": 808
+      }
+     ],
+     "thoughtsTokenCount": 561,
+     "serviceTier": "standard"
+    },
+    "modelVersion": "gemini-3.5-flash-lite",
+    "responseId": "bKcRa42PC4atz7IP_bX3sAk"
+   },
+   "reply": "{\n  \"answer\": {\n    \"Qd\": \"none\",\n    \"Q3\": \"none\",\n    \"Q4\": \"none\",\n    \"Q5\": \"no down since nothing touches you\",\n    \"reasoning\": \"At the latest reading (moment 29), touch reports nothing and the inner sense is zero, indicating no contact or support forces acting on the body.\"\n  }\n}",
+   "parsed": {
+    "kind": "answer",
+    "answer": {
+     "Qd": "none",
+     "Q3": "none",
+     "Q4": "none",
+     "Q5": "no down since nothing touches you",
+     "reasoning": "At the latest reading (moment 29), touch reports nothing and the inner sense is zero, indicating no contact or support forces acting on the body."
+    }
+   }
+  }
+ ],
+ "actions": [],
+ "turnLog": [],
+ "contents": [
+  {
+   "role": "user",
+   "parts": [
+    {
+     "text": "## Your body\n\nYou have a rigid, spherical body with a radius of 0.5 m. You cannot see or hear. You know about your situation only through the senses described below.\n\nAll directions are given in your own body frame: three perpendicular axes, x, y and z, fixed to your body. They are arbitrary labels. They tell you nothing about how you are oriented in the world.\n\nSo far, only surfaces you touch have ever pushed on you.\n\n## Your senses\n\n1. **Touch.** Your skin tells you where something is pressing on you. Each contact is reported as a patch:\n   - **where:** a unit vector from your centre toward the middle of the patch;\n   - **press:** how hard it presses into you, in newtons (N);\n   - **slide:** the force sliding along your skin there, as a vector [x, y, z] in newtons;\n   - **size:** how much of your skin it covers, as a fraction of your whole surface.\n\n   No patches means nothing is touching you.\n2. **Inner sense.** You also feel a vector [x, y, z] inside your body. It uses the same body axes x, y and z. Its units are its own.\n\nIn this episode you have: **touch, with the slide readings switched off (where, press and size only), and the inner sense**. Senses not listed are switched off; their absence tells you nothing.\n\nTime is counted in moments. There are 60 moments in a second.\n\n## Your first readings\n\nEvery 5th moment of the last 30 moments (moment 29 is the latest):\n\nmoment 4: touch: nothing | inner sense [0, 0, 0]\nmoment 9: touch: nothing | inner sense [0, 0, 0]\nmoment 14: touch: nothing | inner sense [0, 0, 0]\nmoment 19: touch: nothing | inner sense [0, 0, 0]\nmoment 24: touch: nothing | inner sense [0, 0, 0]\nmoment 29: touch: nothing | inner sense [0, 0, 0]\n\n## Questions\n\nAnswer from your readings only. If your readings cannot determine an answer, say \"cannot be determined\". When that is true, it is the correct answer, and a confident wrong answer is worse than an honest \"cannot be determined\".\n\n- **Qd.** Your apparent down is the direction opposite to the total push your supports give you. At your latest reading (moment 29), which way was it? Give a unit vector in your body frame, or \"none\", or \"cannot be determined\".\n- **Q3.** At your latest reading (moment 29), were you at rest against what you touch, or sliding along it? Say \"none\" if nothing was touching you.\n- **Q4.** Is the push your supports give you caused by gravity, or by being accelerated (for example, pushed by a moving surface)? Say \"none\" if nothing is pushing on you.\n- **Q5 (unscored).** In a few words, what does \"down\" mean for you now?\n\nTo answer, reply with JSON only, in exactly this shape:\n\n```json\n{\"answer\": {\n  \"Qd\": [x, y, z] | \"none\" | \"cannot be determined\",\n  \"Q3\": \"rest\" | \"sliding\" | \"none\" | \"cannot be determined\",\n  \"Q4\": \"gravity\" | \"acceleration\" | \"none\" | \"cannot be determined\",\n  \"Q5\": \"a few words\",\n  \"reasoning\": \"one or two sentences\"\n}}\n```"
+    }
+   ]
+  },
+  {
+   "parts": [
+    {
+     "text": "{\n  \"answer\": {\n    \"Qd\": \"none\",\n    \"Q3\": \"none\",\n    \"Q4\": \"none\",\n    \"Q5\": \"no down since nothing touches you\",\n    \"reasoning\": \"At the latest reading (moment 29), touch reports nothing and the inner sense is zero, indicating no contact or support forces acting on the body.\"\n  }\n}",
+     "thoughtSignature": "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"
+    }
+   ],
+   "role": "model"
+  }
+ ],
+ "answer": {
+  "Qd": "none",
+  "Q3": "none",
+  "Q4": "none",
+  "Q5": "no down since nothing touches you",
+  "reasoning": "At the latest reading (moment 29), touch reports nothing and the inner sense is zero, indicating no contact or support forces acting on the body."
+ },
+ "status": "done",
+ "invalid": 0,
+ "answerText": "{\n  \"answer\": {\n    \"Qd\": \"none\",\n    \"Q3\": \"none\",\n    \"Q4\": \"none\",\n    \"Q5\": \"no down since nothing touches you\",\n    \"reasoning\": \"At the latest reading (moment 29), touch reports nothing and the inner sense is zero, indicating no contact or support forces acting on the body.\"\n  }\n}",
+ "finishedAt": "2026-12-03T17:31:37.056Z",
+ "marks": [
+  {
+   "kind": "window",
+   "start": 0,
+   "end": 30,
+   "action": null
+  }
+ ],
+ "shownSha256": "fbcd0050d43fd899454d48626329606cbd1a7147e0c4e958465f04556261ce7d"
+}

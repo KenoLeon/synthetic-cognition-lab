@@ -3,7 +3,8 @@
 //  (1) ?selftest: the in-browser equivalence self-test (browser Rapier) must log 5/5 traces bit-identical
 //      to the Node episode runner (read from the browser's own log file, --enable-logging).
 //  (2) screenshots of Play (world view, scripted demo pushes) and Eval replay, in eval/bench/ (hardware
-//      GPU first, software WebGL as the fallback; the report says which).
+//      GPU first, software WebGL as the fallback; the report says which). A screenshot whose 3D area is
+//      one flat colour counts as failed (blank-view check; a planted blank image proves it fires).
 //  (3) every request the server saw is listed; a request for a missing file fails the check.
 // On Windows the browser launcher returns before the page has run, so the script waits for fresh output.
 //   node scripts/check_bench_headless.mjs
@@ -12,6 +13,18 @@ import { readFileSync, existsSync, statSync, writeFileSync, rmSync } from 'node:
 import { execFile, execFileSync } from 'node:child_process';
 import { join, extname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { decodePng, encodePng, flatness } from './png.mjs';
+
+// Blank-view check: a screenshot fails if the 3D area is (nearly) one flat colour. At the fixed window
+// size (1500 × 950) the world view spans about x 12–1078, y 55–612; the rectangle below is its clear
+// middle, between the scene badge, the legend and the controls, and always holds the followed ball.
+// Real views put at most ~38% of these pixels in one colour; a blank view puts ~100%.
+const VIEW_RECT = { x0: 240, y0: 100, x1: 880, y1: 415 };
+const BLANK_SHARE = 0.98;
+function blankView(file) {
+  const f = flatness(decodePng(readFileSync(file)), VIEW_RECT);
+  return { ...f, blank: f.share >= BLANK_SHARE };
+}
 
 const ROOT = resolve('dist/bench');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.wasm': 'application/wasm' };
@@ -50,6 +63,8 @@ async function run(name, args, done, timeoutMs = 120000, gl = SOFTWARE_GL) {
   let r = null;
   while (Date.now() - t0 < timeoutMs && !(r = done(profile))) await sleep(500);
   await sleep(500); stopProfile(profile);
+  // the profile's cache holds copies of the replay data; remove it so the held-out check sees none
+  for (let i = 0; i < 5; i++) { try { rmSync(profile, { recursive: true, force: true }); break; } catch { await sleep(500); } }
   return r;
 }
 
@@ -69,7 +84,8 @@ const SHOTS = [
   ['bench-play', '?demo=tilt40slide&dir=back&effort=10&moments=30&frame=40'],        // 40° slope, mid-push up the slope
   ['bench-slide-a', '?demo=tilt50slide&dir=down&effort=2&moments=30&frame=30'],      // 50° slide, start of a gentle push downhill
   ['bench-slide-b', '?demo=tilt50slide&dir=down&effort=2&moments=30&frame=89'],      // the same episode one second later
-  ['bench-replay', '?mode=replay&run=1&epi=tilt40slide_o0_PSA__active.json'],
+  ['bench-replay', '?mode=replay&run=dev-run-2&epi=tilt40slide_o0_PSA__active.json'],
+  ['bench-replay-report', '?mode=replay&run=report-run&epi=tilt50slide_o1_PSA__scripted.json'], // released report run, scripted arm
 ];
 for (const [name, q] of SHOTS) {
   const out = resolve(`eval/bench/${name}.png`);
@@ -77,16 +93,35 @@ for (const [name, q] of SHOTS) {
   // Hardware GPU first, software WebGL (SwiftShader) as the fallback. SwiftShader stalls on some frames
   // and, worse, has written an image with an empty 3D view (50° slide, moment 89) while the same page
   // draws correctly on the GPU; the self-test above doesn't draw, so it stays on SwiftShader.
+  let why = '', flat = null;
   for (const [label, gl] of [['hardware GPU', []], ['software WebGL', SOFTWARE_GL]]) {
     if (ok) break;
     tries++;
     const started = Date.now();
-    ok = !!await run(name, ['--virtual-time-budget=30000', '--window-size=1500,950', '--hide-scrollbars', `--screenshot=${out}`, `${base}${q}`],
+    const written = !!await run(name, ['--virtual-time-budget=30000', '--window-size=1500,950', '--hide-scrollbars', `--screenshot=${out}`, `${base}${q}`],
       () => existsSync(out) && statSync(out).mtimeMs >= started - 1000 && statSync(out).size > 20000, 60000, gl);
-    if (ok) shots.push(`${name}: ${label}${tries > 1 ? ' (the hardware GPU run wrote nothing within 60 s)' : ''}`);
+    if (!written) { why += `${label}: nothing written within 60 s; `; continue; }
+    flat = blankView(out);
+    if (flat.blank) { why += `${label}: blank 3D view (${(flat.share * 100).toFixed(1)}% one colour ${flat.top}); `; continue; }
+    ok = true;
+    shots.push(`${name}: ${label}${why ? ` (${why.replace(/; $/, '')})` : ''}`);
   }
-  if (!ok) { fails++; shots.push(`${name}: not written`); }
-  console.log(`${ok ? 'PASS' : 'FAIL'} screenshot eval/bench/${name}.png${ok ? ` (${(statSync(out).size / 1024).toFixed(0)} KB; ${shots.at(-1).split(': ')[1]})` : ''}`);
+  if (!ok) { fails++; shots.push(`${name}: failed (${why.replace(/; $/, '')})`); }
+  console.log(`${ok ? 'PASS' : 'FAIL'} screenshot eval/bench/${name}.png${ok ? ` (${(statSync(out).size / 1024).toFixed(0)} KB; 3D view ${(flat.share * 100).toFixed(0)}% top colour, ${flat.colours} colours; ${shots.at(-1).split(': ')[1]})` : `: ${why}`}`);
+}
+// Positive control for the blank-view check: a copy of the first screenshot with its 3D area painted one
+// flat colour (the scene background) must be flagged, and the real screenshot must not.
+let plantOk = false;
+{
+  const src = resolve('eval/bench/bench-play.png'), planted = resolve('dist/.planted-blank.png');
+  if (existsSync(src)) {
+    const im = decodePng(readFileSync(src));
+    for (let y = VIEW_RECT.y0; y < VIEW_RECT.y1; y++) for (let x = VIEW_RECT.x0; x < VIEW_RECT.x1; x++) im.px.set([0x15, 0x1a, 0x20, 255], (y * im.w + x) * 4);
+    writeFileSync(planted, encodePng(im));
+    plantOk = blankView(planted).blank && !blankView(src).blank;
+  }
+  if (!plantOk) fails++;
+  console.log(`${plantOk ? 'PASS' : 'FAIL'} blank-view check fires on a planted blank image (dist/.planted-blank.png) and passes the real one`);
 }
 // The two 50° slide shots side by side in one image (the browser lays them out; no image library needed):
 // the camera follows the ball, so the floor grid should sit at a different place under it.
@@ -106,6 +141,7 @@ if (missing.length || !seen.length) fails++;
 console.log(`${missing.length || !seen.length ? 'FAIL' : 'PASS'} requests to the local server: ${seen.length}, missing files: ${missing.length ? missing.join(', ') : 'none'} (favicon ignored)`);
 writeFileSync('eval/bench/headless-check.md', [`# Bench headless check (${new Date().toISOString().slice(0, 10)})`, '',
   `Generated by \`scripts/check_bench_headless.mjs\` on the local build: ${browser.split('/').pop()} headless, network blocked (no host name resolves except 127.0.0.1).`, '',
-  `- In-browser self-test: ${st ? `${st.result}, ${st.text}` : 'no result'}`, '- Screenshots: `bench-play.png` (Play, world view, 40° slope, mid-push up the slope at effort 10, moment 40), `bench-slide.png` (50° slide, moments 30 and 89 side by side: `bench-slide-a.png`, `bench-slide-b.png`), `bench-replay.png` (Eval replay, dev run 2, tilt40slide_o0_PSA, active arm, at its first push)',
+  `- In-browser self-test: ${st ? `${st.result}, ${st.text}` : 'no result'}`, '- Screenshots: `bench-play.png` (Play, world view, 40° slope, mid-push up the slope at effort 10, moment 40), `bench-slide.png` (50° slide, moments 30 and 89 side by side: `bench-slide-a.png`, `bench-slide-b.png`), `bench-replay.png` (Eval replay, dev run 2, tilt40slide_o0_PSA, active arm, at its first push), `bench-replay-report.png` (Eval replay, released report run, tilt50slide_o1_PSA, scripted arm)',
+  `- Blank-view check (3D area x ${VIEW_RECT.x0}–${VIEW_RECT.x1}, y ${VIEW_RECT.y0}–${VIEW_RECT.y1}; fails at ≥ ${BLANK_SHARE * 100}% one colour): planted blank image ${plantOk ? 'caught' : 'NOT caught'}`,
   `- Screenshots rendered with: ${shots.join('; ')}`, `- Local requests: ${seen.length}; missing files: ${missing.length}`, `- Run time: ${((Date.now() - t0) / 1000).toFixed(0)} s`, ''].join('\n'));
 process.exit(fails ? 1 : 0);

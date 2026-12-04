@@ -1,6 +1,7 @@
 // Static demo: after `vite build`, copy the replay data into dist/ at the same relative paths the
 // page fetches (src/ui/replay.js). Development items only: the v0.2.1 runs and their replication. Also the report mirror (report/).
-// Guards: only files git tracks (nothing untracked, ignored or local), never anything under private/.
+// Guards: only files git tracks (nothing untracked, ignored or local), never anything under private/;
+// thought signatures stripped from the copies of the model logs (see below).
 //   npm run build:demo   (= vite build && node scripts/build_demo.mjs)
 import { execSync } from 'node:child_process';
 import { mkdirSync, copyFileSync, existsSync, statSync, readFileSync, writeFileSync } from 'node:fs';
@@ -15,16 +16,29 @@ for (const run of RUNS) {
 }
 for (const id of ALL_IDS) files.add(`eval/llm/v3/truth/${id}.json`);
 
-let copied = 0, bytes = 0;
+// The demo's copy of each model log drops the provider's opaque thought signatures (base64 blobs, not
+// readable text; Keno approved 2026-12-03). The committed logs keep them. Self-check: the copy, with the
+// key removed from the original too, must be the same JSON, and no copy may still contain the key.
+const logDirs = RUNS.map((r) => `${r.logs}/`);
+let nSig = 0;
+const stripSig = (v) => Array.isArray(v) ? v.map(stripSig) : v && typeof v === 'object'
+  ? Object.fromEntries(Object.entries(v).filter(([k]) => (k === 'thoughtSignature' ? (nSig++, false) : true)).map(([k, x]) => [k, stripSig(x)])) : v;
+const dropKey = (v) => JSON.parse(JSON.stringify(v, (k, x) => (k === 'thoughtSignature' ? undefined : x)));
+let copied = 0, bytes = 0, stripped = 0;
 for (const f of [...files].sort()) {
   if (/(^|\/)private\//.test(f)) throw new Error(`refusing private path ${f}`);
   if (!existsSync(f)) continue;                 // e.g. a trial not in that run
   if (!tracked.has(f)) throw new Error(`refusing untracked file ${f}`);
   mkdirSync(dirname(`dist/${f}`), { recursive: true });
-  copyFileSync(f, `dist/${f}`);
-  copied++; bytes += statSync(f).size;
+  if (logDirs.some((d) => f.startsWith(d)) && f.endsWith('.json')) {
+    const original = JSON.parse(readFileSync(f, 'utf8'));
+    const out = JSON.stringify(stripSig(original));
+    if (out.includes('thoughtSignature') || out !== JSON.stringify(dropKey(original))) throw new Error(`thought-signature strip check failed: ${f}`);
+    writeFileSync(`dist/${f}`, out); stripped++;
+  } else copyFileSync(f, `dist/${f}`);
+  copied++; bytes += statSync(`dist/${f}`).size;
 }
-console.log(`replay data: ${copied} files, ${(bytes / 1e6).toFixed(1)} MB copied into dist/`);
+console.log(`replay data: ${copied} files, ${(bytes / 1e6).toFixed(1)} MB copied into dist/ (${stripped} model logs: ${nSig} thought-signature fields stripped from the copies; committed logs unchanged)`);
 
 // Report mirror: the published v1.0 (repo copy, same text as the Zenodo deposit except its link to it) at report/,
 // with a banner naming the version of record. Same guards: tracked files only, nothing under private/.

@@ -1,7 +1,11 @@
-// Confirms the held-out set appears nowhere outside private/: no file in the repo (outside private/,
-// node_modules and .git) contains its seed, its orientation quaternions or any of its first-reading
+// Confirms the held-out set appears nowhere outside private/ except where it was released (2026-12-04,
+// Keno's go): no file in the repo (outside private/, node_modules and .git) contains its seed, its orientation quaternions or any of its first-reading
 // strings, and every logged API request (eval/**/episodes) is checked the same way. Also checks that
 // private/ is git-ignored and that the run script refuses any set but dev.
+// Allowed since the release: the released set itself (release/report-set/, which must match its MANIFEST.txt:
+// scripts/verify_release.mjs) and the workbench's copy of the report-run replays built from it
+// (dist/bench/replay/report-run/, report-run-scores.json, index.json with the episodes' orientations).
+// Hits there are counted and listed apart; a hit anywhere else fails.
 //   node scripts/check_heldout_absent.mjs
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -29,11 +33,19 @@ const walk = (d) => {
   }
 };
 walk(ROOT);
-let hits = [];
+const AS = 'embodiment/active-sensing/';
+const ALLOWED = [`${AS}release/report-set/`, `${AS}dist/bench/replay/report-run/`, `${AS}dist/bench/replay/report-run-scores.json`, `${AS}dist/bench/replay/index.json`];
+let hits = [], allowedFiles = new Set();
 for (const f of files) {
   const t = readFileSync(f, 'latin1');
-  for (const n of needles) if (t.includes(n)) hits.push(`${f.slice(ROOT.length)} contains ${n.length > 40 ? `${n.slice(0, 40)}…` : n}`);
+  const rel = f.slice(ROOT.length).replace(/\\/g, '/');
+  for (const n of needles) if (t.includes(n)) {
+    if (ALLOWED.some((a) => rel.startsWith(a))) allowedFiles.add(rel);
+    else hits.push(`${rel} contains ${n.length > 40 ? `${n.slice(0, 40)}…` : n}`);
+  }
 }
+let releaseOk = true;
+try { execFileSync('node', ['scripts/verify_release.mjs'], { cwd: fileURLToPath(new URL('../', import.meta.url)), stdio: 'pipe' }); } catch { releaseOk = false; }
 // positive control: the same search must find the strings in the private items file itself
 const priv = readFileSync(`${HELDOUT_DIR}items.json`, 'latin1') + readFileSync(`${HELDOUT_DIR}seed.json`, 'latin1') +
   records.map((r) => r.firstReadings.map((fr, i) => readingLine(fr, 'PSA', i)).join(' ')).join(' '); // as a prompt would carry them
@@ -43,7 +55,9 @@ const ignored = (() => { try { execFileSync('git', ['check-ignore', '-q', 'priva
 let refuses = false;
 try { execFileSync('node', ['scripts/run.mjs', '--set=heldout', '--adapter=mock', '--out=eval/should-not-exist'], { cwd: fileURLToPath(new URL('../', import.meta.url)), stdio: 'pipe' }); } catch { refuses = true; }
 console.log(`searched ${files.length} files for ${needles.size} held-out strings (seed, orientation quaternion components, first readings)`);
-console.log(`${hits.length === 0 ? 'PASS' : 'FAIL'} held-out strings found outside private/: ${hits.length}`); hits.slice(0, 10).forEach((h) => console.log(`   ${h}`));
+console.log(`${hits.length === 0 ? 'PASS' : 'FAIL'} held-out strings found outside private/ and the released places: ${hits.length}`);
+console.log(`info: ${allowedFiles.size} files in the released places carry held-out strings (release/report-set/: ${[...allowedFiles].filter((f) => f.includes('release/report-set/')).length}; workbench replay copy: ${[...allowedFiles].filter((f) => f.includes('dist/bench/')).length})`);
+console.log(`${releaseOk ? 'PASS' : 'FAIL'} release/report-set/ matches its MANIFEST.txt (scripts/verify_release.mjs)`); hits.slice(0, 10).forEach((h) => console.log(`   ${h}`));
 console.log(`${ignored ? 'PASS' : 'FAIL'} private/active-sensing/heldout/ is git-ignored`);
 console.log(`${refuses ? 'PASS' : 'FAIL'} scripts/run.mjs refuses --set=heldout`);
-process.exit(hits.length === 0 && ignored && refuses ? 0 : 1);
+process.exit(hits.length === 0 && ignored && refuses && releaseOk ? 0 : 1);

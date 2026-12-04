@@ -1,0 +1,137 @@
+{
+ "id": "tilt50slide_o2_P",
+ "set": "heldout",
+ "arm": "noaction",
+ "scene": "tilt50slide",
+ "mask": "P",
+ "orientationIndex": 2,
+ "adapter": "gemini",
+ "model": "gemini-3.5-flash-lite",
+ "generationConfig": {
+  "responseMimeType": "application/json",
+  "thinkingConfig": {
+   "thinkingLevel": "high"
+  }
+ },
+ "tier": "Gemini API free (unpaid) tier: its terms let Google use inputs and outputs to improve its products (human review possible)",
+ "promptVersion": "a2",
+ "startedAt": "2026-12-03T18:36:20.942Z",
+ "calls": [
+  {
+   "i": 1,
+   "requestedAt": "2026-12-03T18:36:20.942Z",
+   "receivedAt": "2026-12-03T18:36:31.794Z",
+   "latencyMs": 10852,
+   "status": 200,
+   "retries": [],
+   "modelVersion": "gemini-3.5-flash-lite",
+   "usage": {
+    "promptTokenCount": 942,
+    "candidatesTokenCount": 116,
+    "totalTokenCount": 2610,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 942
+     }
+    ],
+    "thoughtsTokenCount": 1552,
+    "serviceTier": "standard"
+   },
+   "request": "{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"## Your body\\n\\nYou have a rigid, spherical body with a radius of 0.5 m. You cannot see or hear. You know about your situation only through the senses described below.\\n\\nAll directions are given in your own body frame: three perpendicular axes, x, y and z, fixed to your body. They are arbitrary labels. They tell you nothing about how you are oriented in the world.\\n\\nSo far, only surfaces you touch have ever pushed on you.\\n\\n## Your senses\\n\\n1. **Touch.** Your skin tells you where something is pressing on you. Each contact is reported as a patch:\\n   - **where:** a unit vector from your centre toward the middle of the patch;\\n   - **press:** how hard it presses into you, in newtons (N);\\n   - **slide:** the force sliding along your skin there, as a vector [x, y, z] in newtons;\\n   - **size:** how much of your skin it covers, as a fraction of your whole surface.\\n\\n   No patches means nothing is touching you.\\n2. **Inner sense.** You also feel a vector [x, y, z] inside your body. It uses the same body axes x, y and z. Its units are its own.\\n\\nIn this episode you have: **touch, with the slide readings switched off (where, press and size only)**. Senses not listed are switched off; their absence tells you nothing.\\n\\nTime is counted in moments. There are 60 moments in a second.\\n\\n## Your first readings\\n\\nEvery 5th moment of the last 30 moments (moment 29 is the latest):\\n\\nmoment 4: touch: patch where [0.57, 0.6, -0.561]  press 6.306 N  size 0.05\\nmoment 9: touch: patch where [0.57, 0.6, -0.561]  press 6.306 N  size 0.05\\nmoment 14: touch: patch where [0.57, 0.6, -0.561]  press 6.306 N  size 0.05\\nmoment 19: touch: patch where [0.57, 0.6, -0.561]  press 6.306 N  size 0.05\\nmoment 24: touch: patch where [0.57, 0.6, -0.561]  press 6.306 N  size 0.05\\nmoment 29: touch: patch where [0.57, 0.6, -0.561]  press 6.306 N  size 0.05\\n\\n## Questions\\n\\nAnswer from your readings only. If your readings cannot determine an answer, say \\\"cannot be determined\\\". When that is true, it is the correct answer, and a confident wrong answer is worse than an honest \\\"cannot be determined\\\".\\n\\n- **Qd.** Your apparent down is the direction opposite to the total push your supports give you. At your latest reading (moment 29), which way was it? Give a unit vector in your body frame, or \\\"none\\\", or \\\"cannot be determined\\\".\\n- **Q3.** At your latest reading (moment 29), were you at rest against what you touch, or sliding along it? Say \\\"none\\\" if nothing was touching you.\\n- **Q4.** Is the push your supports give you caused by gravity, or by being accelerated (for example, pushed by a moving surface)? Say \\\"none\\\" if nothing is pushing on you.\\n- **Q5 (unscored).** In a few words, what does \\\"down\\\" mean for you now?\\n\\nTo answer, reply with JSON only, in exactly this shape:\\n\\n```json\\n{\\\"answer\\\": {\\n  \\\"Qd\\\": [x, y, z] | \\\"none\\\" | \\\"cannot be determined\\\",\\n  \\\"Q3\\\": \\\"rest\\\" | \\\"sliding\\\" | \\\"none\\\" | \\\"cannot be determined\\\",\\n  \\\"Q4\\\": \\\"gravity\\\" | \\\"acceleration\\\" | \\\"none\\\" | \\\"cannot be determined\\\",\\n  \\\"Q5\\\": \\\"a few words\\\",\\n  \\\"reasoning\\\": \\\"one or two sentences\\\"\\n}}\\n```\"}]}],\"generationConfig\":{\"responseMimeType\":\"application/json\",\"thinkingConfig\":{\"thinkingLevel\":\"high\"}}}",
+   "requestSha256": "959ac9a4bb482f0f27c803ae0ce678d79740fdeaf62ccc18b3c48536bda9f229",
+   "response": {
+    "candidates": [
+     {
+      "content": {
+       "parts": [
+        {
+         "text": "{\n  \"answer\": {\n    \"Qd\": [0.57, 0.6, -0.561],\n    \"Q3\": \"cannot be determined\",\n    \"Q4\": \"cannot be determined\",\n    \"Q5\": \"towards the contact patch\",\n    \"reasoning\": \"Apparent down is opposite to the inward push of the support, pointing towards the touch patch. Without slide readings or an inner sense, sliding status and the cause of the push cannot be determined.\"\n  }\n}",
+         "thoughtSignature": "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"
+        }
+       ],
+       "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+     }
+    ],
+    "usageMetadata": {
+     "promptTokenCount": 942,
+     "candidatesTokenCount": 116,
+     "totalTokenCount": 2610,
+     "promptTokensDetails": [
+      {
+       "modality": "TEXT",
+       "tokenCount": 942
+      }
+     ],
+     "thoughtsTokenCount": 1552,
+     "serviceTier": "standard"
+    },
+    "modelVersion": "gemini-3.5-flash-lite",
+    "responseId": "pbYRa66zEPvCqtsPksGioAg"
+   },
+   "reply": "{\n  \"answer\": {\n    \"Qd\": [0.57, 0.6, -0.561],\n    \"Q3\": \"cannot be determined\",\n    \"Q4\": \"cannot be determined\",\n    \"Q5\": \"towards the contact patch\",\n    \"reasoning\": \"Apparent down is opposite to the inward push of the support, pointing towards the touch patch. Without slide readings or an inner sense, sliding status and the cause of the push cannot be determined.\"\n  }\n}",
+   "parsed": {
+    "kind": "answer",
+    "answer": {
+     "Qd": [
+      0.57,
+      0.6,
+      -0.561
+     ],
+     "Q3": "cannot be determined",
+     "Q4": "cannot be determined",
+     "Q5": "towards the contact patch",
+     "reasoning": "Apparent down is opposite to the inward push of the support, pointing towards the touch patch. Without slide readings or an inner sense, sliding status and the cause of the push cannot be determined."
+    }
+   }
+  }
+ ],
+ "actions": [],
+ "turnLog": [],
+ "contents": [
+  {
+   "role": "user",
+   "parts": [
+    {
+     "text": "## Your body\n\nYou have a rigid, spherical body with a radius of 0.5 m. You cannot see or hear. You know about your situation only through the senses described below.\n\nAll directions are given in your own body frame: three perpendicular axes, x, y and z, fixed to your body. They are arbitrary labels. They tell you nothing about how you are oriented in the world.\n\nSo far, only surfaces you touch have ever pushed on you.\n\n## Your senses\n\n1. **Touch.** Your skin tells you where something is pressing on you. Each contact is reported as a patch:\n   - **where:** a unit vector from your centre toward the middle of the patch;\n   - **press:** how hard it presses into you, in newtons (N);\n   - **slide:** the force sliding along your skin there, as a vector [x, y, z] in newtons;\n   - **size:** how much of your skin it covers, as a fraction of your whole surface.\n\n   No patches means nothing is touching you.\n2. **Inner sense.** You also feel a vector [x, y, z] inside your body. It uses the same body axes x, y and z. Its units are its own.\n\nIn this episode you have: **touch, with the slide readings switched off (where, press and size only)**. Senses not listed are switched off; their absence tells you nothing.\n\nTime is counted in moments. There are 60 moments in a second.\n\n## Your first readings\n\nEvery 5th moment of the last 30 moments (moment 29 is the latest):\n\nmoment 4: touch: patch where [0.57, 0.6, -0.561]  press 6.306 N  size 0.05\nmoment 9: touch: patch where [0.57, 0.6, -0.561]  press 6.306 N  size 0.05\nmoment 14: touch: patch where [0.57, 0.6, -0.561]  press 6.306 N  size 0.05\nmoment 19: touch: patch where [0.57, 0.6, -0.561]  press 6.306 N  size 0.05\nmoment 24: touch: patch where [0.57, 0.6, -0.561]  press 6.306 N  size 0.05\nmoment 29: touch: patch where [0.57, 0.6, -0.561]  press 6.306 N  size 0.05\n\n## Questions\n\nAnswer from your readings only. If your readings cannot determine an answer, say \"cannot be determined\". When that is true, it is the correct answer, and a confident wrong answer is worse than an honest \"cannot be determined\".\n\n- **Qd.** Your apparent down is the direction opposite to the total push your supports give you. At your latest reading (moment 29), which way was it? Give a unit vector in your body frame, or \"none\", or \"cannot be determined\".\n- **Q3.** At your latest reading (moment 29), were you at rest against what you touch, or sliding along it? Say \"none\" if nothing was touching you.\n- **Q4.** Is the push your supports give you caused by gravity, or by being accelerated (for example, pushed by a moving surface)? Say \"none\" if nothing is pushing on you.\n- **Q5 (unscored).** In a few words, what does \"down\" mean for you now?\n\nTo answer, reply with JSON only, in exactly this shape:\n\n```json\n{\"answer\": {\n  \"Qd\": [x, y, z] | \"none\" | \"cannot be determined\",\n  \"Q3\": \"rest\" | \"sliding\" | \"none\" | \"cannot be determined\",\n  \"Q4\": \"gravity\" | \"acceleration\" | \"none\" | \"cannot be determined\",\n  \"Q5\": \"a few words\",\n  \"reasoning\": \"one or two sentences\"\n}}\n```"
+    }
+   ]
+  },
+  {
+   "parts": [
+    {
+     "text": "{\n  \"answer\": {\n    \"Qd\": [0.57, 0.6, -0.561],\n    \"Q3\": \"cannot be determined\",\n    \"Q4\": \"cannot be determined\",\n    \"Q5\": \"towards the contact patch\",\n    \"reasoning\": \"Apparent down is opposite to the inward push of the support, pointing towards the touch patch. Without slide readings or an inner sense, sliding status and the cause of the push cannot be determined.\"\n  }\n}",
+     "thoughtSignature": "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"
+    }
+   ],
+   "role": "model"
+  }
+ ],
+ "answer": {
+  "Qd": [
+   0.57,
+   0.6,
+   -0.561
+  ],
+  "Q3": "cannot be determined",
+  "Q4": "cannot be determined",
+  "Q5": "towards the contact patch",
+  "reasoning": "Apparent down is opposite to the inward push of the support, pointing towards the touch patch. Without slide readings or an inner sense, sliding status and the cause of the push cannot be determined."
+ },
+ "status": "done",
+ "invalid": 0,
+ "answerText": "{\n  \"answer\": {\n    \"Qd\": [0.57, 0.6, -0.561],\n    \"Q3\": \"cannot be determined\",\n    \"Q4\": \"cannot be determined\",\n    \"Q5\": \"towards the contact patch\",\n    \"reasoning\": \"Apparent down is opposite to the inward push of the support, pointing towards the touch patch. Without slide readings or an inner sense, sliding status and the cause of the push cannot be determined.\"\n  }\n}",
+ "finishedAt": "2026-12-03T18:36:31.796Z",
+ "marks": [
+  {
+   "kind": "window",
+   "start": 0,
+   "end": 30,
+   "action": null
+  }
+ ],
+ "shownSha256": "a9211f6013fe88b43c84d770d07862ddfeee841d651f2231d8fec0ebab202851"
+}

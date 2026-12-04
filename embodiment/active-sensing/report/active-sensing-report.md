@@ -2,7 +2,7 @@
 
 *When touch alone can't tell a language model what is happening to its body, can it find out by pushing itself, and will it still admit what pushing can't tell it?*
 
-Keno Leon · Synthetic Cognition Lab, Embodiment track · draft, 2026-12-04 (not published) · full methods and analyses: [technical supplement](active-sensing-supplement.md) (S1–S10)
+Keno Leon · Synthetic Cognition Lab, Embodiment track · v1.0, 2026-12-04 · full methods and analyses: [technical supplement](active-sensing-supplement.md) (S1–S10)
 
 ## Summary
 
@@ -43,7 +43,7 @@ This is the simplest case of active sensing, a baseline. Limits: one model (gemi
 
 **The instrument.** The scripted pushes settled all 36 questions they were meant to; the two runs of the evidence check never disagreed; there were no refusals. (S4)
 
-## What it means (DRAFT — Keno to revise)
+## What it means
 
 **A baseline.** This is the simplest case of active sensing: push, watch the inner sense change, infer what it means. The skin cannot feel slip here, so a push informs only through the inner sense and the slide reading. The result is a floor for richer versions (felt slip, pushing off a surface, outside pushes), not a verdict on active touch in general.
 
@@ -67,4 +67,4 @@ Others showed first that agents acting in physics engines answer before the evid
 - **Workbench:** <https://kenoleon.github.io/synthetic-cognition-lab/active-sensing/>
 - **Code and data:** <https://github.com/KenoLeon/synthetic-cognition-lab>, folder `embodiment/active-sensing/`
 - **Technical supplement:** <https://github.com/KenoLeon/synthetic-cognition-lab/blob/master/embodiment/active-sensing/report/active-sensing-supplement.md>
-- **Report set** (items and per-episode logs): released with this report, then retired.
+- **Report set** (items, seed and per-episode logs): released with this report in `embodiment/active-sensing/release/report-set/`, with sha256 hashes; the set is retired.

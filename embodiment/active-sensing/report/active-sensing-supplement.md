@@ -2,7 +2,7 @@
 
 *Companion to the three-page report, [active-sensing-report.md](active-sensing-report.md). No page limit: full methods, the four arms, the pre-registered hypotheses and outcomes, how the bench was built, the claims audit, extra analyses, prior art and how to reproduce. The report points here by section (S1 to S10).*
 
-Keno Leon · Synthetic Cognition Lab, Embodiment track · draft, 2026-12-04 (not published)
+Keno Leon · Synthetic Cognition Lab, Embodiment track · v1.0, 2026-12-04
 
 *Rates and counts here come from the committed result files in `eval/report-run/`; `scripts/build_report.mjs` fails if a fraction, interval, decimal or p-value in this text is not found in the committed sources. One model (gemini-3.5-flash-lite, free tier of the Gemini API), one bench, one run of 138 episodes on a fresh, private set of items, one sample per episode.*
 
@@ -127,11 +127,11 @@ Claims that flatter the lab were checked first: the "possibly new" label in S8 r
 
 ## S10. Reproduce
 
-Code and data: <https://github.com/KenoLeon/synthetic-cognition-lab>, folder `embodiment/active-sensing/`. Plan and amendments: `design.md`. Report-run result files: `eval/report-run/`. The report-set items and per-episode logs stay in the repository's git-ignored `private/` folder until they are released with the report; the set is then retired.
+Code and data: <https://github.com/KenoLeon/synthetic-cognition-lab>, folder `embodiment/active-sensing/`. Plan and amendments: `design.md`. Report-run result files: `eval/report-run/`. The report set (items, seed, per-episode logs and score files) is released with the report in `release/report-set/`, listed with sha256 hashes in its `MANIFEST.txt`; the set is retired, and the next report set gets a new seed.
 
-With the released logs in `private/active-sensing/report-run/` (commands also in `eval/report-run/results.md`):
+With the released logs (commands also in `eval/report-run/results.md`). The scripts write their results into the folder they read, so first copy `release/report-set/report-run/` to a scratch folder and set `O` to it; then compare the new files with the released ones:
 
-- Score with the evidence check, and with the frozen check beside it: `node scripts/score_run.mjs $O --items=$O/items.json`, then the same with `--check=frozen --tag=-frozen` (`O=../../private/active-sensing/report-run`).
+- Score with the evidence check, and with the frozen check beside it: `node scripts/score_run.mjs $O --items=$O/items.json`, then the same with `--check=frozen --tag=-frozen`.
 - Matched random pushes: `node scripts/matched_random.mjs $O --items=$O/items.json`.
 - Hypotheses: `node scripts/hypotheses.mjs $O`; extra analyses and instrument checks: `node scripts/report_extra.mjs $O`.
 - The run itself (needs an API key; resume is the same command): `node scripts/run_report.mjs --keno-go=2026-12-03 --adapter=gemini`.

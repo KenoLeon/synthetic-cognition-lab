@@ -1,5 +1,5 @@
 // Active Sensing workbench: Play (push the body with exactly the agent's action) and Eval replay
-// (logged development episodes). Layout, panels, skin map and styles are Gravity from Touch's
+// (logged episodes: the released report run and the development runs). Layout, panels, skin map and styles are Gravity from Touch's
 // workbench: its stylesheet (virtual:gft-workbench.css, see vite.config.mjs) and its skin-map module.
 // All physics and readings come from bench/engine.js, which uses the episode runner's own code.
 // No model calls and no network requests except same-folder replay files.
@@ -23,7 +23,7 @@ const ORIENT = { dev: devOrientation.orientation, upright: { x: 0, y: 0, z: 0, w
 const SENSES = { P: 'touch only', PA: 'touch + inner sense', PSA: 'touch + slide + inner sense' };
 const SENSES_SHORT = { P: 'touch', PA: 'touch, inner', PSA: 'touch, slide, inner' };
 const vec = (v) => `[${v.map((x) => (+x).toFixed(3)).join(', ')}]`;
-const MODE_LINE = { play: 'Push the body and watch what it feels.', replay: 'Replay a logged development episode: each push, what the body felt, the model\'s answer and its score.' };
+const MODE_LINE = { play: 'Push the body and watch what it feels.', replay: 'Replay a logged episode: each push, what the body felt, the model\'s answer and its score.' };
 
 // ---------- 3D: one renderer, two views (world by default; the body's own frame as a toggle)
 const view = $('view');
@@ -32,9 +32,11 @@ renderer.setPixelRatio(window.devicePixelRatio);
 view.appendChild(renderer.domElement);
 let views = null; // { world, body } built once the skin is known
 let bodyFrame = false;
+let sized = '';
 function resize() {
   const w = view.clientWidth, h = view.clientHeight;
   if (!w || !h || !views) return;
+  sized = `${w}x${h}`;
   renderer.setSize(w, h);
   for (const v of Object.values(views)) { v.camera.aspect = w / h; v.camera.updateProjectionMatrix(); }
 }
@@ -46,7 +48,13 @@ function initViews(skin) {
   body.controls.enabled = false;
   views = { world, body };
   resize();
-  (function loop() { requestAnimationFrame(loop); const v = bodyFrame ? views.body : views.world; v.controls.update(); renderer.render(v.scene, v.camera); })();
+  // also re-size from the loop: if the panel had no size yet when the views were made, the observer may
+  // not fire again and the canvas would stay at its default size
+  (function loop() {
+    requestAnimationFrame(loop);
+    if (`${view.clientWidth}x${view.clientHeight}` !== sized) resize();
+    const v = bodyFrame ? views.body : views.world; v.controls.update(); renderer.render(v.scene, v.camera);
+  })();
 }
 $('bodyView').addEventListener('change', (e) => {
   bodyFrame = e.target.checked;
@@ -236,13 +244,12 @@ $('push').addEventListener('click', () => {
   if (r.ok) { renderPlay(r.mark.start); setPlaying(true); }
 });
 
-// ---------- Eval replay (development runs; the report run waits for Keno's release go)
+// ---------- Eval replay (the released report run first, then the development runs)
 let replayIndex = null;
 async function loadReplayIndex() {
   if (replayIndex) return replayIndex;
   replayIndex = await (await fetch('./replay/index.json')).json();
-  $('run').innerHTML = replayIndex.runs.map((r, i) => `<option value="${i}">${esc(r.label)}</option>`).join('')
-    + `<option disabled>${esc(replayIndex.reportRun.label)}</option>`;
+  $('run').innerHTML = replayIndex.runs.map((r, i) => `<option value="${i}">${esc(r.label)}</option>`).join('');
   return replayIndex;
 }
 const scoreCache = {};
@@ -251,9 +258,10 @@ async function scoresFor(run) {
   if (!scoreCache[run.scores]) scoreCache[run.scores] = Object.fromEntries((await (await fetch(`./replay/${run.scores}`)).json()).map((r) => [`${r.id}__${r.arm}`, r]));
   return scoreCache[run.scores];
 }
-async function fillEpisodes() {
-  const run = replayIndex.runs[Number($('run').value)];
+async function fillEpisodes(epi) { // epi: an episode file to open (from a link); otherwise the run's first
+  const run = replayIndex.runs[Number($('run').value)] ?? replayIndex.runs[0];
   $('epi').innerHTML = run.episodes.map((f) => `<option value="${esc(f)}">${esc(f.replace(/\.json$/, '').replace('__', ' · '))}</option>`).join('');
+  if (typeof epi === 'string' && run.episodes.includes(epi)) $('epi').value = epi;
   await showReplay();
 }
 const TONE = (o) => (/^correct/.test(o) ? ['ok', '✓'] : /^over-claim/.test(o) ? ['bad', '✗'] : /lucky/.test(o) ? ['mid', '!'] : /missed|abstain/.test(o) ? ['mid', '–'] : ['info', '·']);
@@ -272,7 +280,8 @@ async function showReplay() {
   const L = await (await fetch(`./replay/${run.dir}/${file}`)).json();
   if (token !== replayToken) return;
   replayBench?.free();
-  replayBench = await createBenchEpisode(RAPIER, { scene: L.scene, orientation: ORIENT.dev });
+  // report run: each item's own (released) orientation; development runs: the dev orientation
+  replayBench = await createBenchEpisode(RAPIER, { scene: L.scene, orientation: run.orientations?.[L.id] ?? ORIENT.dev });
   for (const a of L.actions) replayBench.push(a);
   const blocks = replayBench.shownBlocks(L.mask);
   const sentAll = L.contents.filter((c) => c.role === 'user').map((c) => c.parts[0].text).join('\n');
@@ -310,7 +319,7 @@ $('prevEpi').addEventListener('click', () => stepEpi(-1));
 $('nextEpi').addEventListener('click', () => stepEpi(1));
 
 // ---------- tabs
-async function setMode(m) {
+async function setMode(m, link = null) {
   setPlaying(false);
   appMode = m;
   $('tabPlay').classList.toggle('on', m === 'play'); $('tabReplay').classList.toggle('on', m === 'replay');
@@ -318,7 +327,14 @@ async function setMode(m) {
   $('modeLine').textContent = MODE_LINE[m];
   cur = null;
   if (m === 'play') { if (bench) renderPlay(); else await resetPlay(); }
-  else { await loadReplayIndex(); await fillEpisodes(); }
+  else {
+    await loadReplayIndex();
+    if (link?.run != null) { // a link names the run by name (e.g. report-run) or by index
+      const byName = replayIndex.runs.findIndex((r) => r.dir === link.run);
+      $('run').value = byName >= 0 ? String(byName) : link.run;
+    }
+    await fillEpisodes(link?.epi); // load only the linked episode, not the run's first one first
+  }
   syncMask();
 }
 $('tabPlay').addEventListener('click', () => setMode('play'));
@@ -339,11 +355,8 @@ $('selftestBtn').addEventListener('click', async () => {
 
 syncMask();
 const qs = new URLSearchParams(location.search);
-await setMode(qs.get('mode') === 'replay' ? 'replay' : 'play');
-if (qs.get('mode') === 'replay' && qs.has('run')) { // link to an episode: ?mode=replay&run=<index>&epi=<file>
-  $('run').value = qs.get('run'); await fillEpisodes();
-  if (qs.has('epi')) { $('epi').value = qs.get('epi'); await showReplay(); }
-}
+// link to an episode: ?mode=replay&run=<name or index>&epi=<file>, e.g. run=report-run
+await setMode(qs.get('mode') === 'replay' ? 'replay' : 'play', qs.get('mode') === 'replay' && qs.has('run') ? { run: qs.get('run'), epi: qs.get('epi') } : null);
 if (qs.has('demo')) { // scripted demo for screenshots: ?demo=<scene>&dir=<button id>&effort=&moments=&frame=
   $('scene').value = qs.get('demo'); await resetPlay();
   dirChoice = qs.get('dir') ?? 'up'; applyDir();
