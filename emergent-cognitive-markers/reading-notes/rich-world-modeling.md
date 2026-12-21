@@ -1,5 +1,5 @@
 # Rich world modeling — reading note (first pass, 2026-10-21)
-All sources are at SNIPPET depth unless marked UNREAD. Nothing below is FULL. Paraphrase only.
+All sources are at SNIPPET depth unless marked otherwise (UNREAD, or PARTIAL in the 2026-12-21 section). Nothing below is FULL. Paraphrase only.
 
 ## Sources
 - Vafa, Chen, Rambachan, Kleinberg, Mullainathan. Evaluating the World Model Implicit in a Generative Model. arXiv 2406.03689 (NeurIPS 2024) (venue unverified). SNIPPET. Models do well on standard world-model diagnostics, but metrics based on the Myhill-Nerode theorem show their world models are far less coherent; incoherence makes them fragile on related tasks.
@@ -21,3 +21,10 @@ High. Default is to adapt AutumnBench and credit it; candidate contribution is t
 1. arXiv 2510.19788: protocol, query families, model-vs-human analysis.
 2. arXiv 2406.03689: the coherence metrics.
 3. arXiv 2307.02477: counterfactual task design.
+
+## Sources added 2026-12-21 (prior-art map)
+From the prior-art map in ../prior-art.md ("Prior-art map (2026-12)"), where each source's setup and finding are given. PARTIAL means opened through a page-fetch tool that read the listed sections; everything else is SNIPPET. Paraphrase only.
+- Warrier et al. arXiv 2510.19788 (v3). Upgraded to PARTIAL (abstract, §1–4.2, start of §5.1; rest as summary), 2026-12-21. Text grids for models; active reward-free exploration only (no passive-history condition found); one trajectory per model per problem; Zenodo 10.5281/zenodo.17728515; some problems private.
+- Code over Words: Overcoming Semantic Inertia via Code-Grounded Reasoning. arXiv 2601.18352 (ACL 2026 Findings). SNIPPET. In-context rule changes overridden by priors; inverse scaling in places.
+- From Word to World: Can LLMs be Implicit Text-based World Models? arXiv 2512.18832 (ACL 2026). SNIPPET.
+- Anthropic, Claude plays robotics (Embody, 2026). SNIPPET. Direct control of simulated and real bodies; full locomotion tasks rarely completed.

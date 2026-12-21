@@ -1,5 +1,5 @@
 # Curiosity — reading note (first pass, 2026-10-21)
-All sources are at SNIPPET depth unless marked UNREAD. Nothing below is FULL. Paraphrase only.
+All sources are at SNIPPET depth unless marked otherwise (UNREAD, or PARTIAL in the 2026-12-21 section). Nothing below is FULL. Paraphrase only.
 
 ## Sources
 - Krishnamurthy, Harris, Foster, Zhang, Slivkins. Can Large Language Models Explore In-Context? arXiv 2403.15371 (NeurIPS 2024). SNIPPET. In multi-armed bandits, models did not explore robustly without substantial interventions; only GPT-4 with chain-of-thought and an externally summarized history succeeded. Exploration here serves reward.
@@ -23,3 +23,10 @@ Medium. Candidate contribution: unprompted, uncertainty-directed information see
 1. arXiv 2601.22474 (closest to the latent-learning design; currently UNREAD).
 2. arXiv 2510.20635: behavioral proxies.
 3. arXiv 2403.15371: prompt configurations.
+
+## Sources added 2026-12-21 (prior-art map)
+From the prior-art map in ../prior-art.md ("Prior-art map (2026-12)"), where each source's setup and finding are given. PARTIAL means opened through a page-fetch tool that read the listed sections; everything else is SNIPPET. Paraphrase only.
+- Wang et al. arXiv 2510.20635. Upgraded to PARTIAL (abstract, §1–5, Limitations, App. A.1–A.6), 2026-12-21. The peek costs part of a bonus (not free); about 70–80% peek on wrong words vs about 38% for humans; take-up not split by the model's own correctness; no code link.
+- Pan, Xie, Wilson. Large Language Models Think Too Fast To Explore Effectively. arXiv 2501.18009 (NeurIPS 2025). SNIPPET. Little Alchemy 2.
+- Sampling Is Not Curiosity (NeurIPS 2026 poster). SNIPPET.
+- Xiong et al. arXiv 2601.22474. Now SNIPPET (was UNREAD): a training method (unrewarded phase before reward), not a behavioral curiosity test; drop it from the FULL-reading list's top spot.

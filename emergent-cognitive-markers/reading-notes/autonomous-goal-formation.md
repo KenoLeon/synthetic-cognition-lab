@@ -1,5 +1,5 @@
 # Autonomous goal formation — reading note (first pass, 2026-10-21)
-All sources are at SNIPPET depth unless marked UNREAD. Nothing below is FULL. Paraphrase only.
+All sources are at SNIPPET depth unless marked otherwise (UNREAD, or PARTIAL in the 2026-12-21 section). Nothing below is FULL. Paraphrase only.
 
 ## Sources
 - Arike, Donoway, Bartsch, Hobbhahn. Evaluating Goal Drift in Language Model Agents. arXiv 2505.02709 (AIES 2025) (venue unverified). SNIPPET. Agents given a system-prompt goal and then competing objectives; the best agent kept near-perfect adherence beyond 100,000 tokens, but all drifted somewhat; drift correlated with pattern-matching deeper into the context; stated-goal drift matched behavioral drift. Code: github.com/RaunoArike/goal-drift-evals.
@@ -22,3 +22,8 @@ Medium. Goal drift covers assigned goals; left-alone studies are exploratory. Ca
 1. arXiv 2509.21224: setup, prompts, behavioral groups.
 2. arXiv 2505.02709: drift metric and pattern-matching ablation.
 3. Optional: arXiv 2305.12487 for the autotelic framing.
+
+## Sources added 2026-12-21 (prior-art map)
+From the prior-art map in ../prior-art.md ("Prior-art map (2026-12)"), where each source's setup and finding are given. PARTIAL means opened through a page-fetch tool that read the listed sections; everything else is SNIPPET. Paraphrase only.
+- Szeider. arXiv 2509.21224. Upgraded to PARTIAL (abstract, §1–5; §6–7 as summary), 2026-12-21. Six models, 18 runs × 10 cycles, autonomy-inviting prompt, memory and message tools only; three patterns (production, self-inquiry, philosophising); qualitative grouping; no framing control or random baseline; no code link.
+- Molinaro, August, Perszyk, Collins. Language Model Goal Selection Differs from Humans' in a Self-Directed Learning Task. arXiv 2603.03295 (2026). SNIPPET.
