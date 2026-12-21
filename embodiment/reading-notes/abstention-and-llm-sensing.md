@@ -1,6 +1,6 @@
 # Embodiment — reading note: abstention, and language models reading sensors
 
-2026-10-23, updated 2026-10-25 (twice), for the Gravity from Touch report (README.md, Lessons, lesson 3: re-check prior art before each report).
+2026-10-23, updated 2026-10-25 (twice), for the Gravity from Touch report (LAB.md, Lessons, lesson 3: re-check prior art before each report).
 
 **Method and depth.** 2026-10-23: two web searches located candidates (search results are SNIPPET depth); for the works found, the abstract was read directly from the arXiv API (**ABSTRACT**). 2026-10-25: one fresh search (embodied and sensing abstention, over-claiming, unanswerable-question benchmarks, 2026); new candidates' abstracts read from the arXiv API (**ABSTRACT**); AbstentionBench, then RoboAbstention, read to **PARTIAL** from the arXiv HTML full text (sections named in their rows). Nothing is quoted except from the PARTIAL source, with its section named. Verdict criterion, fixed before reading: a work "overlaps" if it scores both accuracy and restraint of a language model on sensor readings whose answerability is fixed by physics; it is "related" if it covers part of that.
 
@@ -35,4 +35,4 @@ Possibly new, on this evidence (two PARTIAL reads and abstracts): the combinatio
 
 Labels for the report's findings: over-claiming = adaptation (AbstentionBench; RoboAbstention, whose missing-capability category is the nearest analogue); direction accuracy = adaptation (Penetrative AI, HARGPT); instruction does not stop over-claiming = consistent with AbstentionBench §4.4 and RoboAbstention §4.4 (we have no no-instruction condition, so not a replication); H3 thinking association = adaptation of AbstentionBench §4.3 and RoboAbstention §4.2, weaker (observational, vanishes with the item fixed); H2, the failed replication and the spread study = bench checks, new for this bench only; all direction misses one error type = new (exploratory).
 
-Open: re-search right before deposit if more than a few weeks pass (field velocity, README.md lesson 3).
+Open: re-search right before deposit if more than a few weeks pass (field velocity, LAB.md lesson 3).

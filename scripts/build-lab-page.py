@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-"""Build the public lab page from the README files and the root README's experiment tables.
+"""Build the public lab page from LAB.md, the track READMEs and LAB.md's experiment tables.
 
 Run from the repo root:  python scripts/build-lab-page.py
 Output: dist/lab/index.html (git-ignored). Standard library only; no scripts in the output.
 Also rewrites each track README's experiments list (between <!-- experiments: ... --> and
 <!-- /experiments -->) from the same rows, so GitHub readers see what the lab page shows.
 Publish gate:            python scripts/build-lab-page.py --check
-  exits 1 and lists every TODO-KENO, every visible '—' Public line, every stale README
+  exits 1 and lists every TODO-KENO (README.md, LAB.md, track READMEs), every visible '—' Public line, every stale README
   experiments list and every broken internal link (scripts/check-links.py); writes nothing.
   Before a deploy, also run:  python scripts/check-links.py --external
 
 Page order: lab intro -> Embodiment -> Emergent Cognitive Markers -> Earlier work -> Contact.
-The root README.md is the lab file: the intro is its "## What the lab is for" section, followed by
+LAB.md is the lab file (README.md is the front page and does not reach the lab page): the intro is its "## What the lab is for" section, followed by
 the "**Introduction:**" line of "## Start here" (the lab's introduction post; swap it there); Earlier
 work is the "### Earlier related work" subsection of "## Where things stand", Contact is "## Contact";
 nothing else in it reaches the page. Links relative to a repo file are rewritten to that file on GitHub.
-Experiment cards come from README.md "### Live" and "### Coming up" and use only the
+Experiment cards come from LAB.md "### Live" and "### Coming up" and use only the
 Experiment, Track, Stage, Public line and (optional) Links columns (Experiment and Track may be
 Markdown links; Track is matched as plain text); the card text is the Public line
 followed by the Links. A heading with no table has no cards. Public line "hidden" -> card skipped;
@@ -30,7 +30,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "dist" / "lab" / "index.html"
 TRACKS = [("Embodiment", "embodiment"), ("Emergent Cognitive Markers", "emergent-cognitive-markers")]
-LAB_FILE = "README.md"
+LAB_FILE = "LAB.md"
+PAGE_TITLE = "Synthetic Cognition Lab"  # set here: LAB.md's own heading is "How the lab runs"
 CARD_TABLES = ["### Live", "### Coming up"]
 CARD_COLUMNS = ["Experiment", "Track", "Stage", "Public line"]  # required columns
 OPTIONAL_COLUMNS = ["Links"]  # appended to the Public line on cards and in track READMEs
@@ -258,9 +259,10 @@ def track_section(name, folder, rows):
 
 def page_parts(lab):
     """(title, intro, earlier work, contact) Markdown from the lab file; exits if one is missing.
+    The title is PAGE_TITLE, not the lab file's heading.
     The intro ends with the "**Introduction:**" line from "## Start here"."""
     pre, root = sections(lab)
-    title = re.search(r"^# +(.+)$", pre, flags=re.M).group(1).strip()
+    title = PAGE_TITLE
     for needed in ("Start here", "What the lab is for", "Where things stand", "Contact"):
         if needed not in root:
             sys.exit(f"{LAB_FILE}: missing section '## {needed}'")
@@ -312,7 +314,7 @@ def build():
     print(f"wrote {OUT.relative_to(ROOT)}: {shown} experiment card(s), {len(rows) - shown} hidden")
 
 
-CONTENT_FILES = ["README.md", *[f"{folder}/README.md" for _, folder in TRACKS]]
+CONTENT_FILES = ["README.md", LAB_FILE, *[f"{folder}/README.md" for _, folder in TRACKS]]
 
 
 def check():
