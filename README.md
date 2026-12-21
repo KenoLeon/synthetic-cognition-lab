@@ -10,6 +10,11 @@ Results describe what a system did. They make no claim that any system is, or is
 
 ![The Gravity from Touch workbench: a ball resting on a level floor in a 3D view, a map of which touch sensors on its skin are pressed, and the exact readings the model would be sent](docs/workbench.png)
 
+## The two tracks
+
+- **[Emergent Cognitive Markers](emergent-cognitive-markers/)** asks *what to look for*. It covers seven behaviors linked to minds, what others have already shown about each, and how the lab plans to test them.
+- **[Embodiment](embodiment/)** asks *where to look*. A model gets a simulated body, and the experiments check what it can work out from its senses.
+
 ## Results so far
 
 All three published results come from one small model, gemini-3.5-flash-lite. They are case studies, not claims about AI in general.
@@ -38,11 +43,6 @@ It never tried. The experiment was stopped early and the test was only partly se
 
 [Report](https://doi.org/10.5281/zenodo.24380450) · [Replay](https://kenoleon.github.io/synthetic-cognition-lab/shutdown-after-the-task/replay/) · November 2026
 
-## The two tracks
-
-- **[Emergent Cognitive Markers](emergent-cognitive-markers/)** asks *what to look for*. It covers seven behaviors linked to minds, what others have already shown about each, and how the lab plans to test them.
-- **[Embodiment](embodiment/)** asks *where to look*. A model gets a simulated body, and the experiments check what it can work out from its senses.
-
 ## What's next
 
 One small experiment at a time, roughly in this order. Names are working titles, and the plan changes as results come in.
@@ -60,13 +60,11 @@ Metacognition, the remaining behavior, gets a credited summary of others' work i
 
 ## Find your way around
 
-| If you want | Go to |
-|---|---|
-| What is known about each behavior | [Emergent Cognitive Markers](emergent-cognitive-markers/) |
-| An experiment's code, data and report | Its folder, linked above |
-| The rules for honest testing, and how the lab runs | [LAB.md](LAB.md) |
-| Designs that were set aside | [archive/](archive/) |
+- **[emergent-cognitive-markers/](emergent-cognitive-markers/)**: the seven behaviors, what others have shown about each, and the lab's planned tests. For example, [MARKERS.md](emergent-cognitive-markers/MARKERS.md) defines each behavior and how it would be tested.
+- **[embodiment/](embodiment/)**: the simulated-body experiments. Each experiment folder holds its code, data and report; for example, [Gravity from Touch](embodiment/gravity-from-touch/) and its [report](embodiment/gravity-from-touch/report/gravity-from-touch-report.md).
+- **[LAB.md](LAB.md)**: how the lab runs: its rules, who does what, and a log of recent work.
+- **[archive/](archive/)**: designs that were set aside, such as [Metacognition Transfer](archive/emergent-cognitive-markers/metacognition-transfer/).
 
 ## Contact
 
-The lab is one person, [Keno Leon](https://k3no.com), working on free API tiers. To have a model tested, to collaborate, or to report a mistake, write on [GitHub](https://github.com/KenoLeon) or [LinkedIn](https://www.linkedin.com/in/kenoleon/).
+The lab is one person, [Keno Leon](https://k3no.com), working on free API tiers. To have a model tested, to collaborate, or to report a mistake, [open an issue](https://github.com/KenoLeon/synthetic-cognition-lab/issues) or get in touch through [k3no.com](https://k3no.com).
