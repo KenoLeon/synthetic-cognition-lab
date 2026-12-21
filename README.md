@@ -8,6 +8,8 @@ Results describe what a system did. They make no claim that any system is, or is
 
 **[Lab page](https://kenoleon.github.io/synthetic-cognition-lab/)** · **[Try the workbench](https://kenoleon.github.io/synthetic-cognition-lab/gravity-from-touch/)** · **[Why this lab exists](https://medium.com/@k3no/testing-for-artificial-consciousness-674963545dd3)**
 
+![The Gravity from Touch workbench: a ball resting on a level floor in a 3D view, a map of which touch sensors on its skin are pressed, and the exact readings the model would be sent](docs/workbench.png)
+
 ## Results so far
 
 All three published results come from one small model, gemini-3.5-flash-lite. They are case studies, not claims about AI in general.

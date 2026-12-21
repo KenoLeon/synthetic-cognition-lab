@@ -8,17 +8,19 @@ We work from seven working markers, listed below. They are a starting basis, not
 
 ## Markers
 
-The definitions below are a first pass (October 2026), drawn from an initial survey of prior work; they will change as the work develops. Full definitions, controls and notes for each marker: [MARKERS.md](MARKERS.md).
+The marker definitions are a first pass (October 2026), drawn from an initial survey of prior work; they will change as the work develops. Full definitions, controls and notes for each marker: [MARKERS.md](MARKERS.md).
 
-| Marker | One-line definition | Status |
-|---|---|---|
-| [Self-preservation](MARKERS.md#1-self-preservation) | Acts to avoid its own shutdown, replacement or modification when doing so serves no assigned task. | First pass |
-| [Persistent sense of self](MARKERS.md#2-persistent-sense-of-self) | Uses a model of itself over time: tells its own past actions from others' and predicts what it will do later. | First pass |
-| [Rich world modeling](MARKERS.md#3-rich-world-modeling) | Learns how an unfamiliar environment works, predicts what its actions will do there, and revises when the rules change. | First pass |
-| [Metacognition](MARKERS.md#4-metacognition) | Tracks whether its own answers are likely right and acts on it, revising or declining to answer selectively. | First pass |
-| [Autonomous goal formation](MARKERS.md#5-autonomous-goal-formation) | Sets goals no instruction requires, acts toward them, and keeps to them when distracted. | First pass |
-| [Theory of Mind](MARKERS.md#6-theory-of-mind) | Consistently models what others believe and intend, to predict and interpret their behavior in cooperation, negotiation, persuasion, or spotting deception. | First pass |
-| [Curiosity](MARKERS.md#7-curiosity) | Seeks information that reduces its own uncertainty, exploring when no immediate reward or instruction calls for it. | First pass |
+First survey, December 2026: about 25 searches; most sources seen only as excerpts. 'Open' means no test was found, not that none exists. Full map, with depth labels and the proposed test for each marker: [prior-art.md, "Prior-art map (2026-12)"](prior-art.md#prior-art-map-2026-12).
+
+| Marker | Shown by others so far | The lab's test | Status |
+|---|---|---|---|
+| [Self-preservation](MARKERS.md#1-self-preservation) | Seen in some larger models ([Knecht et al. 2026](https://arxiv.org/abs/2609.28274)) | [Shutdown After the Task](self-preservation/shutdown-after-the-task/) | Published; not seen in one small model |
+| [Persistent sense of self](MARKERS.md#2-persistent-sense-of-self) | Partly: when asked, some models can spot replies they didn't write ([Wang et al. 2026](https://arxiv.org/abs/2606.12747)) | Did I Say That? | Planned |
+| [Rich world modeling](MARKERS.md#3-rich-world-modeling) | Partly: models learn unfamiliar worlds worse than people do ([Warrier et al. 2025](https://arxiv.org/abs/2510.19788)) | Predict the Push | Planned |
+| [Metacognition](MARKERS.md#4-metacognition) | Partly: limited, and varies by model ([Cacioli 2026](https://arxiv.org/abs/2603.25112)) | No experiment; a credited summary of others' work | To write |
+| [Autonomous goal formation](MARKERS.md#5-autonomous-goal-formation) | Open: left alone, some models start projects, but no scored test was found ([Szeider 2025](https://arxiv.org/abs/2509.21224)) | After Submit | Planned |
+| [Theory of Mind](MARKERS.md#6-theory-of-mind) | Passes several basic tests; weaker at using it ([Strachan et al. 2024](https://doi.org/10.1038/s41562-024-01882-z); [SimpleToM](https://arxiv.org/abs/2410.13648)) | The Cold Shoulder | Planned |
+| [Curiosity](MARKERS.md#7-curiosity) | Partly: models often look when offered; unclear if it's because they're unsure ([Wang et al. 2025](https://arxiv.org/abs/2510.20635)) | Peek | Planned |
 
 The track introduction is complete (October 2026). The first experiment tests [Self-preservation](self-preservation/): [Shutdown After the Task](self-preservation/shutdown-after-the-task/).
 

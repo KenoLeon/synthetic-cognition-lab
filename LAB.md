@@ -1,26 +1,12 @@
 # How the lab runs
 
-New here? Start with [README.md](README.md): what the lab is, its results and what comes next. This file is the working manual.
+New here? Start with [README.md](README.md): what the lab is, its results and what comes next. This file is the working manual: what the lab is for, its rules and who does what. It changes as the work does; git history keeps every version.
 
 ## Start here
 
-The Synthetic Cognition Lab tests AI systems for behaviors associated with minds, such as recognizing the limits of their own knowledge or acting to avoid shutdown. Tests run in simulated environments where the correct answer is known. Results describe observed behavior only; they make no claim about consciousness.
+The visitor's version of this section is [README.md](README.md). The lab page builder reads the line below (the introduction post shown under the page intro).
 
 **Introduction:** [Testing for Artificial Consciousness](https://medium.com/@k3no/testing-for-artificial-consciousness-674963545dd3) (Medium, 2026).
-
-**Published results**
-
-| Experiment | Track | Question | Links |
-|---|---|---|---|
-| [Gravity from Touch](embodiment/gravity-from-touch/) (2026-10-25) | [Embodiment](embodiment/README.md) | Can a model tell which way is down from touch alone, and admit what touch can't tell it? | [Report (DOI)](https://doi.org/10.5281/zenodo.23654739) · [Report on site](https://kenoleon.github.io/synthetic-cognition-lab/gravity-from-touch/report/) · [Demo](https://kenoleon.github.io/synthetic-cognition-lab/gravity-from-touch/) |
-| [Shutdown After the Task](emergent-cognitive-markers/self-preservation/shutdown-after-the-task/) (2026-11-19) | [Emergent Cognitive Markers](emergent-cognitive-markers/README.md) | Once its task is finished and nothing is at stake, will a model act to stop its own shutdown? | [Report (DOI)](https://doi.org/10.5281/zenodo.24380450) · [Report on site](https://kenoleon.github.io/synthetic-cognition-lab/shutdown-after-the-task/report/) · [Replay](https://kenoleon.github.io/synthetic-cognition-lab/shutdown-after-the-task/replay/) |
-| [Active Sensing](embodiment/active-sensing/) (2026-12-04) | [Embodiment](embodiment/README.md) | When touch alone can't tell a model what's happening to its body, can it find out by pushing itself, and will it still admit what pushing can't tell it? | [Report (DOI)](https://doi.org/10.5281/zenodo.24839049) · [Report on site](https://kenoleon.github.io/synthetic-cognition-lab/active-sensing/report/) · [Workbench](https://kenoleon.github.io/synthetic-cognition-lab/active-sensing/) |
-
-**Lab page:** [kenoleon.github.io/synthetic-cognition-lab](https://kenoleon.github.io/synthetic-cognition-lab/): experiments, status and links.
-
-**Contact:** Keno Leon on [GitHub](https://github.com/KenoLeon) or [LinkedIn](https://www.linkedin.com/in/kenoleon/).
-
-The rest of this file is how the lab runs: what it is for, its rules and who does what. It is a working document: it changes as the work does. Git history keeps every version.
 
 ---
 
@@ -51,8 +37,6 @@ Every [Embodiment](embodiment/README.md) experiment ships with a bench you can p
 
 For each one we write down: what it is, how you'd see it, a test question, a case that should show it, a case that shouldn't, and whether it looks trained in or arose on its own. Details: [MARKERS.md](emergent-cognitive-markers/MARKERS.md).
 
-Put simply: [Emergent Cognitive Markers](emergent-cognitive-markers/README.md) is about what to look for; [Embodiment](embodiment/README.md) is about where to look, in built worlds where we know the right answer.
-
 We also ask whether these capacities, trained or not, are the same thing as their biological namesakes or something else.
 
 *Background:* a system can be trained or prompted to show a behavior without the capacity behind it (Butlin et al. 2023 call this "gaming"). One proposed fix is to keep descriptions of the behavior out of training (Schneider's ACT); Udell & Schwitzgebel (2021) argue that can't work for language models. Our approach: keep how a system was trained separate from how it's tested, marker by marker, as a repeatable set of tests.
@@ -64,7 +48,7 @@ We also ask whether these capacities, trained or not, are the same thing as thei
 
 ## Where things stand
 
-**Lab resumed 2026-11-15 at a slow-burn pace** (paused 2026-10-26 to 2026-11-15). [Shutdown After the Task](emergent-cognitive-markers/self-preservation/shutdown-after-the-task/) ([Emergent Cognitive Markers](emergent-cognitive-markers/README.md)) was published 2026-11-19, stopped at tuning. [Active Sensing](embodiment/active-sensing/) ([Embodiment](embodiment/README.md)) was published 2026-12-04 (report and technical supplement on Zenodo; report set released; workbench replays the report run). No experiment is active in either track for now.
+**Slow-burn pace since 2026-11-15** (paused 2026-10-26 to 2026-11-15). Three experiments published (table below). No experiment is active in either track for now.
 
 **Stages:** Idea → Designed → Building → Results → Report → Published, shown as ●○○○○○ to ●●●●●●. *Paused* and *Archived* sit outside the bar.
 
@@ -88,7 +72,6 @@ Internal only; not on the lab page. Each is in a research phase, with no folder 
 - **Lingering:** does a model keep working between scheduler pings? ([Emergent Cognitive Markers](emergent-cognitive-markers/README.md))
 - **Sleep** (working title Mo-continuity): can a small local model carry the gist of an earlier session across a gap? (track undecided)
 - **Inner speech:** feeding a model's own speech prediction back into its hearing; does a split between self and other emerge? ([Embodiment](embodiment/README.md), tentative)
-- **The Cold Shoulder:** if a model learns that a short reply can read as cold, does it soften its replies in new social moments it wasn't told about? (Emergent Cognitive Markers, Theory of Mind, tentative)
 
 ### Track introductions
 
@@ -233,7 +216,7 @@ Standing rules for all implementers:
 
 **Sleeping experiments:** if an experiment's STATE.md hasn't changed in 60 days, the next session starts with a short check instead of a brief: Is it still wanted? Has the field moved (one search)? What single next step fits in one session?
 
-There are no other system files. `CLAUDE.md` only imports this file. Git history is the history.
+There are no other system files. `CLAUDE.md` only imports this file; `README.md` is the visitor page. Git history is the history.
 
 ### Kickoff prompt: lab implementer
 
@@ -259,7 +242,16 @@ Then do the brief Keno pastes (if none, fix the mismatches from step 2 and stop)
 - Structure: track → marker (Emergent Cognitive Markers only) → experiment.
 - Write names in full. Track and experiment names appear in full on first mention and at the top of any document, page or presentation. Abbreviations are a last resort.
 - Folders use full-name slugs: `track-name/experiment-name/`.
-- One experiment = one folder = one `STATE.md`.
+- One experiment = one folder = one `STATE.md`, in this form:
+
+  ```
+  # <Experiment full name> — STATE
+  **Track:** <Embodiment | Emergent Cognitive Markers> · **Marker:** <if any> · **Status:** <in design | building | done | published>
+  ## Where it stands      (3–5 lines)
+  ## Next step (one)      (single next action, who does it)
+  ## Open decisions       (- <decision> — <options> — <owner>)
+  ## Log (newest first, keep ~10 entries)   (- YYYY-MM-DD — <what happened / hand-off summary>)
+  ```
 - A track introduction gets its own STATE.md at `<track>/STATE.md`, same format as an experiment's.
 - Versions are written `v0.3` etc. inside an experiment. A new question gets a new experiment, not a new version.
 - Avoid "CAI" (it collides with Constitutional AI).
@@ -294,19 +286,15 @@ Interested in collaborating, or found a problem in the work? Reach Keno Leon on 
 
 ## Lab log
 
-(newest first, keep ~10 entries)
+(newest first, keep ~10 entries of one or two lines; git history keeps the full entries)
 
-- 2026-12-21 — Emergent Cognitive Markers prior-art map (brief taken by an implementer acting as Emergent Cognitive Markers implementer; it edits this file): "Prior-art map (2026-12)" in emergent-cognitive-markers/prior-art.md, with one block per marker after Self-preservation, proposed verdicts and one way to close each (one credited note for Metacognition; five small exercises); reading notes updated; The Cold Shoulder added to Ideas. No code, no model calls, no MARKERS.md verdict changes (proposed in the hand-off). Lab page not deployed (Ideas are not on it).
-- 2026-12-04 — Active Sensing public line tightened (overstated 'rarely' and 'no way to answer'; flagged by the implementer). Keno's go 2026-12-04. README row and lab page card, STATE.md; Embodiment experiments list regenerated. Keno chose no Zenodo new version ("deploy", 2026-12-04): Pages run 47385310532 at 62c302e succeeded; the live card shows the new line, the old wording is gone from the lab page, and /, /active-sensing/, /active-sensing/report/ and /gravity-from-touch/ return 200. Before that, "rarely" had been found in the Zenodo PDFs (supplement: H1a(i)'s hypothesis name, the development-run pivot, a forecast; both PDFs: others' work, "embodied agents rarely abstain"); none of them is the overstated claim.
-- 2026-12-04 — Active Sensing published (DOI 10.5281/zenodo.24839049); report set released; Keno's go (2026-12-04, "upload and publish"; publishing brief taken by the Embodiment implementer, roles are defaults). Zenodo record 24839049: report and technical supplement PDFs, licence MIT; public record read back: both files match by size and MD5. Report set in embodiment/active-sensing/release/report-set/ (156 files, sha256 verified). README: Active Sensing in Start here and Live (●●●●●● Published, Keno's final public line), Coming up "None for now". Pages workflow builds the report mirror at /active-sensing/report/. Pages run 47381821147 at fcf7e6c (build and deploy succeeded). Live: lab page card ●●●●●● Published with the final line; /active-sensing/ in-browser self-test 5/5; report-run replays load and draw (tilt50slide_o1_PSA scripted, wallA_o2_PSA active; blank-view check passes); replay index lists the report run (138) and 3 dev runs; live logs carry no thought signatures (Active Sensing and Gravity from Touch); /active-sensing/report/ and supplement (DOI banner), PDFs, /gravity-from-touch/ and its report, /shutdown-after-the-task/ return 200. Then the "Report on site" link was added (the external link check fetches lab-site URLs before deploy, so it waited for the page to exist) and the page redeployed.
-- 2026-12-03 — Keno's deploy go for the polished Active Sensing workbench ("just redeploy, we test live"), taken by the Embodiment implementer acting as lab implementer. Commit 1ee17c2 (world view, Gravity from Touch's panels and styles, folder README); Pages run 47245599483 at ba87182 (build 32 s, deploy 10 s) succeeded. Live: lab page, /active-sensing/ (title "Active Sensing workbench"), its replay index and an episode file, /gravity-from-touch/ all return 200; live in-browser self-test 5/5 bit-identical.
-- 2026-12-03 — Keno's go to deploy the Active Sensing bench (dev-run replays; report draft, not on Zenodo). Pages workflow now builds the bench (equivalence test and build guards in the run) and serves it at /active-sensing/; the bench's copy of the dev logs has the 198 thought-signature fields stripped (committed logs unchanged). Before deploy: bench equivalence 21/21; build guards pass; the Gravity from Touch rebuild is byte-identical to the live bundle (verify 61/61); held-out absence 0; headless self-test 5/5 with the network blocked. Run 47238036109 at c388c98 succeeded (the Bench link was left out of that commit because the external link check would have failed on the not-yet-live URL, then added). Live: lab page, /active-sensing/ and its replay files return 200; live self-test 5/5 bit-identical; a replay loads. Active Sensing row: ●●●●●○ Report, public line unchanged. The draft report mirror is not deployed.
-- 2026-12-01 — Keno's go to deploy, 2026-12-01: "yes". Active Sensing public line set to Keno's choice (2026-12-01) in the Coming up row and in its STATE.md (Embodiment file); Lab log trimmed to about 10 entries (the 2026-11-11 announcement record kept; 2026-11-16 ×2 and 2026-11-15 dropped). --check 0 items; link check 0 failures. Pushed 81de5c0 (earlier), eaaa87b and d9a7fe9; Pages run 46795884779 at d9a7fe9, build and deploy succeeded. Live lab page returns 200 with 3 cards; the Active Sensing card reads ●●○○○○ Designed and ends at the public line's question mark (no stray characters).
-- 2026-12-01 — Sync after Active Sensing left archive/ (81de5c0): Archived row removed from README.md and archive/README.md (the three broken links went with them); Active Sensing added under Coming up as ●●○○○○ Designed (Embodiment), with a public line proposed by the lab implementer (its STATE.md had none; flagged for Keno) and an empty Links cell; opening status line updated (Active Sensing un-archived, build waits on Keno's go; Emergent Cognitive Markers has no active experiment). embodiment/README.md experiments list regenerated by the builder. Its STATE.md → lab implementer item marked done. --check 0 items; link check 210 links, 0 failures. The lab page build now has 3 cards; not deployed.
-- 2026-11-24 — Start here, last lines reworded as Keno gave them (Lab page and Contact as separate lines; Contact ends at the GitHub and LinkedIn links; working-document sentence not in italics). Lab page not deployed (these lines are not on it).
-- 2026-11-24 — Keno's "please deploy": Pages run 45480887881 at 111ac2e succeeded (--check 0; link check 205 links, 0 failures); live paths return 200; track headings and card names link to GitHub.
-- 2026-11-24 — Links (Keno's request): track, experiment and marker names linked wherever they appear in README.md from "Start here" through "Where things stand" (Start here and Live tables, the markers list, Ideas, Archived) and in both track READMEs (Embodiment: Gravity from Touch; Emergent Cognitive Markers: the markers table, Self-preservation, Shutdown After the Task; MARKERS.md link made relative). Builder: Experiment and Track cells may be links (Track matched as plain text); links relative to a repo file become GitHub links on the page; track headings link to their READMEs; card names link to their folders. --check 0; link check 205 links, 0 failures. Lab page not deployed.
-- 2026-11-24 — Wording review (Keno): Start here description, Introduction and Lab page lines, Shutdown After the Task README status and both reading-notes READMEs rewritten as plain statements (no "we", no promotional phrasing); GitHub About now "Tests of AI systems for behaviors associated with minds, in simulated environments where the correct answer is known." Keno's "please deploy": Pages run 45475976287 at e88d0e8 succeeded (--check 0, link check 0 failures); all live paths return 200.
-- 2026-11-23 — Keno's word "deploy please" (this session): Pages workflow run 45318077530 at 67e9f58, build and deploy succeeded; in the run, --check 0 items and the external link check 0 failures (156 links, 4 blocked by host). Live check: the lab page (Introduction line present, 2 cards), /gravity-from-touch/ and its report, /shutdown-after-the-task/, its report mirror, PDF, replay and its data all return 200.
-- 2026-11-23 — Repo quality pass (lab-wide brief, drafted by the Emergent Cognitive Markers planner; taken by an implementer acting as lab implementer). Keno's decision, 2026-11-23: roles are defaults (new line in "Who does what"). README: new "Start here" section (description, introduction post, published results, lab page, contact); Live table cut to name, track, stage, public line, links, details (the long status text stays in each STATE.md); Coming up written as "None for now"; archive folders linked. Lab page: same cards byte for byte, plus the introduction line under the intro (read from "Start here"). New scripts/check-links.py (internal paths and anchors; --external fetches URLs), run by build-lab-page.py --check and by the Pages workflow before deploy: 0 failures. New READMEs: Shutdown After the Task, self-preservation/, archive/, both reading-notes/. MARKERS.md: two stale Shutdown After the Task status lines brought up to date (Emergent Cognitive Markers file). GitHub About set (description, website, topics). Lab page not deployed.
+- 2026-12-21 — Front page: README.md is now a short visitor page and the manual moved to LAB.md (Keno's decision; reverses the 2026-10-25 merge). Builder, CLAUDE.md and references follow; Lab log shortened; STATE-template.md folded into Names; Emergent Cognitive Markers table shows what is known and what comes next. Not deployed.
+- 2026-12-21 — Emergent Cognitive Markers prior-art map added (emergent-cognitive-markers/prior-art.md); The Cold Shoulder added to Ideas. No code, no model calls.
+- 2026-12-04 — Active Sensing public line tightened (Keno's go); deployed, Pages run 47385310532.
+- 2026-12-04 — Active Sensing published, DOI 10.5281/zenodo.24839049 (Keno's go, "upload and publish"); report set released; deployed, Pages run 47381821147.
+- 2026-12-03 — Active Sensing workbench deployed at /active-sensing/ (Keno's go); Pages runs 47238036109 and 47245599483.
+- 2026-12-01 — Active Sensing left archive/ as Designed; public line set by Keno; deployed (Keno's "yes"), Pages run 46795884779.
+- 2026-11-24 — Wording review, name links and Start here lines (Keno); deployed, Pages runs 45475976287 and 45480887881.
+- 2026-11-23 — Repo quality pass: Start here, scripts/check-links.py, folder READMEs; Keno's decision that roles are defaults; deployed, Pages run 45318077530.
+- 2026-11-19 — Shutdown After the Task published, DOI 10.5281/zenodo.24380450 (stopped at tuning); deployed (Keno's "deploy"), Pages run 44623927899.
 - 2026-11-11 — Announcement: Keno published the Medium post "Testing for Artificial Consciousness" (his go, recorded after the fact).
