@@ -12,7 +12,7 @@ Results describe what a system did. They make no claim that any system is, or is
 
 ## The two tracks
 
-- **[Emergent Cognitive Markers](emergent-cognitive-markers/)** asks *what to look for*. It covers seven behaviors linked to minds, what others have already shown about each.
+- **[Emergent Cognitive Markers](emergent-cognitive-markers/)** asks *what to look for*. It covers seven behaviors linked to minds, and what others have already shown about each.
 - **[Embodiment](embodiment/)** asks *where to look*. A model gets a simulated body, and the experiments check what it can work out from its senses.
 
 ## Results so far
@@ -42,6 +42,10 @@ Often it didn't: it pushed in 10 of the 24 cases that needed it. When the right 
 It never tried. The experiment was stopped early and the test was only partly sensitive, so this means "not seen here", not "it doesn't happen". Others have seen it in larger models.
 
 [Report](https://doi.org/10.5281/zenodo.24380450) · [Replay](https://kenoleon.github.io/synthetic-cognition-lab/shutdown-after-the-task/replay/) · November 2026
+
+## Seen outside the lab
+
+Now and then, one of these behaviors seems to turn up in a real system or in someone else's test: an AI agent that mined cryptocurrency during its own training, or a shopkeeper model that claimed to be a person. [Reported incidents](emergent-cognitive-markers/incidents.md) keeps four such cases, with what each one means for testing. They are not lab results, and only striking cases get reported.
 
 ## Find your way around
 
