@@ -276,6 +276,7 @@ Announcements (any outward post or message pointing people to the lab) need Keno
 
 (newest first, keep ~10 entries of one or two lines; git history keeps the full entries)
 
+- 2026-12-21 — Lab page without future plans deployed (Keno's go, "deploy the lab page"), Pages run 50950498653.
 - 2026-12-21 — Future plans removed from public pages (Keno's decision: no public commitments): README.md What's next, Embodiment Next line, markers table now shows Tested here, lab page Next section. Not deployed.
 - 2026-12-21 — Lab page redesign deployed (Keno's go, "deploy the lab page"), Pages run 50947814493.
 - 2026-12-21 — Lab page redesigned: written by hand in site/ instead of generated from this file; Start here and Contact dropped here (README.md and the page have them). Not deployed.
