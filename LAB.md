@@ -61,7 +61,7 @@ None for now.
 ### Ideas (not started)
 
 Internal only; not on the lab page. Each is in a research phase, with no folder yet.
-- The planned experiments and their order are in [README.md](README.md#whats-next), "What's next".
+- Ideas for testing each marker are in [emergent-cognitive-markers/prior-art.md](emergent-cognitive-markers/prior-art.md). None is committed.
 - **Lingering:** does a model keep working between scheduler pings? ([Emergent Cognitive Markers](emergent-cognitive-markers/README.md))
 - **Sleep** (working title Mo-continuity): can a small local model carry the gist of an earlier session across a gap? (track undecided)
 - **Inner speech:** feeding a model's own speech prediction back into its hearing; does a split between self and other emerge? ([Embodiment](embodiment/README.md), tentative)
@@ -268,12 +268,15 @@ Every experiment ends with:
 
 The lab page is written by hand in `site/` (`index.html`, `style.css`, images and fonts); `scripts/build-lab-page.py` copies it and checks that every Live experiment and its site links are on it. When an experiment is published, add its card and its Directory links there, and update README.md. In the table above, a "hidden" public line keeps a row off the track READMEs and the page check.
 
+Public pages (the lab page, README.md, track and experiment READMEs) don't announce future experiments; an experiment appears there once it is published.
+
 Announcements (any outward post or message pointing people to the lab) need Keno's explicit go, recorded in the Lab log.
 
 ## Lab log
 
 (newest first, keep ~10 entries of one or two lines; git history keeps the full entries)
 
+- 2026-12-21 — Future plans removed from public pages (Keno's decision: no public commitments): README.md What's next, Embodiment Next line, markers table now shows Tested here, lab page Next section. Not deployed.
 - 2026-12-21 — Lab page redesign deployed (Keno's go, "deploy the lab page"), Pages run 50947814493.
 - 2026-12-21 — Lab page redesigned: written by hand in site/ instead of generated from this file; Start here and Contact dropped here (README.md and the page have them). Not deployed.
 - 2026-12-21 — Experiment folders reorganized: short README (question, answer, links), short STATE.md, full logs moved whole to HISTORY.md, technical guides to WORKBENCH.md (Gravity from Touch, Active Sensing); track READMEs rewritten; rule citations point to LAB.md. No results changed. Not deployed.

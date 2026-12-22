@@ -15,8 +15,6 @@ Play with the simulated body, or replay what the model was told and how it answe
 - **[Active Sensing](active-sensing/)** · ●●●●●● Published — A model controlling a simulated ball often didn't push itself to find out what it couldn't feel, got no better even when the right pushes were made for it, and kept answering questions its readings couldn't settle. [Report (DOI)](https://doi.org/10.5281/zenodo.24839049) · [Report on site](https://kenoleon.github.io/synthetic-cognition-lab/active-sensing/report/) · [Workbench](https://kenoleon.github.io/synthetic-cognition-lab/active-sensing/)
 <!-- /experiments -->
 
-**Next:** Reach the Spot (working title). Can a model steer a simulated body to a goal, and say so when it can't be reached?
-
 ## In this folder
 
 - [gravity-from-touch/](gravity-from-touch/) and [active-sensing/](active-sensing/): one folder per experiment, with its report, data and code.

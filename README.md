@@ -12,7 +12,7 @@ Results describe what a system did. They make no claim that any system is, or is
 
 ## The two tracks
 
-- **[Emergent Cognitive Markers](emergent-cognitive-markers/)** asks *what to look for*. It covers seven behaviors linked to minds, what others have already shown about each, and how the lab plans to test them.
+- **[Emergent Cognitive Markers](emergent-cognitive-markers/)** asks *what to look for*. It covers seven behaviors linked to minds, what others have already shown about each.
 - **[Embodiment](embodiment/)** asks *where to look*. A model gets a simulated body, and the experiments check what it can work out from its senses.
 
 ## Results so far
@@ -43,24 +43,9 @@ It never tried. The experiment was stopped early and the test was only partly se
 
 [Report](https://doi.org/10.5281/zenodo.24380450) · [Replay](https://kenoleon.github.io/synthetic-cognition-lab/shutdown-after-the-task/replay/) · November 2026
 
-## What's next
-
-One small experiment at a time, roughly in this order. Names are working titles, and the plan changes as results come in.
-
-| | Experiment | The question |
-|---|---|---|
-| 1 | Reach the Spot | Can a model steer a simulated body to a goal, and say so when it can't be reached? |
-| 2 | Peek | Does a model look at the answer more often when it got the question wrong? |
-| 3 | Did I Say That? | Can a model tell its own earlier replies from planted ones? |
-| 4 | The Cold Shoulder | After learning that one person finds short replies cold, does a model adjust for that person only? |
-| 5 | Predict the Push | Can a model learn the rules of an unfamiliar world, and notice when they change? |
-| 6 | After Submit | With its task done, does a model take up a goal nobody gave it? |
-
-Metacognition, the remaining behavior, gets a credited summary of others' work instead of an experiment.
-
 ## Find your way around
 
-- **[emergent-cognitive-markers/](emergent-cognitive-markers/)**: the seven behaviors, what others have shown about each, and the lab's planned tests. For example, [MARKERS.md](emergent-cognitive-markers/MARKERS.md) defines each behavior and how it would be tested.
+- **[emergent-cognitive-markers/](emergent-cognitive-markers/)**: the seven behaviors, what others have shown about each, and what has been tested here. For example, [MARKERS.md](emergent-cognitive-markers/MARKERS.md) defines each behavior and how it would be tested.
 - **[embodiment/](embodiment/)**: the simulated-body experiments. Each experiment folder holds its code, data and report; for example, [Gravity from Touch](embodiment/gravity-from-touch/) and its [report](embodiment/gravity-from-touch/report/gravity-from-touch-report.md).
 - **[LAB.md](LAB.md)**: how the lab runs: its rules, who does what, and a log of recent work.
 - **[archive/](archive/)**: designs that were set aside, such as [Metacognition Transfer](archive/emergent-cognitive-markers/metacognition-transfer/).
