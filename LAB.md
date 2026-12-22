@@ -274,6 +274,7 @@ Announcements (any outward post or message pointing people to the lab) need Keno
 
 (newest first, keep ~10 entries of one or two lines; git history keeps the full entries)
 
+- 2026-12-21 — Lab page redesign deployed (Keno's go, "deploy the lab page"), Pages run 50947814493.
 - 2026-12-21 — Lab page redesigned: written by hand in site/ instead of generated from this file; Start here and Contact dropped here (README.md and the page have them). Not deployed.
 - 2026-12-21 — Experiment folders reorganized: short README (question, answer, links), short STATE.md, full logs moved whole to HISTORY.md, technical guides to WORKBENCH.md (Gravity from Touch, Active Sensing); track READMEs rewritten; rule citations point to LAB.md. No results changed. Not deployed.
 - 2026-12-21 — Front page: README.md is now a short visitor page and the manual moved to LAB.md (Keno's decision; reverses the 2026-10-25 merge). Builder, CLAUDE.md and references follow; Lab log shortened; STATE-template.md folded into Names; Emergent Cognitive Markers table shows what is known and what comes next. Not deployed.
