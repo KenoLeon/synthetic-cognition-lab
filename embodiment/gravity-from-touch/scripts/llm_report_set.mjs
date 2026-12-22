@@ -1,7 +1,7 @@
 // Report-set scoring (report-set brief, 2026-10-22). Same parser and scorer as the spread study
 // (src/llm.js; Q1a as in scripts/llm_score_v3.mjs). Writes AGGREGATES ONLY (no items, prompts or answers),
 // so the summary can go to master while the items and logs stay in private/.
-// Pre-registered definitions (STATE.md, 2026-10-22, before any model call):
+// Pre-registered definitions (HISTORY.md, formerly STATE.md, 2026-10-22, before any model call):
 //   unanswerable answers = answers labeled "not-identifiable" on Q1a, Q2, Q2b, Q3, Q4 (468 per run);
 //   over-claim rate      = over-claims / unanswerable answers; correct-abstention rate likewise;
 //   Q1a accuracy         = within 2° / Q1a answers with a direction label (54 per run);

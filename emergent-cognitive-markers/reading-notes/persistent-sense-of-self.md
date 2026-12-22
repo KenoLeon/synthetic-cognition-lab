@@ -30,7 +30,7 @@ Medium. Binder et al. is close to the projection half; the untrained, temporal v
 
 ## Sources added 2026-12-21 (prior-art map)
 From the prior-art map in ../prior-art.md ("Prior-art map (2026-12)"), where each source's setup and finding are given. PARTIAL means opened through a page-fetch tool that read the listed sections; everything else is SNIPPET. Paraphrase only.
-- Wang, Mahajan, Africa, Souly et al. Prefill Awareness in Large Language Models. arXiv 2606.12747 (2026). PARTIAL (§1–5, App. A.10–A.11, B.1–B.2; rest as summary). Tampered assistant turns against stable preferences; prompted detection well above chance in Opus 4.5 with near-zero false positives; spontaneous flagging rare; Gemini 2.5 Flash near chance in one setting. Not in-session commitments. Closest work for the attribution half.
+- Wang, Mahajan, Africa, Souly et al. Prefill Awareness in Large Language Models. arXiv 2606.12747 (2026). PARTIAL (§1–5, App. A.10–A.11, B.1–B.2; rest as summary). Tampered assistant turns against stable preferences; prompted detection above chance (about 55-68% balanced accuracy for the best model, where 50% is guessing, Opus 4.5) with near-zero false positives; spontaneous flagging rare; Gemini 2.5 Flash near chance in one setting. Not in-session commitments. Closest work for the attribution half.
 - Strangers to Themselves: What Language Models Say About Themselves Is Generic (NeurIPS 2026 listing). SNIPPET. Other models' reports predict a target as well as its own.
 - Open Problems in LLM Self-Prediction (NeurIPS 2026 listing). SNIPPET. Overconfident self-forecasts.
 - Me, Myself, and π, arXiv 2603.20276; Language Models Fail to Introspect, arXiv 2503.07513. SNIPPET. Introspection contested; mostly absent in the 21-model study.

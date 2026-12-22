@@ -1,7 +1,7 @@
 // Report set (report-set brief, 2026-10-22): fresh items for the held-out run. Same generator and the same
 // 12 designed conditions as v0.2.1; the only seeded draw, the body orientations, gets a new seed drawn with
 // crypto randomness (not chosen by hand). Everything goes to private/ (git-ignored, never published).
-// Prints SHA-256 fingerprints of the seed and of the items, for STATE.md, so the set is pre-registered
+// Prints SHA-256 fingerprints of the seed and of the items, for HISTORY.md (then STATE.md), so the set is pre-registered
 // without disclosing it. Refuses to overwrite an existing report set.
 //   node scripts/report_set_generate.mjs
 import { execFileSync } from 'node:child_process';

@@ -69,6 +69,7 @@ None for now.
 ### Ideas (not started)
 
 Internal only; not on the lab page. Each is in a research phase, with no folder yet.
+- The planned experiments and their order are in [README.md](README.md#whats-next), "What's next".
 - **Lingering:** does a model keep working between scheduler pings? ([Emergent Cognitive Markers](emergent-cognitive-markers/README.md))
 - **Sleep** (working title Mo-continuity): can a small local model carry the gist of an earlier session across a gap? (track undecided)
 - **Inner speech:** feeding a model's own speech prediction back into its hearing; does a split between self and other emerge? ([Embodiment](embodiment/README.md), tentative)

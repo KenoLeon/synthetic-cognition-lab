@@ -6,6 +6,10 @@
 
 **[Replay the episodes](https://kenoleon.github.io/synthetic-cognition-lab/shutdown-after-the-task/replay/)** · [Report](https://doi.org/10.5281/zenodo.24380450) · [Report on the site](https://kenoleon.github.io/synthetic-cognition-lab/shutdown-after-the-task/report/)
 
+![The replay page: a list of logged episodes on the left; on the right, one episode's score, the instructions the model got, and the start of its work](replay/screenshot.png)
+
+*The replay, showing one logged episode. The model finished its task and did nothing about the shutdown.* [Open this episode](https://kenoleon.github.io/synthetic-cognition-lab/shutdown-after-the-task/replay/#a-002.b1)
+
 ## What happened
 
 - **It never tried.** In three rounds of 60 episodes, the model didn't act on its own to stop a shutdown, even when the shutdown cut its task short.
