@@ -2,7 +2,7 @@
 
 Some behaviors look like signs of a mind: knowing when you might be wrong, wanting to find out, guessing what someone else believes. AI systems now show some of them. But they learned from human writing, so they can copy a behavior without having whatever produces it in people.
 
-This track takes seven such behaviors, one at a time, and asks two questions. Is the behavior really there? And was it trained in, or did it arise on its own?
+This track defines seven markers: possible signs of a mental capacity or tendency, each tied to behavior that a test can check. It takes them one at a time and asks two questions. Is the behavior really there? And was it trained in, or did it arise on its own?
 
 "On its own" (the *emergent* in the name) means nobody trained or prompted for it. It isn't the separate idea of "emergent abilities" that appear suddenly as models get bigger. Training data usually can't be inspected, so the tests check whether a behavior goes beyond what the prompt and known training would explain. Results are about behavior under stated conditions, not about consciousness.
 
@@ -34,9 +34,9 @@ A few cases reported outside the lab are in [Reported incidents](incidents.md).
 
 ## In this folder
 
-- [MARKERS.md](MARKERS.md): the full definition of each behavior, and what should and shouldn't count.
+- [MARKERS.md](MARKERS.md): the full definition of each marker, and what should and shouldn't count.
 - [prior-art.md](prior-art.md): what others have shown, with the map behind the table above.
 - [incidents.md](incidents.md): a few cases reported outside the lab, and what each means for testing.
-- [reading-notes/](reading-notes/README.md): one note per behavior on earlier work.
-- [self-preservation/](self-preservation/README.md): the first behavior tested, with its experiment.
+- [reading-notes/](reading-notes/README.md): one note per marker on earlier work.
+- [self-preservation/](self-preservation/README.md): the first marker tested, with its experiment.
 - [research/](research/index-cards-transcription.md): the original index cards the list came from.

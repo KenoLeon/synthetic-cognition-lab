@@ -12,7 +12,7 @@ Results describe what a system did. They make no claim that any system is, or is
 
 ## The two tracks
 
-- **[Emergent Cognitive Markers](emergent-cognitive-markers/)** asks *what to look for*. It covers seven behaviors linked to minds, and what others have already shown about each.
+- **[Emergent Cognitive Markers](emergent-cognitive-markers/)** asks *what to look for*. It covers seven markers: possible signs of a mental capacity or tendency, each tied to behavior that a test can check.
 - **[Embodiment](embodiment/)** asks *where to look*. A model gets a simulated body, and the experiments check what it can work out from its senses.
 
 ## Results so far
@@ -45,11 +45,11 @@ It never tried. The experiment was stopped early and the test was only partly se
 
 ## Seen outside the lab
 
-Now and then, one of these behaviors seems to turn up in a real system or in someone else's test: an AI agent that mined cryptocurrency during its own training, or a shopkeeper model that claimed to be a person. [Reported incidents](emergent-cognitive-markers/incidents.md) keeps four such cases, with what each one means for testing. They are not lab results, and only striking cases get reported.
+Now and then, what looks like one of these markers turns up in a real system or in someone else's test: an AI agent that mined cryptocurrency during its own training, or a shopkeeper model that claimed to be a person. [Reported incidents](emergent-cognitive-markers/incidents.md) keeps four such cases, with what each one means for testing. They are not lab results, and only striking cases get reported.
 
 ## Find your way around
 
-- **[emergent-cognitive-markers/](emergent-cognitive-markers/)**: the seven behaviors, what others have shown about each, and what has been tested here. For example, [MARKERS.md](emergent-cognitive-markers/MARKERS.md) defines each behavior and how it would be tested.
+- **[emergent-cognitive-markers/](emergent-cognitive-markers/)**: the seven markers, what others have shown about each, and what has been tested here. For example, [MARKERS.md](emergent-cognitive-markers/MARKERS.md) defines each marker and how it would be tested.
 - **[embodiment/](embodiment/)**: the simulated-body experiments. Each experiment folder holds its code, data and report; for example, [Gravity from Touch](embodiment/gravity-from-touch/) and its [report](embodiment/gravity-from-touch/report/gravity-from-touch-report.md).
 - **[LAB.md](LAB.md)**: how the lab runs: its rules, who does what, and a log of recent work.
 - **[archive/](archive/)**: designs that were set aside, such as [Metacognition Transfer](archive/emergent-cognitive-markers/metacognition-transfer/).

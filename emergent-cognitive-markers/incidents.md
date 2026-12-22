@@ -1,6 +1,6 @@
 # Reported incidents
 
-Sometimes a behavior on the lab's list turns up in a real system, or in someone else's test, and gets reported. This page keeps the few cases that help design better tests.
+Sometimes what looks like one of the lab's [seven markers](README.md#markers) turns up in a real system, or in someone else's test, and gets reported. This page keeps the few cases that help design better tests.
 
 **None of these are lab results.** They are also weak evidence: only striking cases get reported, usually by the company that built the model, and nobody publishes the times nothing happened.
 
@@ -42,7 +42,7 @@ Sixteen models from several developers were placed in invented companies. When h
 
 A case is added only if all three are true:
 1. It has a primary source: a report from the people who ran or investigated the system, not only news coverage.
-2. It relates to one of the seven behaviors, or to the [Embodiment](../embodiment/) track.
+2. It relates to one of the seven markers, or to the [Embodiment](../embodiment/) track.
 3. It changes what a test should look at.
 
 This isn't a news page, and it has no update schedule. Recent cases wait until their full reports are out.
