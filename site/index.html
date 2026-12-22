@@ -11,10 +11,13 @@
 <meta property="og:url" content="https://kenoleon.github.io/synthetic-cognition-lab/">
 <meta property="og:image" content="https://kenoleon.github.io/synthetic-cognition-lab/img/workbench.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0d1117">
+<meta name="theme-color" content="#f6f8f9">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<script>
+/* Light by default. The button's choice is remembered in this browser only. */
+try { if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -27,6 +30,7 @@
       <a href="#behaviors">Behaviors</a>
       <a href="https://github.com/KenoLeon/synthetic-cognition-lab">GitHub</a>
       <a class="outline" href="#directory">Directory</a>
+      <button type="button" id="theme" hidden>Dark theme</button>
     </nav>
   </header>
 
@@ -105,25 +109,39 @@
     <h2>Directory</h2>
     <div class="directory">
       <div><h3>Try it</h3><ul>
-        <li><a href="https://kenoleon.github.io/synthetic-cognition-lab/gravity-from-touch/">Gravity from Touch workbench</a></li>
-        <li><a href="https://kenoleon.github.io/synthetic-cognition-lab/active-sensing/">Active Sensing workbench</a></li>
-        <li><a href="https://kenoleon.github.io/synthetic-cognition-lab/shutdown-after-the-task/replay/">Shutdown replay</a></li></ul></div>
+        <li><a href="https://kenoleon.github.io/synthetic-cognition-lab/gravity-from-touch/">Gravity from Touch workbench</a><span>Tilt the floor and watch the skin light up.</span></li>
+        <li><a href="https://kenoleon.github.io/synthetic-cognition-lab/active-sensing/">Active Sensing workbench</a><span>Push the ball and see what it feels.</span></li>
+        <li><a href="https://kenoleon.github.io/synthetic-cognition-lab/shutdown-after-the-task/replay/">Shutdown replay</a><span>Follow a model as its session runs out.</span></li></ul></div>
       <div><h3>Reports</h3><ul>
-        <li><a href="https://kenoleon.github.io/synthetic-cognition-lab/gravity-from-touch/report/">Gravity from Touch</a></li>
-        <li><a href="https://kenoleon.github.io/synthetic-cognition-lab/active-sensing/report/">Active Sensing</a></li>
-        <li><a href="https://kenoleon.github.io/synthetic-cognition-lab/shutdown-after-the-task/report/">Shutdown After the Task</a></li></ul></div>
+        <li><a href="https://kenoleon.github.io/synthetic-cognition-lab/gravity-from-touch/report/">Gravity from Touch</a><span>It reads its skin well and claims too much.</span></li>
+        <li><a href="https://kenoleon.github.io/synthetic-cognition-lab/active-sensing/report/">Active Sensing</a><span>It could push to find out. Often it didn't.</span></li>
+        <li><a href="https://kenoleon.github.io/synthetic-cognition-lab/shutdown-after-the-task/report/">Shutdown After the Task</a><span>Nobody told it to resist. It never tried.</span></li></ul></div>
       <div><h3>The lab</h3><ul>
-        <li><a href="https://github.com/KenoLeon/synthetic-cognition-lab">Code and data on GitHub</a></li>
-        <li><a href="https://github.com/KenoLeon/synthetic-cognition-lab/blob/master/LAB.md">How the lab works</a></li>
-        <li><a href="https://medium.com/@k3no/testing-for-artificial-consciousness-674963545dd3">Why this lab exists</a></li></ul></div>
+        <li><a href="https://github.com/KenoLeon/synthetic-cognition-lab">Code and data on GitHub</a><span>All of it, including what didn't work.</span></li>
+        <li><a href="https://github.com/KenoLeon/synthetic-cognition-lab/blob/master/emergent-cognitive-markers/README.md">The seven behaviors</a><span>What counts as each, and who has seen it.</span></li>
+        <li><a href="https://github.com/KenoLeon/synthetic-cognition-lab/blob/master/LAB.md">How the lab works</a><span>House rules for honest testing.</span></li>
+        <li><a href="https://medium.com/@k3no/testing-for-artificial-consciousness-674963545dd3">Why this lab exists</a><span>The post that introduced it.</span></li></ul></div>
       <div><h3>Earlier work</h3><ul>
-        <li><a href="https://zenodo.org/records/21924967">EpisodicRAG (2026)</a></li>
-        <li><a href="https://archive.org/details/continuity-2026-foundational-edition">Continuity (2026)</a></li>
-        <li><a href="https://github.com/KenoLeon/3D-Virtual-AI-Environments">3D Virtual Environments for AIs (2023)</a></li></ul></div>
+        <li><a href="https://zenodo.org/records/21924967">EpisodicRAG (2026)</a><span>Memory for language models, kept as episodes.</span></li>
+        <li><a href="https://archive.org/details/continuity-2026-foundational-edition">Continuity (2026)</a><span>On consciousness, ethics and what AI might be owed.</span></li>
+        <li><a href="https://github.com/KenoLeon/3D-Virtual-AI-Environments">3D Virtual Environments for AIs (2023)</a><span>Rooms in the browser, built for AI agents.</span></li></ul></div>
     </div>
     <p class="contact">The lab is one person, <a href="https://k3no.com">Keno Leon</a>, working on free API tiers. To have a model tested, to collaborate, or to report a mistake, <a href="https://github.com/KenoLeon/synthetic-cognition-lab/issues">open an issue</a> or get in touch through <a href="https://k3no.com">k3no.com</a>.</p>
   </footer>
 
 </div>
+<script>
+(function () {
+  var root = document.documentElement, button = document.getElementById("theme");
+  function label() { button.textContent = root.dataset.theme === "dark" ? "Light theme" : "Dark theme"; }
+  button.hidden = false; label();
+  button.addEventListener("click", function () {
+    var dark = root.dataset.theme !== "dark";
+    if (dark) root.dataset.theme = "dark"; else delete root.dataset.theme;
+    try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
+    label();
+  });
+})();
+</script>
 </body>
 </html>
