@@ -198,7 +198,7 @@ Working rules for every brief:
 The lab implementer keeps "Where things stand" in sync with the STATE.md files (and MARKERS.md status lines for the track introduction). Track implementers may still edit this file or another track's files when a brief needs it; when they do, they say so in the hand-off so the lab implementer and the other track know.
 
 Every implementer, every session:
-- starts from a cleared session (`/clear` in Claude Code) for each new brief, so it works from the files, not from an earlier brief's conversation;
+- starts from a cleared session where possible; if a session is reused, treats earlier conversation as background and works from the files;
 - runs `git pull` before starting;
 - says in a few lines where things stand and what it will do first;
 - builds the brief, then returns a hand-off with: the question and whether it was answered; brief vs. delivered, with deviations and reasons; results, with the commands that reproduce them; caveats and claims that flatter the lab; for each claim, what would show it false; a proposed next step;
@@ -242,6 +242,7 @@ Then do the brief Keno pastes (if none, fix the mismatches from step 2 and stop)
 - Structure: track → marker (Emergent Cognitive Markers only) → experiment.
 - Write names in full. Track and experiment names appear in full on first mention and at the top of any document, page or presentation. Abbreviations are a last resort.
 - Folders use full-name slugs: `track-name/experiment-name/`.
+- An experiment folder has `README.md` (question, answer, links), `STATE.md` (short: current status only) and `HISTORY.md` (the full log, never cut). Technical guides go in `WORKBENCH.md`. New log entries go in `STATE.md`; when it passes about 10, move the oldest to `HISTORY.md`.
 - One experiment = one folder = one `STATE.md`, in this form:
 
   ```
@@ -288,6 +289,7 @@ Interested in collaborating, or found a problem in the work? Reach Keno Leon on 
 
 (newest first, keep ~10 entries of one or two lines; git history keeps the full entries)
 
+- 2026-12-21 — Experiment folders reorganized: short README (question, answer, links), short STATE.md, full logs moved whole to HISTORY.md, technical guides to WORKBENCH.md (Gravity from Touch, Active Sensing); track READMEs rewritten; rule citations point to LAB.md. No results changed. Not deployed.
 - 2026-12-21 — Front page: README.md is now a short visitor page and the manual moved to LAB.md (Keno's decision; reverses the 2026-10-25 merge). Builder, CLAUDE.md and references follow; Lab log shortened; STATE-template.md folded into Names; Emergent Cognitive Markers table shows what is known and what comes next. Not deployed.
 - 2026-12-21 — Emergent Cognitive Markers prior-art map added (emergent-cognitive-markers/prior-art.md); The Cold Shoulder added to Ideas. No code, no model calls.
 - 2026-12-04 — Active Sensing public line tightened (Keno's go); deployed, Pages run 47385310532.

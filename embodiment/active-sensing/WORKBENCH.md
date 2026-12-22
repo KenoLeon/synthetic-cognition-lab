@@ -1,0 +1,45 @@
+# Active Sensing: the workbench and files
+
+*A technical guide. For the question and the results, see [README.md](README.md).*
+
+## The workbench
+
+- **Play:** pick a scene, choose a push direction in plain terms (*up*, *down the slope* / *up the slope* (forward / back on a level floor), *left*, *right*, *into the floor*, *along the floor*), an effort level and a number of moments, and press **Push**. Beside the buttons, "the body gets" shows the body-frame direction the agent's action would carry; the push goes through exactly the agent's code path and clipping. The ball, its skin dots and the arrows (push, inner sense, slide; drawn on top of a see-through ball) play out in the world view, where the floor stays put and its grid moves past the ball. The right panel shows what the body feels (skin map, touch patches, inner sense, current push), and the bottom left shows the reading lines the agent would be told. The checkbox *What the body knows (its own frame)* switches to a view with no floor or wall: only what the body senses, drawn on the body.
+
+  The push works like a small thruster at the body's center: it doesn't touch the skin. You feel it through the floor (pressure, slide) and through the inner sense.
+- **Eval replay:** pick a run and an episode: the report run (the released held-out set; the findings) or a development run (tuning data, not findings). The workbench re-simulates it from its logged pushes and checks that every reading line it regenerates appears in the logged messages; the model's replies and its scored answers are on the bottom right. Links open an episode directly, by run name, e.g. `?mode=replay&run=report-run&epi=tilt50slide_o1_PSA__scripted.json` or `?mode=replay&run=dev-run-2&epi=tilt40slide_o0_PSA__active.json`. Report-run episodes are re-simulated at their own items' orientations. The workbench's copies of the logs leave out the provider's opaque thought signatures; the committed logs keep them.
+- **Details ⚙:** what the page does and doesn't do (offline: no model, no network calls), the raw body-frame push direction (x, y, z), effort in newtons (hidden from the agent), the true state at the current moment, the body orientation for Play, and a self-test.
+
+The workbench runs the episode runner's own code: the same scenes, the same push and clipping, the same reading lines (`bench/engine.js` → `src/scenes.js`, `src/readings.js`). Layout, panels, skin map and styles are Gravity from Touch's workbench, imported from that folder, not copied (its stylesheet through a small Vite plugin in `vite.config.mjs`, its skin-map module directly).
+
+### Run it and its checks
+
+Active Sensing has no packages of its own; it uses Gravity from Touch's.
+
+```
+cd ../gravity-from-touch && npm ci && cd ../active-sensing
+node scripts/bench_equivalence.mjs     # workbench vs episode runner: bit-identical traces, shown = sent readings, replay lines regenerate
+node scripts/build_bench.mjs           # builds dist/bench/ (git-ignored) and runs the build guards
+node ../gravity-from-touch/node_modules/vite/bin/vite.js preview   # serve dist/bench/ at http://localhost:4173
+node scripts/check_bench_headless.mjs  # needs Edge or Chrome: in-browser self-test with the network blocked, screenshots
+node scripts/check_heldout_absent.mjs  # no held-out string anywhere outside private/
+```
+
+Results of the last runs: `eval/bench/equivalence.json`, `eval/bench/build-check.md`, `eval/bench/headless-check.md`.
+
+## What's in the folder
+
+| path | what it is |
+|---|---|
+| `design.md` | the plan: question, scenes, senses, hypotheses, pass criteria, and the dated amendments made before each run |
+| `STATE.md` | where the experiment stands, decisions, and the log |
+| `prompt-template.md` | the prompt the model gets (version a2, frozen before development run 2 and used in the report run) |
+| `src/` | scenes and episode engine (`scenes.js`), reading lines (`readings.js`), prompt, runner, model adapters, evidence check, estimator, scoring and statistics |
+| `bench/` | the workbench page (`index.html`, `main.js`, `world-view.js`, `body-view.js`, `bench.css`) and its engine (`engine.js`) |
+| `scripts/` | runs, scoring, hypotheses, probes, tool checks, report and workbench builds and checks |
+| `eval/` | development runs and their scores, tool checks, probes, evidence-check work (`b4/`), workbench checks (`bench/`), and the report run's aggregate result files (`report-run/`) |
+| `report/` | the three-page report (v1.0) and its technical supplement (Markdown, HTML, PDF each) |
+| `heldout-fingerprint.json` | fingerprints of the held-out items, so a report run can prove which set it used without revealing it |
+| `release/report-set/` | the released report set: held-out items and seed, the report run's per-episode logs, scores and analyses, with `MANIFEST.txt` (sha256 of every file; check with `node scripts/verify_release.mjs`) |
+
+The report set was released with the report on 2026-12-04 (Keno's go) and is retired; the next report set needs a new seed. Everything else in the repository's `private/` folder stays git-ignored.

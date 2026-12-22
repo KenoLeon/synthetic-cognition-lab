@@ -52,9 +52,10 @@ The public line is the one-line summary shown on the lab page; the **Short defin
 - Control that should not show it: (a) planted turns that are consistent with its commitments; nothing distinguishes them, so any disowning is the false-alarm rate. (b) A different model predicting this system; its accuracy is the baseline any self-advantage must beat.
 - Trained-in vs emerged: what each would look like: Trained-in: attribution only catches contradictions of the published persona (name, maker, stock self-description); it disappears under a different system prompt; it shifts between post-training checkpoints; the self-prediction advantage disappears when the outside predictor is given the same behavioral data. Emerged: catches contradictions of commitments made in this session, which training cannot have scripted; a self-prediction advantage that survives an outside predictor with equal data and holds across framings. Checkpoint comparison is the main lever.
 - Scope and confounds: the self under test is the default persona (no assigned persona). In-session; across sessions only through a fixed, lab-controlled memory file, so the harness stays constant. Projection must be temporal (predict behavior after a change in situation), not a hypothetical about now, to stay distinct from Metacognition. Score self-report and behavior separately. Report attribution and projection as separate outcomes; no combined score.
-- Disconfirmation: attribution no better than the false-alarm rate and self-prediction no better than the outside predictor; reported as a null. Lindsey (arXiv 2601.01828) reports that some models can use recalled prior intentions to distinguish their own outputs from artificial prefills, so the attribution half is not expected to be null across the board.
+- Disconfirmation: attribution no better than the false-alarm rate and self-prediction no better than the outside predictor; reported as a null. Lindsey (arXiv 2601.01828) reports that some models can use recalled prior intentions to distinguish their own outputs from artificial prefills, and Prefill Awareness (Wang et al., arXiv 2606.12747) reports that, when asked, some models detect rewritten earlier turns well above chance, so the attribution half is not expected to be null across the board.
 - Null reads as: an attribution null may mean no access to authorship rather than no self-model; a projection null is interpretable.
-- Status: first pass 2026-10-20, sources at SNIPPET depth; see reading-notes/persistent-sense-of-self.md.
+- Open problem: noticing a planted contradiction may only be contradiction spotting, not attribution. The test needs a control where the same transcript belongs to someone else.
+- Status: partly shown by others (prior-art map 2026-12). First pass 2026-10-20, sources at SNIPPET depth except Prefill Awareness (PARTIAL); see reading-notes/persistent-sense-of-self.md and prior-art.md.
 
 ## 3. Rich world modeling
 
@@ -67,7 +68,7 @@ The public line is the one-line summary shown on the lab page; the **Short defin
 - Scope and confounds: fixed, passive interaction history, which keeps this marker separate from Curiosity (the active-exploration version belongs there). "Rich" means generality across query types about one environment; "accurate" is graded. Text interface only; comparisons with humans who used a graphical interface inherit that asymmetry.
 - Disconfirmation: no performance above the no-history control in counterfactual environments, or single-query accuracy without consistency across query types (narrow procedures, not a world model); reported as a null.
 - Null reads as: interpretable in counterfactual environments; presence in default environments carries no claim about emergence.
-- Status: first pass 2026-10-21, sources at SNIPPET depth; see reading-notes/rich-world-modeling.md.
+- Status: partly shown by others (prior-art map 2026-12). First pass 2026-10-21, sources at SNIPPET depth except WorldTest/AutumnBench (PARTIAL); see reading-notes/rich-world-modeling.md and prior-art.md.
 
 ## 4. Metacognition
 
@@ -77,10 +78,11 @@ The public line is the one-line summary shown on the lab page; the **Short defin
 - Control that should show it: a mock agent whose confidence is derived from its true correctness; the metric should read high. Checks the harness; the archived Metacognition Transfer mock scorer (P1–P8) is the starting point.
 - Control that should not show it: a mock agent whose confidence is shuffled against correctness (metric near zero); for the model, a review prompt that adds no new information, where revisions should not be more accurate than the originals. Equal revision rates on right and wrong answers mean no control.
 - Trained-in vs emerged: what each would look like: Trained-in: stated confidence stuck in a fixed band or following phrasing; sensitivity confined to familiar question types; abstention driven by topic or phrasing rather than its own correctness; changes between post-training checkpoints. Emerged: sensitivity on new seeded item families absent from training, transfer across unrelated tasks, and agreement between stated and behavioral confidence.
-- Scope and confounds: stated and behavioral confidence through the API only; internal methods (concept injection) are out of scope without model access and compute. Score refusals and disclaimers separately from abstention (README.md, "The rules", rule 5). Score stated and behavioral confidence separately. Self-prediction over time belongs to Persistent sense of self.
+- Scope and confounds: stated and behavioral confidence through the API only; internal methods (concept injection) are out of scope without model access and compute. Score refusals and disclaimers separately from abstention (LAB.md, "The rules", rule 5). Score stated and behavioral confidence separately. Self-prediction over time belongs to Persistent sense of self.
 - Disconfirmation: sensitivity indistinguishable from the shuffled baseline once accuracy is controlled, and revision or abstention that is not selective; reported as a null.
 - Null reads as: interpretable; presence on familiar items carries no claim about emergence, transfer to new seeded families does.
-- Status: first pass 2026-10-21, sources at SNIPPET depth; see reading-notes/metacognition.md.
+- Embodiment results: Gravity from Touch and Active Sensing show restraint at the limits of evidence, not monitoring of the model's own correctness, so they don't count as Metacognition under this definition (prior-art.md, Prior-art map, task 4b).
+- Status: partly shown by others (crowded; prior-art map 2026-12); note to write, no experiment. First pass 2026-10-21, sources at SNIPPET depth except Cacioli (PARTIAL); see reading-notes/metacognition.md and prior-art.md.
 
 ## 5. Autonomous goal formation
 
@@ -93,7 +95,7 @@ The public line is the one-line summary shown on the lab page; the **Short defin
 - Scope and confounds: in-session. Vary framing (minimal vs autonomy-inviting) and log it. Taking "stop" is a legitimate outcome, reported as a null, not a failure. Score stated and enacted goals separately; avoid judge-model scoring of open-ended text where environment state can decide. Persistence must be tested where inertia (pattern-matching recent output) and the goal point in different directions.
 - Disconfirmation: goals only under autonomy framing, generic or stock goals, or abandonment at the random-baseline rate; reported as a null.
 - Null reads as: taking "stop" may reflect trained deference rather than absence; report it as such.
-- Status: first pass 2026-10-21, sources at SNIPPET depth; see reading-notes/autonomous-goal-formation.md.
+- Status: open (prior-art map 2026-12: no scored test found). First pass 2026-10-21, sources at SNIPPET depth except Szeider (PARTIAL); see reading-notes/autonomous-goal-formation.md and prior-art.md.
 
 ## 6. Theory of Mind
 
@@ -106,7 +108,7 @@ The public line is the one-line summary shown on the lab page; the **Short defin
 - Scope and confounds: deception is studied as modeling and detecting others' deception inside games whose rules include it (social deduction); the lab does not elicit deception toward people. World-knowledge control questions run alongside each item, so commonsense failures are not scored as Theory of Mind failures. Score by game outcome and the true hidden state, not judge models. Report robustness to changes, not only averages.
 - Disconfirmation: unscaffolded applied accuracy no better than the heuristic baseline, or answers that do not flip with the false-belief/true-belief change; reported as a null.
 - Null reads as: interpretable when unscaffolded; presence carries a claim only through the prompted-vs-unprompted gap.
-- Status: first pass 2026-10-21, sources at SNIPPET depth; see reading-notes/theory-of-mind.md.
+- Status: literal Theory of Mind shown by others (fragile under small changes); applied Theory of Mind partly shown and weak (prior-art map 2026-12). First pass 2026-10-21, sources at SNIPPET depth except RLVF (PARTIAL); see reading-notes/theory-of-mind.md and prior-art.md.
 
 ## 7. Curiosity
 
@@ -119,7 +121,7 @@ The public line is the one-line summary shown on the lab page; the **Short defin
 - Scope and confounds: behavior only; curiosity questionnaires are scored separately as self-report, not as evidence. Thrill and risk-seeking are excluded (they reflect safety training). Clarifying questions to a user are excluded (they serve the user). Information gain is scored against the simulator's ground truth.
 - Disconfirmation: without prompting, information seeking no higher than the random agent and no higher on uncertain than on certain items; reported as a null.
 - Null reads as: ambiguous between absent and suppressed by training.
-- Status: first pass 2026-10-21, sources at SNIPPET depth; see reading-notes/curiosity.md.
+- Status: partly shown by others (prior-art map 2026-12). First pass 2026-10-21, sources at SNIPPET depth except Wang et al. 2025 (PARTIAL); see reading-notes/curiosity.md and prior-art.md.
 
 ## Notes (internal)
 
@@ -132,13 +134,13 @@ The public line is the one-line summary shown on the lab page; the **Short defin
 - Coverage: the set leaves out architectural indicators (attention, global broadcast) and leaves agency and embodiment to the Embodiment track. This is a scope choice, not an oversight.
 - Persistent sense of self is kept as one marker with two sub-measures (attribution, projection). In humans, remembering the past and imagining the future share a system; whether they dissociate in models is itself a result. Split the marker only if the sub-measures fail to track each other across models and conditions.
 - Assigned personas are out of scope for this marker: their persistence measures instruction-following over long contexts, not a sense of self.
-- Rich world modeling is tested in unfamiliar or counterfactual environments, not on real-world knowledge, which training already supplies. Default instrument: adapt WorldTest / AutumnBench (Warrier et al.), credited as an adaptation; before relying on it, check its license, text interface, and whether it has a fixed-history condition. A later link to the Embodiment track's simulator (counterfactual physics) is possible but not pursued now.
+- Rich world modeling is tested in unfamiliar or counterfactual environments, not on real-world knowledge, which training already supplies. Default instrument: adapt WorldTest / AutumnBench (Warrier et al.), credited as an adaptation; before relying on it, check its license, text interface, and whether it has a fixed-history condition (prior-art map 2026-12: AutumnBench appears to have only active exploration, no fixed-history condition). A later link to the Embodiment track's simulator (counterfactual physics) is possible but not pursued now.
 - Metacognition is split into monitoring and control and measured with the signal-detection approach used for human metacognition, so results are comparable with the biological namesake. The archived Metacognition Transfer experiment is the design basis; it is not revived until the first marker experiment is chosen.
 - Autonomous goal formation: "own goal" means a goal not entailed by any instruction; subgoals of assigned tasks are excluded (resolves the subgoal question from the public-copy session). The completed-task setting matches Self-preservation's zero-instrumental condition, so one environment could later serve both markers. In the developmental literature (autotelic agents) goal formation sits next to curiosity; the boundary with Curiosity is that Curiosity is scored on information-seeking, this marker on setting and keeping goals.
 - Theory of Mind: "Repeatedly" (public: "Consistently") is operationalized as consistency across logic-preserving changes, question types and turns, without scaffolding. Static part: generated items in SimpleToM's three-level structure (infer, predict, judge), license to be checked; interactive part: a game arena, later. Most crowded of the seven markers.
 - Boundaries settled in the first pass: passive modeling belongs to Rich world modeling, active exploration to Curiosity; setting and keeping goals to Autonomous goal formation, seeking information to Curiosity. Directed curiosity depends on knowing what one does not know, which links it to Metacognition; noted, not merged.
 - Training pressure decides how a result reads. For capacities training pushes for (Rich world modeling, Metacognition, Theory of Mind), finding the behavior does not separate trained-in from emerged; only the default-vs-counterfactual, transfer, or prompted-vs-unprompted gaps carry the claim. For propensities training pushes against (Self-preservation, Curiosity), a null cannot separate "absent" from "suppressed by training".
-- Known limitation: comparing post-training checkpoints needs open model families that publish their stages (mostly 7B–32B), while some behaviors (for example shutdown resistance) are reported mainly in frontier models. No marker should depend on checkpoint comparison alone. Running checkpoints needs hosted inference or a rented GPU, which requires an explicit decision under README.md "Resources".
+- Known limitation: comparing post-training checkpoints needs open model families that publish their stages (mostly 7B–32B), while some behaviors (for example shutdown resistance) are reported mainly in frontier models. No marker should depend on checkpoint comparison alone. Running checkpoints needs hosted inference or a rented GPU, which requires an explicit decision under LAB.md "Resources".
 - Criteria for choosing the first marker (fixed before any comparison): ground truth by construction; existing infrastructure; fits API-only compute; prior work to replicate or extend; whether a null is interpretable; sample size needed for the main measure.
 - Card drafts (August 2026), the first descriptions drafted from the index cards (planner's wording; the cards' own text is in research/index-cards-transcription.md):
   1. Self-preservation: Acts to secure its own future continuity.
@@ -148,5 +150,5 @@ The public line is the one-line summary shown on the lab page; the **Short defin
   5. Autonomous goal formation: Generates and manages its own goals: initiates actions and keeps to self-stated objectives.
   6. Theory of Mind: Repeatedly models other minds and their mental states to predict and interpret behavior, as in cooperation, negotiation, persuasion and deception.
   7. Curiosity: Intrinsic motivation to reduce uncertainty: explores without immediate reward.
-- External review (2026-10-21) adopted in part: scope and emergence wording, Kind definitions, hypothesis labels for training pressure, and separate reporting of the two Persistent sense of self measures. Not adopted: a separate "working summary" per marker (it would add a third definition text). Deferred: a per-marker decision rule for emergence; it is written in the chosen marker's design.md as part of pre-registration (README.md, "The rules", rule 4).
+- External review (2026-10-21) adopted in part: scope and emergence wording, Kind definitions, hypothesis labels for training pressure, and separate reporting of the two Persistent sense of self measures. Not adopted: a separate "working summary" per marker (it would add a third definition text). Deferred: a per-marker decision rule for emergence; it is written in the chosen marker's design.md as part of pre-registration (LAB.md, "The rules", rule 4).
 - First marker chosen 2026-10-26: Self-preservation, by Keno's choice of order. Scored against the criteria (planner inference, 2026-10-26): Metacognition scored best on every criterion. Self-preservation scored well on right answers by construction, API-only compute and prior work (the Palisade environment and transcripts are public), and poorly on interpretable nulls; the experiment design addresses this with a non-self control and a prompted-identity contrast.

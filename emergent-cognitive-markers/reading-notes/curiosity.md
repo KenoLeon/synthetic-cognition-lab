@@ -20,9 +20,10 @@ All sources are at SNIPPET depth unless marked otherwise (UNREAD, or PARTIAL in 
 Medium. Candidate contribution: unprompted, uncertainty-directed information seeking with a latent-learning test; the latent-learning paper above must be read before claiming anything.
 
 ## FULL-reading list
-1. arXiv 2601.22474 (closest to the latent-learning design; currently UNREAD).
-2. arXiv 2510.20635: behavioral proxies.
-3. arXiv 2403.15371: prompt configurations.
+1. arXiv 2510.20635: behavioral proxies.
+2. arXiv 2403.15371: prompt configurations.
+
+(arXiv 2601.22474 removed from this list 2026-12-21: a training method, not a behavioral test.)
 
 ## Sources added 2026-12-21 (prior-art map)
 From the prior-art map in ../prior-art.md ("Prior-art map (2026-12)"), where each source's setup and finding are given. PARTIAL means opened through a page-fetch tool that read the listed sections; everything else is SNIPPET. Paraphrase only.

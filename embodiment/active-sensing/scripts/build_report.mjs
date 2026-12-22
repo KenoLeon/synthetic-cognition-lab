@@ -14,7 +14,7 @@ import { resolve } from 'node:path';
 const DOCS = ['report/active-sensing-report', 'report/active-sensing-supplement'];
 const SOURCES = [
   ...readdirSync('eval/report-run').filter((f) => f.endsWith('.md')).map((f) => `eval/report-run/${f}`),
-  'design.md', 'STATE.md', 'prompt-template.md', 'eval/scripted/rapier-second-orientation.md', 'eval/b4/push-map.md',
+  'design.md', 'HISTORY.md', 'prompt-template.md', 'eval/scripted/rapier-second-orientation.md', 'eval/b4/push-map.md',
   '../reading-notes/active-sensing-prior-art.md', '../gravity-from-touch/report/gravity-from-touch-report.md',
 ];
 const src = SOURCES.map((f) => readFileSync(f, 'utf8')).join('\n').replace(/\u2009/g, ' ');

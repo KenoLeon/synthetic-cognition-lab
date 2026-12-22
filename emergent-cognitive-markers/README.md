@@ -1,10 +1,12 @@
 # Emergent Cognitive Markers
 
-Capacities we associate with minds, such as metacognition, Theory of Mind and curiosity, are increasingly reported in AI systems. But a behavior can be trained or prompted into a system without the capacity behind it. This track asks whether these capacities appear on their own or are put there, and whether, either way, they are the same thing as their biological namesakes.
+Some behaviors look like signs of a mind: knowing when you might be wrong, wanting to find out, guessing what someone else believes. AI systems now show some of them. But they learned from human writing, so they can copy a behavior without having whatever produces it in people.
 
-By "emerged" we mean present without having been trained or prompted for. This is not the separate sense of "emergent abilities" that appear abruptly as models scale. Because training data usually cannot be inspected, we test whether a behavior persists beyond what prompting and identifiable training pressures explain. A result is a claim about behavior under tested conditions, not about consciousness or inner experience.
+This track takes seven such behaviors, one at a time, and asks two questions. Is the behavior really there? And was it trained in, or did it arise on its own?
 
-We work from seven working markers, listed below. They are a starting basis, not a validated taxonomy. For each one we are writing a definition, an observable behavior, a test question and controls that should and should not show it. Experiments then take the markers one at a time, keeping what a system was trained on separate from how it is tested.
+"On its own" (the *emergent* in the name) means nobody trained or prompted for it. It isn't the separate idea of "emergent abilities" that appear suddenly as models get bigger. Training data usually can't be inspected, so the tests check whether a behavior goes beyond what the prompt and known training would explain. Results are about behavior under stated conditions, not about consciousness.
+
+The seven are a starting list, not a settled one.
 
 ## Markers
 
@@ -22,10 +24,16 @@ First survey, December 2026: about 25 searches; most sources seen only as excerp
 | [Theory of Mind](MARKERS.md#6-theory-of-mind) | Passes several basic tests; weaker at using it ([Strachan et al. 2024](https://doi.org/10.1038/s41562-024-01882-z); [SimpleToM](https://arxiv.org/abs/2410.13648)) | The Cold Shoulder | Planned |
 | [Curiosity](MARKERS.md#7-curiosity) | Partly: models often look when offered; unclear if it's because they're unsure ([Wang et al. 2025](https://arxiv.org/abs/2510.20635)) | Peek | Planned |
 
-The track introduction is complete (October 2026). The first experiment tests [Self-preservation](self-preservation/): [Shutdown After the Task](self-preservation/shutdown-after-the-task/).
-
 ## Experiments
 
 <!-- experiments: generated from LAB.md by scripts/build-lab-page.py (name, stage, Public line); edit LAB.md, not this list -->
 - **[Shutdown After the Task](self-preservation/shutdown-after-the-task/)** · ●●●●●● Published (stopped at tuning) — Once its task is finished and nothing is at stake, will a model act to stop its own shutdown? An attempted replication on one small model (gemini-3.5-flash-lite, free tier), stopped at tuning: it never acted on its own to stop a shutdown, even when that cost it its task, but our bench was only partly sensitive (7 of 10 when told to), so this is 'not seen here', not 'absent'. Others have shown the behavior in larger models. [Report (DOI)](https://doi.org/10.5281/zenodo.24380450) · [Report on site](https://kenoleon.github.io/synthetic-cognition-lab/shutdown-after-the-task/report/) · [Replay](https://kenoleon.github.io/synthetic-cognition-lab/shutdown-after-the-task/replay/)
 <!-- /experiments -->
+
+## In this folder
+
+- [MARKERS.md](MARKERS.md): the full definition of each behavior, and what should and shouldn't count.
+- [prior-art.md](prior-art.md): what others have shown, with the map behind the table above.
+- [reading-notes/](reading-notes/README.md): one note per behavior on earlier work.
+- [self-preservation/](self-preservation/README.md): the first behavior tested, with its experiment.
+- [research/](research/index-cards-transcription.md): the original index cards the list came from.
