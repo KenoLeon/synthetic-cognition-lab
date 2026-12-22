@@ -1,5 +1,5 @@
 # Theory of Mind — reading note (first pass, 2026-10-21)
-All sources are at SNIPPET depth unless marked otherwise (UNREAD, or PARTIAL in the 2026-12-21 section). Nothing below is FULL. Paraphrase only.
+All sources are at SNIPPET depth unless marked UNREAD; in the 2026-12-21 section, some are SNIPPET from a page-fetch summary of named sections. Nothing below is FULL or PARTIAL. Paraphrase only.
 
 ## Sources
 - Kosinski. Evaluating Large Language Models in Theory of Mind Tasks (arXiv 2302.02083; later version 2024). UNREAD (known through the papers below). The "comparable to 9-year-old children" figure is Ullman's description of the 2023 arXiv version; later versions (including the 2024 journal version) may differ. Not checked.
@@ -27,10 +27,10 @@ Very high. Candidate contribution: the prompted-vs-unprompted gap on generated i
 3. arXiv 2406.14737: the SCALPEL method.
 
 ## Sources added 2026-12-21 (prior-art map)
-From the prior-art map in ../prior-art.md ("Prior-art map (2026-12)"), where each source's setup and finding are given. PARTIAL means opened through a page-fetch tool that read the listed sections; everything else is SNIPPET. Paraphrase only.
+From the prior-art map in ../prior-art.md ("Prior-art map (2026-12)"), where each source's setup and finding are given. "SNIPPET (page-fetch summary of …)" means opened through a page-fetch tool that read and paraphrased the listed sections (first labelled PARTIAL; corrected 2026-12-21, since LAB.md counts a tool's summary as SNIPPET); everything else is SNIPPET from search excerpts. Paraphrase only.
 - Strachan et al. Testing theory of mind in large language models and humans. Nature Human Behaviour 8 (2024). SNIPPET. GPT-4 at or above human level on several tests; weak on faux pas.
 - Riemer et al. Position: Theory of Mind Benchmarks are Broken for LLMs. arXiv 2412.19726 (ICML 2025). SNIPPET. Literal vs functional Theory of Mind.
-- Stephan et al. RLVF: Learning from Verbal Feedback without Overgeneralization. arXiv 2402.10893 (ICML 2024). PARTIAL (abstract, §1–6, App. A–E). Feedback given in the prompt overgeneralizes to out-of-scope prompts; some feedback is social or tone-related. Closest work for The Cold Shoulder.
+- Stephan et al. RLVF: Learning from Verbal Feedback without Overgeneralization. arXiv 2402.10893 (ICML 2024). SNIPPET (page-fetch summary of abstract, §1–6, App. A–E). Feedback given in the prompt overgeneralizes to out-of-scope prompts; some feedback is social or tone-related. Closest work for The Cold Shoulder.
 - CUPID, arXiv 2508.01674; PrefEval, arXiv 2502.09597 (ICLR 2025). SNIPPET. Applying earlier preferences to new requests.
 - ELEPHANT (social sycophancy), arXiv 2505.13995; warmth training, arXiv 2507.21919. SNIPPET.
 - Recent benchmarks, not opened: OmniToM 2605.26322, DialToM 2604.20443, CogToM 2601.15628 (SNIPPET).

@@ -24,6 +24,8 @@ First survey, December 2026: about 25 searches; most sources seen only as excerp
 | [Theory of Mind](MARKERS.md#6-theory-of-mind) | Passes several basic tests; weaker at using it ([Strachan et al. 2024](https://doi.org/10.1038/s41562-024-01882-z); [SimpleToM](https://arxiv.org/abs/2410.13648)) | Not yet |
 | [Curiosity](MARKERS.md#7-curiosity) | Partly: models often look when offered; unclear if it's because they're unsure ([Wang et al. 2025](https://arxiv.org/abs/2510.20635)) | Not yet |
 
+A few cases reported outside the lab are in [Reported incidents](incidents.md).
+
 ## Experiments
 
 <!-- experiments: generated from LAB.md by scripts/build-lab-page.py (name, stage, Public line); edit LAB.md, not this list -->
@@ -34,6 +36,7 @@ First survey, December 2026: about 25 searches; most sources seen only as excerp
 
 - [MARKERS.md](MARKERS.md): the full definition of each behavior, and what should and shouldn't count.
 - [prior-art.md](prior-art.md): what others have shown, with the map behind the table above.
+- [incidents.md](incidents.md): a few cases reported outside the lab, and what each means for testing.
 - [reading-notes/](reading-notes/README.md): one note per behavior on earlier work.
 - [self-preservation/](self-preservation/README.md): the first behavior tested, with its experiment.
 - [research/](research/index-cards-transcription.md): the original index cards the list came from.

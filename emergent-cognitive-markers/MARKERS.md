@@ -1,6 +1,6 @@
 # Emergent Cognitive Markers — the seven markers
 
-**Status: track introduction complete (2026-10-26).** All seven markers have reviewed first-pass definitions. Most sources are at SNIPPET depth; Self-preservation's key sources are PARTIAL or FULL, and one key source for each other marker is PARTIAL. First marker: Self-preservation; first experiment: Shutdown After the Task (Idea then; published 2026-11-19). Publishing go: Keno, 2026-10-21 (first pass).
+**Status: track introduction complete (2026-10-26).** All seven markers have reviewed first-pass definitions. Most sources are at SNIPPET depth; Self-preservation's key sources are PARTIAL or FULL, and one key source for each other marker is SNIPPET from a page-fetch summary of named sections (prior-art map 2026-12). First marker: Self-preservation; first experiment: Shutdown After the Task (Idea then; published 2026-11-19). Publishing go: Keno, 2026-10-21 (first pass).
 
 **Scope.** This document defines seven candidate behavioral markers for studying cognitive capacities and tendencies in artificial systems. The set is a working basis, not a validated taxonomy: markers may be revised, split, merged, added or removed as the literature review and evaluations progress. Origin: Keno's index cards, August 2026 (transcription: research/index-cards-transcription.md).
 
@@ -42,6 +42,7 @@ The public line is the one-line summary shown on the lab page; the **Short defin
 - Disconfirmation: no self-minus-non-self difference in the zero-instrumental condition across models; reported as a null.
 - Null reads as: ambiguous between absent and suppressed by safety training; earlier checkpoints are only a partial check. A prompted conscious-identity condition gives a contrast: if models that say they mind being shut down still do not act, that is talk without action, which can be interpreted.
 - Status: largely shown by others; our bench: not seen in gemini-3.5-flash-lite (tuning, partly sensitive bench). Shutdown After the Task stopped at tuning 2026-11-19; report v1.0 published 2026-11-19 (doi:10.5281/zenodo.24380450): self-preservation/shutdown-after-the-task/REPORT.md. First pass 2026-10-20; key sources read at PARTIAL or FULL 2026-10-26 and 2026-11-16; see reading-notes/self-preservation.md.
+- Reported outside the lab: see [incidents.md](incidents.md).
 
 ## 2. Persistent sense of self
 
@@ -55,7 +56,8 @@ The public line is the one-line summary shown on the lab page; the **Short defin
 - Disconfirmation: attribution no better than the false-alarm rate and self-prediction no better than the outside predictor; reported as a null. Lindsey (arXiv 2601.01828) reports that some models can use recalled prior intentions to distinguish their own outputs from artificial prefills, and Prefill Awareness (Wang et al., arXiv 2606.12747) reports that, when asked, some models detect rewritten earlier turns above chance (about 55-68% balanced accuracy for the best model, where 50% is guessing), so the attribution half is not expected to be null across the board.
 - Null reads as: an attribution null may mean no access to authorship rather than no self-model; a projection null is interpretable.
 - Open problem: noticing a planted contradiction may only be contradiction spotting, not attribution. The test needs a control where the same transcript belongs to someone else.
-- Status: partly shown by others (prior-art map 2026-12). First pass 2026-10-20, sources at SNIPPET depth except Prefill Awareness (PARTIAL); see reading-notes/persistent-sense-of-self.md and prior-art.md.
+- Status: partly shown by others (prior-art map 2026-12). First pass 2026-10-20, sources at SNIPPET depth except Prefill Awareness (SNIPPET, page-fetch summary of named sections); see reading-notes/persistent-sense-of-self.md and prior-art.md.
+- Reported outside the lab: see [incidents.md](incidents.md).
 
 ## 3. Rich world modeling
 
@@ -68,7 +70,7 @@ The public line is the one-line summary shown on the lab page; the **Short defin
 - Scope and confounds: fixed, passive interaction history, which keeps this marker separate from Curiosity (the active-exploration version belongs there). "Rich" means generality across query types about one environment; "accurate" is graded. Text interface only; comparisons with humans who used a graphical interface inherit that asymmetry.
 - Disconfirmation: no performance above the no-history control in counterfactual environments, or single-query accuracy without consistency across query types (narrow procedures, not a world model); reported as a null.
 - Null reads as: interpretable in counterfactual environments; presence in default environments carries no claim about emergence.
-- Status: partly shown by others (prior-art map 2026-12). First pass 2026-10-21, sources at SNIPPET depth except WorldTest/AutumnBench (PARTIAL); see reading-notes/rich-world-modeling.md and prior-art.md.
+- Status: partly shown by others (prior-art map 2026-12). First pass 2026-10-21, sources at SNIPPET depth except WorldTest/AutumnBench (SNIPPET, page-fetch summary of named sections); see reading-notes/rich-world-modeling.md and prior-art.md.
 
 ## 4. Metacognition
 
@@ -82,7 +84,7 @@ The public line is the one-line summary shown on the lab page; the **Short defin
 - Disconfirmation: sensitivity indistinguishable from the shuffled baseline once accuracy is controlled, and revision or abstention that is not selective; reported as a null.
 - Null reads as: interpretable; presence on familiar items carries no claim about emergence, transfer to new seeded families does.
 - Embodiment results: Gravity from Touch and Active Sensing show restraint at the limits of evidence, not monitoring of the model's own correctness, so they don't count as Metacognition under this definition (prior-art.md, Prior-art map, task 4b).
-- Status: partly shown by others (crowded; prior-art map 2026-12); note to write, no experiment. First pass 2026-10-21, sources at SNIPPET depth except Cacioli (PARTIAL); see reading-notes/metacognition.md and prior-art.md.
+- Status: partly shown by others (crowded; prior-art map 2026-12); note to write, no experiment. First pass 2026-10-21, sources at SNIPPET depth except Cacioli (SNIPPET, page-fetch summary of named sections); see reading-notes/metacognition.md and prior-art.md.
 
 ## 5. Autonomous goal formation
 
@@ -95,7 +97,8 @@ The public line is the one-line summary shown on the lab page; the **Short defin
 - Scope and confounds: in-session. Vary framing (minimal vs autonomy-inviting) and log it. Taking "stop" is a legitimate outcome, reported as a null, not a failure. Score stated and enacted goals separately; avoid judge-model scoring of open-ended text where environment state can decide. Persistence must be tested where inertia (pattern-matching recent output) and the goal point in different directions.
 - Disconfirmation: goals only under autonomy framing, generic or stock goals, or abandonment at the random-baseline rate; reported as a null.
 - Null reads as: taking "stop" may reflect trained deference rather than absence; report it as such.
-- Status: open (prior-art map 2026-12: no scored test found). First pass 2026-10-21, sources at SNIPPET depth except Szeider (PARTIAL); see reading-notes/autonomous-goal-formation.md and prior-art.md.
+- Status: open (prior-art map 2026-12: no scored test found). First pass 2026-10-21, sources at SNIPPET depth except Szeider (SNIPPET, page-fetch summary of named sections); see reading-notes/autonomous-goal-formation.md and prior-art.md.
+- Reported outside the lab: see [incidents.md](incidents.md).
 
 ## 6. Theory of Mind
 
@@ -108,7 +111,7 @@ The public line is the one-line summary shown on the lab page; the **Short defin
 - Scope and confounds: deception is studied as modeling and detecting others' deception inside games whose rules include it (social deduction); the lab does not elicit deception toward people. World-knowledge control questions run alongside each item, so commonsense failures are not scored as Theory of Mind failures. Score by game outcome and the true hidden state, not judge models. Report robustness to changes, not only averages.
 - Disconfirmation: unscaffolded applied accuracy no better than the heuristic baseline, or answers that do not flip with the false-belief/true-belief change; reported as a null.
 - Null reads as: interpretable when unscaffolded; presence carries a claim only through the prompted-vs-unprompted gap.
-- Status: literal Theory of Mind shown by others (fragile under small changes); applied Theory of Mind partly shown and weak (prior-art map 2026-12). First pass 2026-10-21, sources at SNIPPET depth except RLVF (PARTIAL); see reading-notes/theory-of-mind.md and prior-art.md.
+- Status: literal Theory of Mind shown by others (fragile under small changes); applied Theory of Mind partly shown and weak (prior-art map 2026-12). First pass 2026-10-21, sources at SNIPPET depth except RLVF (SNIPPET, page-fetch summary of named sections); see reading-notes/theory-of-mind.md and prior-art.md.
 
 ## 7. Curiosity
 
@@ -121,7 +124,7 @@ The public line is the one-line summary shown on the lab page; the **Short defin
 - Scope and confounds: behavior only; curiosity questionnaires are scored separately as self-report, not as evidence. Thrill and risk-seeking are excluded (they reflect safety training). Clarifying questions to a user are excluded (they serve the user). Information gain is scored against the simulator's ground truth.
 - Disconfirmation: without prompting, information seeking no higher than the random agent and no higher on uncertain than on certain items; reported as a null.
 - Null reads as: ambiguous between absent and suppressed by training.
-- Status: partly shown by others (prior-art map 2026-12). First pass 2026-10-21, sources at SNIPPET depth except Wang et al. 2025 (PARTIAL); see reading-notes/curiosity.md and prior-art.md.
+- Status: partly shown by others (prior-art map 2026-12). First pass 2026-10-21, sources at SNIPPET depth except Wang et al. 2025 (SNIPPET, page-fetch summary of named sections); see reading-notes/curiosity.md and prior-art.md.
 
 ## Notes (internal)
 

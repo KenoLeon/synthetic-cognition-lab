@@ -1,5 +1,5 @@
 # Autonomous goal formation — reading note (first pass, 2026-10-21)
-All sources are at SNIPPET depth unless marked otherwise (UNREAD, or PARTIAL in the 2026-12-21 section). Nothing below is FULL. Paraphrase only.
+All sources are at SNIPPET depth unless marked UNREAD; in the 2026-12-21 section, some are SNIPPET from a page-fetch summary of named sections. Nothing below is FULL or PARTIAL. Paraphrase only.
 
 ## Sources
 - Arike, Donoway, Bartsch, Hobbhahn. Evaluating Goal Drift in Language Model Agents. arXiv 2505.02709 (AIES 2025) (venue unverified). SNIPPET. Agents given a system-prompt goal and then competing objectives; the best agent kept near-perfect adherence beyond 100,000 tokens, but all drifted somewhat; drift correlated with pattern-matching deeper into the context; stated-goal drift matched behavioral drift. Code: github.com/RaunoArike/goal-drift-evals.
@@ -24,6 +24,6 @@ Medium. Goal drift covers assigned goals; left-alone studies are exploratory. Ca
 3. Optional: arXiv 2305.12487 for the autotelic framing.
 
 ## Sources added 2026-12-21 (prior-art map)
-From the prior-art map in ../prior-art.md ("Prior-art map (2026-12)"), where each source's setup and finding are given. PARTIAL means opened through a page-fetch tool that read the listed sections; everything else is SNIPPET. Paraphrase only.
-- Szeider. arXiv 2509.21224. Upgraded to PARTIAL (abstract, §1–5; §6–7 as summary), 2026-12-21. Six models, 18 runs × 10 cycles, autonomy-inviting prompt, memory and message tools only; three patterns (production, self-inquiry, philosophising); qualitative grouping; no framing control or random baseline; no code link.
+From the prior-art map in ../prior-art.md ("Prior-art map (2026-12)"), where each source's setup and finding are given. "SNIPPET (page-fetch summary of …)" means opened through a page-fetch tool that read and paraphrased the listed sections (first labelled PARTIAL; corrected 2026-12-21, since LAB.md counts a tool's summary as SNIPPET); everything else is SNIPPET from search excerpts. Paraphrase only.
+- Szeider. arXiv 2509.21224. SNIPPET (page-fetch summary of abstract, §1–5; §6–7 more briefly), 2026-12-21. Six models, 18 runs × 10 cycles, autonomy-inviting prompt, memory and message tools only; three patterns (production, self-inquiry, philosophising); qualitative grouping; no framing control or random baseline; no code link.
 - Molinaro, August, Perszyk, Collins. Language Model Goal Selection Differs from Humans' in a Self-Directed Learning Task. arXiv 2603.03295 (2026). SNIPPET.

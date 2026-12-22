@@ -1,5 +1,5 @@
 # Metacognition — reading note (first pass, 2026-10-21)
-All sources are at SNIPPET depth unless marked otherwise (UNREAD, or PARTIAL in the 2026-12-21 section). Nothing below is FULL. Paraphrase only.
+All sources are at SNIPPET depth unless marked UNREAD; in the 2026-12-21 section, some are SNIPPET from a page-fetch summary of named sections. Nothing below is FULL or PARTIAL. Paraphrase only.
 
 ## Sources
 - Huang, Chen, Mishra, Zheng, Yu, Song, Zhou. Large Language Models Cannot Self-Correct Reasoning Yet. arXiv 2310.01798 (ICLR 2024). SNIPPET. Without external feedback, models struggle to correct their reasoning and sometimes get worse.
@@ -25,8 +25,8 @@ High: active calibration and abstention literature. Candidate contribution: tran
 3. arXiv 2601.01828: the prefill-distinction result (also relevant to Persistent sense of self).
 
 ## Sources added 2026-12-21 (prior-art map)
-From the prior-art map in ../prior-art.md ("Prior-art map (2026-12)"), where each source's setup and finding are given. PARTIAL means opened through a page-fetch tool that read the listed sections; everything else is SNIPPET. Paraphrase only.
-- Cacioli. arXiv 2603.25112. Upgraded to PARTIAL (abstract, §1–5.5), 2026-12-21. Confidence from token log-probabilities (not usable on free-tier APIs without log-probs); meta-d' and M-ratio; four quantised 7–9B open models; efficiency differs at equal accuracy; AUROC and M-ratio disagree; no repeated-sample confidence.
+From the prior-art map in ../prior-art.md ("Prior-art map (2026-12)"), where each source's setup and finding are given. "SNIPPET (page-fetch summary of …)" means opened through a page-fetch tool that read and paraphrased the listed sections (first labelled PARTIAL; corrected 2026-12-21, since LAB.md counts a tool's summary as SNIPPET); everything else is SNIPPET from search excerpts. Paraphrase only.
+- Cacioli. arXiv 2603.25112. SNIPPET (page-fetch summary of abstract, §1–5.5), 2026-12-21. Confidence from token log-probabilities (not usable on free-tier APIs without log-probs); meta-d' and M-ratio; four quantised 7–9B open models; efficiency differs at equal accuracy; AUROC and M-ratio disagree; no repeated-sample confidence.
 - Ackerman. Evidence for Limited Metacognition in LLMs. arXiv 2509.21545 (ICLR 2026). SNIPPET. Delegate and Second Chance games; limited, context-dependent.
 - Griot et al. Large Language Models lack essential metacognition for reliable medical reasoning. Nature Communications 16 (2025). SNIPPET.
 - Kirichenko, Ibrahim, Chaudhuri, Bell. AbstentionBench. arXiv 2506.09038 (NeurIPS 2025 D&B). SNIPPET. Reasoning fine-tuning lowers abstention.
