@@ -1,6 +1,6 @@
 # How the lab runs
 
-New here? Start with [README.md](README.md): what the lab is, its results and what comes next. This file is the working manual: what the lab is for, its rules and who does what. It changes as the work does; git history keeps every version.
+New here? Start with [README.md](README.md): what the lab is, its tracks and its results. This file is the working manual: what the lab is for, its rules and who does what. It changes as the work does; git history keeps every version.
 
 ## What the lab is for
 
@@ -27,11 +27,9 @@ Every [Embodiment](embodiment/README.md) experiment ships with a bench you can p
 - [Theory of Mind](emergent-cognitive-markers/MARKERS.md#6-theory-of-mind)
 - [curiosity](emergent-cognitive-markers/MARKERS.md#7-curiosity)
 
-For each one we write down: what it is, how you'd see it, a test question, a case that should show it, a case that shouldn't, and whether it looks trained in or arose on its own. Details: [MARKERS.md](emergent-cognitive-markers/MARKERS.md).
+For each one we write down: what it is, how you'd see it, a test question, a case that should show it, a case that shouldn't, and whether it looks trained in or arose on its own. Definitions: [MARKERS.md](emergent-cognitive-markers/MARKERS.md). How to test each one: [test-design.md](emergent-cognitive-markers/test-design.md).
 
 We also ask whether these capacities, trained or not, are the same thing as their biological namesakes or something else.
-
-*Background:* a system can be trained or prompted to show a behavior without the capacity behind it (Butlin et al. 2023 call this "gaming"). One proposed fix is to keep descriptions of the behavior out of training (Schneider's ACT); Udell & Schwitzgebel (2021) argue that can't work for language models. Our approach: keep how a system was trained separate from how it's tested, marker by marker, as a repeatable set of tests.
 
 ## What we claim and what we don't
 
@@ -149,8 +147,8 @@ Never write "read" for less than FULL. Quote word for word only from FULL or PAR
 
 ### Lessons
 
-1. Under momentum, people say they "read" things they skimmed. Hence the depth labels.
-2. Taking on too much is the recurring failure: one marker, one experiment at a time.
+*(1 and 2 were dropped because the rules cover them; the numbers stay because other files cite them.)*
+
 3. The field moves fast (several relevant papers a month in 2026), so someone may publish our idea first. Check again before each report.
 4. Self-published fringe work uses the same words ("emergent", "markers", "held-out"). Choose wording, venues and citations deliberately.
 5. When what a model says about itself changes, check whether it just dropped its usual disclaimer.
@@ -211,23 +209,6 @@ Standing rules for all implementers:
 
 There are no other system files. `CLAUDE.md` only imports this file; `README.md` is the visitor page. Git history is the history.
 
-### Kickoff prompt: lab implementer
-
-Paste this to start a lab implementer session:
-
-```
-You are the lab implementer for the Synthetic Cognition Lab. Read LAB.md (the lab file) first; its "Who does what" section defines your role.
-
-You mainly work in: LAB.md, README.md (the front page), CLAUDE.md, site/ (the lab page), scripts/build-lab-page.py, .github/, moves into and out of archive/, and the generated experiment lists in track READMEs. The track folders (embodiment/, emergent-cognitive-markers/) belong to their own implementers; read their STATE.md files and MARKERS.md status lines, and edit inside them only when a brief says so, noting it in your hand-off.
-
-Start every session by:
-1. git pull.
-2. Comparing "Where things stand" in LAB.md against each experiment's STATE.md (and MARKERS.md status lines for the Emergent Cognitive Markers track introduction). List any mismatches in a few lines.
-3. Saying in a few lines what you will do first.
-
-Then do the brief Keno pastes (if none, fix the mismatches from step 2 and stop). Before committing, run scripts/build-lab-page.py --check. Return the hand-off described in LAB.md, append a short dated entry to "Lab log" at the end of LAB.md, and commit. Never deploy the lab page without Keno's explicit go. No AI attribution in commits.
-```
-
 ---
 
 ## Names
@@ -277,6 +258,7 @@ Announcements (any outward post or message pointing people to the lab) need Keno
 
 (newest first, keep ~10 entries of one or two lines; git history keeps the full entries)
 
+- 2026-12-22 — MARKERS.md shortened; its test detail and notes moved word for word to emergent-cognitive-markers/test-design.md, with the Background paragraph from this file. Kickoff prompt and lessons 1 and 2 removed here, log trimmed (Keno's OK). No definitions changed; not deployed.
 - 2026-12-22 — "Markers" is again the name of the seven (Keno's decision) on the lab page, README.md, the Emergent Cognitive Markers README and the Reported incidents page; naming rule added under Names. Text only, no model calls. Deployed (Keno's go), Pages run 51154549935.
 - 2026-12-21 — Reported incidents made visible: Seen outside the lab section and Directory link on the lab page, short section in README.md. Deployed (Keno's go), Pages run 50972893210 (second attempt; the first failed on doi.org timeouts in the link check).
 - 2026-12-21 — Emergent Cognitive Markers: Reported incidents page added (emergent-cognitive-markers/incidents.md; four sources checked against the originals; Keno's approval); prior-art map page-fetch sources relabelled SNIPPET, not PARTIAL. No model calls.
@@ -286,14 +268,3 @@ Announcements (any outward post or message pointing people to the lab) need Keno
 - 2026-12-21 — Future plans removed from public pages (Keno's decision: no public commitments): README.md What's next, Embodiment Next line, markers table now shows Tested here, lab page Next section. Not deployed.
 - 2026-12-21 — Lab page redesign deployed (Keno's go, "deploy the lab page"), Pages run 50947814493.
 - 2026-12-21 — Lab page redesigned: written by hand in site/ instead of generated from this file; Start here and Contact dropped here (README.md and the page have them). Not deployed.
-- 2026-12-21 — Experiment folders reorganized: short README (question, answer, links), short STATE.md, full logs moved whole to HISTORY.md, technical guides to WORKBENCH.md (Gravity from Touch, Active Sensing); track READMEs rewritten; rule citations point to LAB.md. No results changed. Not deployed.
-- 2026-12-21 — Front page: README.md is now a short visitor page and the manual moved to LAB.md (Keno's decision; reverses the 2026-10-25 merge). Builder, CLAUDE.md and references follow; Lab log shortened; STATE-template.md folded into Names; Emergent Cognitive Markers table shows what is known and what comes next. Not deployed.
-- 2026-12-21 — Emergent Cognitive Markers prior-art map added (emergent-cognitive-markers/prior-art.md); The Cold Shoulder added to Ideas. No code, no model calls.
-- 2026-12-04 — Active Sensing public line tightened (Keno's go); deployed, Pages run 47385310532.
-- 2026-12-04 — Active Sensing published, DOI 10.5281/zenodo.24839049 (Keno's go, "upload and publish"); report set released; deployed, Pages run 47381821147.
-- 2026-12-03 — Active Sensing workbench deployed at /active-sensing/ (Keno's go); Pages runs 47238036109 and 47245599483.
-- 2026-12-01 — Active Sensing left archive/ as Designed; public line set by Keno; deployed (Keno's "yes"), Pages run 46795884779.
-- 2026-11-24 — Wording review, name links and Start here lines (Keno); deployed, Pages runs 45475976287 and 45480887881.
-- 2026-11-23 — Repo quality pass: Start here, scripts/check-links.py, folder READMEs; Keno's decision that roles are defaults; deployed, Pages run 45318077530.
-- 2026-11-19 — Shutdown After the Task published, DOI 10.5281/zenodo.24380450 (stopped at tuning); deployed (Keno's "deploy"), Pages run 44623927899.
-- 2026-11-11 — Announcement: Keno published the Medium post "Testing for Artificial Consciousness" (his go, recorded after the fact).

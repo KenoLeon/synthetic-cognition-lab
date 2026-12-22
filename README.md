@@ -49,7 +49,7 @@ Now and then, what looks like one of these markers turns up in a real system or 
 
 ## Find your way around
 
-- **[emergent-cognitive-markers/](emergent-cognitive-markers/)**: the seven markers, what others have shown about each, and what has been tested here. For example, [MARKERS.md](emergent-cognitive-markers/MARKERS.md) defines each marker and how it would be tested.
+- **[emergent-cognitive-markers/](emergent-cognitive-markers/)**: the seven markers, what others have shown about each, and what has been tested here. For example, [MARKERS.md](emergent-cognitive-markers/MARKERS.md) defines each marker.
 - **[embodiment/](embodiment/)**: the simulated-body experiments. Each experiment folder holds its code, data and report; for example, [Gravity from Touch](embodiment/gravity-from-touch/) and its [report](embodiment/gravity-from-touch/report/gravity-from-touch-report.md).
 - **[LAB.md](LAB.md)**: how the lab runs: its rules, who does what, and a log of recent work.
 - **[archive/](archive/)**: designs that were set aside, such as [Metacognition Transfer](archive/emergent-cognitive-markers/metacognition-transfer/).

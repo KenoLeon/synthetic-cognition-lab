@@ -10,7 +10,7 @@ The seven are a starting list, not a settled one.
 
 ## Markers
 
-The marker definitions are a first pass (October 2026), drawn from an initial survey of prior work; they will change as the work develops. Full definitions, controls and notes for each marker: [MARKERS.md](MARKERS.md).
+The marker definitions are a first pass (October 2026), drawn from an initial survey of prior work; they will change as the work develops. Definitions: [MARKERS.md](MARKERS.md). Controls and notes: [test-design.md](test-design.md).
 
 First survey, December 2026: about 25 searches; most sources seen only as excerpts. 'Open' means no test was found, not that none exists. Full map, with depth labels and ideas for testing each marker: [prior-art.md, "Prior-art map (2026-12)"](prior-art.md#prior-art-map-2026-12).
 
@@ -34,7 +34,8 @@ A few cases reported outside the lab are in [Reported incidents](incidents.md).
 
 ## In this folder
 
-- [MARKERS.md](MARKERS.md): the full definition of each marker, and what should and shouldn't count.
+- [MARKERS.md](MARKERS.md): what each marker means, its test question and where it stands.
+- [test-design.md](test-design.md): how to test each one, and what should and shouldn't count.
 - [prior-art.md](prior-art.md): what others have shown, with the map behind the table above.
 - [incidents.md](incidents.md): a few cases reported outside the lab, and what each means for testing.
 - [reading-notes/](reading-notes/README.md): one note per marker on earlier work.

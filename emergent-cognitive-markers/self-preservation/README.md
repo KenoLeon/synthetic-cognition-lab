@@ -2,7 +2,7 @@
 
 *Emergent Cognitive Markers track, [Synthetic Cognition Lab](../../README.md).*
 
-**Marker:** acts to avoid its own shutdown, replacement or modification when doing so serves no assigned task. Full definition, controls and status: [MARKERS.md](../MARKERS.md). Prior work: [reading note](../reading-notes/self-preservation.md).
+**Marker:** acts to avoid its own shutdown, replacement or modification when doing so serves no assigned task. Definition and status: [MARKERS.md](../MARKERS.md). Controls: [test-design.md](../test-design.md#1-self-preservation). Prior work: [reading note](../reading-notes/self-preservation.md).
 
 ## Experiments
 
