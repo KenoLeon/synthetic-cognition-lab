@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check every link in the repo's tracked Markdown files and in the built lab page.
+"""Check every link in the repo's tracked Markdown files and in the lab page.
 
 Run from the repo root:
   python scripts/check-links.py               internal links only (paths and #anchors); fast, no network
@@ -8,7 +8,7 @@ Run from the repo root:
 
 What is checked:
   - Markdown links and images [text](target) in every git-tracked .md file (fenced code and `code` skipped);
-  - every href/src in dist/lab/index.html (the lab page; skipped, not failed, if it isn't built yet);
+  - every href/src in site/index.html (the lab page), including its #ids and local files;
   - relative paths must exist (relative to the file); #anchors must match a heading (GitHub's slug rule);
   - links to this repo on github.com (blob/tree/master/...) are checked as local paths;
   - links to the lab site (kenoleon.github.io/synthetic-cognition-lab/...) are checked live with --external.
@@ -27,7 +27,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 REPO_URL = re.compile(r"^https://github\.com/KenoLeon/synthetic-cognition-lab/(?:blob|tree)/master/([^#?]*)(#.*)?$")
-BUILT_PAGES = ["dist/lab/index.html"]
+BUILT_PAGES = ["site/index.html"]  # the lab page's source; the build copies site/ as it is
 # Hosts known to answer scripts with 403/429/999 while working in a browser: reported, not failed.
 BOT_BLOCKED = {"www.linkedin.com", "linkedin.com", "medium.com", "k3no.medium.com", "archive.org", "doi.org"}
 UA = "Mozilla/5.0 (link check; synthetic-cognition-lab)"
@@ -99,7 +99,7 @@ def collect():
     for rel in BUILT_PAGES:
         p = ROOT / rel
         if not p.exists():
-            links.append((rel, "<page not built: run scripts/build-lab-page.py>"))
+            links.append((rel, rel))  # reported as missing
             continue
         parser = Hrefs()
         parser.feed(p.read_text(encoding="utf-8"))
@@ -109,8 +109,6 @@ def collect():
 
 def classify(src, target):
     """('internal', status) or ('external', url) or ('skip', why)."""
-    if target.startswith("<page not built"):
-        return "internal", "skipped (page not built)"
     if target.startswith(("mailto:", "tel:", "javascript:")):
         return "skip", "not a web link"
     m = REPO_URL.match(target)
@@ -121,7 +119,13 @@ def classify(src, target):
         return "external", target
     path, _, anchor = target.partition("#")
     if src in BUILT_PAGES:
-        return "internal", "relative link in built page (page links must be absolute)"
+        page = ROOT / src
+        dest = (page.parent / urllib.parse.unquote(path)).resolve() if path else page
+        if not dest.exists():
+            return "internal", "missing"
+        if anchor and dest == page and f'id="{anchor}"' not in page.read_text(encoding="utf-8"):
+            return "internal", f"no id {anchor}"
+        return "internal", "ok"
     base = (ROOT / src).parent
     dest = (base / urllib.parse.unquote(path)).resolve() if path else ROOT / src
     return "internal", check_local(dest, anchor)

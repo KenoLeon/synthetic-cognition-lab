@@ -2,14 +2,6 @@
 
 New here? Start with [README.md](README.md): what the lab is, its results and what comes next. This file is the working manual: what the lab is for, its rules and who does what. It changes as the work does; git history keeps every version.
 
-## Start here
-
-The visitor's version of this section is [README.md](README.md). The lab page builder reads the line below (the introduction post shown under the page intro).
-
-**Introduction:** [Testing for Artificial Consciousness](https://medium.com/@k3no/testing-for-artificial-consciousness-674963545dd3) (Medium, 2026).
-
----
-
 ## What the lab is for
 
 Can a machine be conscious? Nobody can answer that yet, partly because nobody agrees on what consciousness is. But some things can be checked. Minds do certain things: they notice when they don't know something, they keep track of themselves over time, they work out where they are from what they sense. Some AI systems now do some of these things.
@@ -52,7 +44,7 @@ We also ask whether these capacities, trained or not, are the same thing as thei
 
 **Stages:** Idea → Designed → Building → Results → Report → Published, shown as ●○○○○○ to ●●●●●●. *Paused* and *Archived* sit outside the bar.
 
-Each table row is the short version; where the experiment stands in detail, its numbers and its next step live in its STATE.md (the Details column). The lab page cards use the Experiment, Track, Stage, Public line and Links columns.
+Each table row is the short version; where the experiment stands in detail, its numbers and its next step live in its STATE.md (the Details column). The track READMEs' experiment lists are generated from the Experiment, Track, Stage, Public line and Links columns.
 
 ### Live
 
@@ -192,7 +184,7 @@ Working rules for every brief:
 
 | Implementer | Mainly works in | Reads |
 |---|---|---|
-| Lab | this file, `README.md` (the front page), `CLAUDE.md`, `scripts/build-lab-page.py`, `.github/`, moves into and out of `archive/`, the generated lists in track READMEs | every STATE.md, MARKERS.md status lines |
+| Lab | this file, `README.md` (the front page), `CLAUDE.md`, `site/` (the lab page), `scripts/build-lab-page.py`, `.github/`, moves into and out of `archive/`, the generated lists in track READMEs | every STATE.md, MARKERS.md status lines |
 | Embodiment | `embodiment/` | this file |
 | Emergent Cognitive Markers | `emergent-cognitive-markers/` | this file |
 
@@ -226,7 +218,7 @@ Paste this to start a lab implementer session:
 ```
 You are the lab implementer for the Synthetic Cognition Lab. Read LAB.md (the lab file) first; its "Who does what" section defines your role.
 
-You mainly work in: LAB.md, README.md (the front page), CLAUDE.md, scripts/build-lab-page.py, .github/, moves into and out of archive/, and the generated experiment lists in track READMEs. The track folders (embodiment/, emergent-cognitive-markers/) belong to their own implementers; read their STATE.md files and MARKERS.md status lines, and edit inside them only when a brief says so, noting it in your hand-off.
+You mainly work in: LAB.md, README.md (the front page), CLAUDE.md, site/ (the lab page), scripts/build-lab-page.py, .github/, moves into and out of archive/, and the generated experiment lists in track READMEs. The track folders (embodiment/, emergent-cognitive-markers/) belong to their own implementers; read their STATE.md files and MARKERS.md status lines, and edit inside them only when a brief says so, noting it in your hand-off.
 
 Start every session by:
 1. git pull.
@@ -274,22 +266,15 @@ Every experiment ends with:
 4. **The repository,** public during development. Deploying the lab page or a report needs Keno's explicit go; the page deploys only by manual trigger.
 5. **Its line in "Where things stand,"** marked published, with links.
 
-The lab page is built from this file and the track READMEs by `scripts/build-lab-page.py`. Cards show only the name, stage and public line; other columns stay internal. Rows marked "hidden" are left off. The page also lists earlier work and a contact line for collaboration.
+The lab page is written by hand in `site/` (`index.html`, `style.css`, images and fonts); `scripts/build-lab-page.py` copies it and checks that every Live experiment and its site links are on it. When an experiment is published, add its card and its Directory links there, and update README.md. In the table above, a "hidden" public line keeps a row off the track READMEs and the page check.
 
 Announcements (any outward post or message pointing people to the lab) need Keno's explicit go, recorded in the Lab log.
-
-## Contact
-
-This lab runs on a budget of close to zero: free API tiers, one model, a home computer. Want your model tested on the bench? Provide API access or credits and we'll run it on the same items and publish the results, whatever they show. Funding lets us do more of everything.
-
-Interested in collaborating, or found a problem in the work? Reach Keno Leon on [GitHub](https://github.com/KenoLeon) or [LinkedIn](https://www.linkedin.com/in/kenoleon/). More at [k3no.com](https://k3no.com).
-
----
 
 ## Lab log
 
 (newest first, keep ~10 entries of one or two lines; git history keeps the full entries)
 
+- 2026-12-21 — Lab page redesigned: written by hand in site/ instead of generated from this file; Start here and Contact dropped here (README.md and the page have them). Not deployed.
 - 2026-12-21 — Experiment folders reorganized: short README (question, answer, links), short STATE.md, full logs moved whole to HISTORY.md, technical guides to WORKBENCH.md (Gravity from Touch, Active Sensing); track READMEs rewritten; rule citations point to LAB.md. No results changed. Not deployed.
 - 2026-12-21 — Front page: README.md is now a short visitor page and the manual moved to LAB.md (Keno's decision; reverses the 2026-10-25 merge). Builder, CLAUDE.md and references follow; Lab log shortened; STATE-template.md folded into Names; Emergent Cognitive Markers table shows what is known and what comes next. Not deployed.
 - 2026-12-21 — Emergent Cognitive Markers prior-art map added (emergent-cognitive-markers/prior-art.md); The Cold Shoulder added to Ideas. No code, no model calls.

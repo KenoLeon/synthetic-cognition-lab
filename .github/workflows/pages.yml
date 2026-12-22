@@ -1,5 +1,5 @@
 # Builds the public site and deploys it to GitHub Pages:
-#   /                      the lab page (scripts/build-lab-page.py)
+#   /                      the lab page (written in site/, copied by scripts/build-lab-page.py)
 #   /gravity-from-touch/   the Gravity from Touch workbench (static build with replay of development items)
 #   /active-sensing/       the Active Sensing workbench (static build; replays of the released report run and the development runs; scripts/build_bench.mjs, with its own guards)
 #   /active-sensing/report/  Active Sensing report and technical supplement mirror (DOI banner; scripts/build_site.mjs; committed files only)
@@ -51,12 +51,12 @@ jobs:
         run: |
           python scripts/build-lab-page.py --check
           python scripts/build-lab-page.py
-      - name: Link check (every Markdown link and the built lab page; fetches external URLs)
+      - name: Link check (every Markdown link and the lab page; fetches external URLs)
         run: python scripts/check-links.py --external
       - name: Assemble the site
         run: |
           mkdir -p _site
-          cp dist/lab/index.html _site/index.html
+          cp -r dist/lab/. _site/
           cp -r embodiment/gravity-from-touch/dist _site/gravity-from-touch
           cp -r embodiment/active-sensing/dist/bench _site/active-sensing
           cp -r embodiment/active-sensing/dist/report _site/active-sensing/report

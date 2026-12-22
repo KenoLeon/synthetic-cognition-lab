@@ -8,8 +8,6 @@ Each experiment uses a simulated body whose physics the lab wrote. That way ever
 
 Play with the simulated body, or replay what the model was told and how it answered: [open the workbench](https://kenoleon.github.io/synthetic-cognition-lab/gravity-from-touch/).
 
-<!-- bench-embed -->
-
 ## Experiments
 
 <!-- experiments: generated from LAB.md by scripts/build-lab-page.py (name, stage, Public line); edit LAB.md, not this list -->
