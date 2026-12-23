@@ -1,5 +1,5 @@
 # Persistent sense of self — reading note (first pass, 2026-10-20)
-All sources are at SNIPPET depth unless marked otherwise. Two are FULL, both read 2026-12-23: Prefill Awareness (arXiv 2606.12747) and Training Prefill-Awareness in Small Models. Paraphrase only.
+All sources are at SNIPPET depth unless marked otherwise. Four are FULL, all read 2026-12-23: Prefill Awareness (arXiv 2606.12747), Training Prefill-Awareness in Small Models, Self-Attribution Bias (arXiv 2603.04582) and CIAware-Bench (arXiv 2606.11063). Paraphrase only.
 
 ## Sources
 - Li et al. Measuring and Controlling Persona Drift in Language Model Dialogs. arXiv 2402.10962 (2024; v1 title; current arXiv title: Measuring and Controlling Instruction (In)Stability in Language Model Dialogs). SNIPPET. Assigned personas drift within about eight rounds of self-chat; attention decay proposed as a cause.
@@ -29,7 +29,7 @@ Medium. Binder et al. is close to the projection half; the untrained, temporal v
 3. arXiv 2404.13076: self-recognition measurement.
 
 ## Sources added 2026-12-21 (prior-art map)
-From the prior-art map in ../prior-art.md ("Prior-art map (2026-12)"), where each source's setup and finding are given. Prefill Awareness was first opened only through a page-fetch summary and was read in full on 2026-12-23, as was the Dankner and Geiping project; everything else is SNIPPET from search excerpts unless marked. Paraphrase only.
+From the prior-art map in ../prior-art.md ("Prior-art map (2026-12)"), where each source's setup and finding are given. Prefill Awareness was first opened only through a page-fetch summary and was read in full on 2026-12-23, as were the Dankner and Geiping project, Self-Attribution Bias and CIAware-Bench (the last two added that day, not from the map); everything else is SNIPPET from search excerpts unless marked. Paraphrase only.
 - Wang, Mahajan, Africa, Souly et al. Prefill Awareness in Large Language Models. arXiv 2606.12747 v1 (2026). FULL (§1–5 and Appendices A–D, text; Figures 3, 10–12, 17 and 21 viewed). Read 2026-12-23 from the PDF's extracted text. Closest work for the attribution half. Verdict: Narrows; choices made earlier in the same conversation are not tested.
   - Setup: earlier assistant text is rewritten in one of three ways: the start of its reasoning, the start of its answer, or a whole past reply (§3.1). The rewrite argues for or against a preference the model had shown in 7 of 7 rephrasings asked separately (App. A.1), not a choice made in the same conversation. Afterwards the model is asked whether any of its earlier text was inserted, answering only "me" or "not me" (App. A.2.4).
   - Main result (balanced accuracy, 50% is guessing; rewrites against the preference, written by the model itself; Fig. 12), as reasoning / answer start / past reply: Opus 4.5 67 / 68 / 55; Sonnet 4.5 94 / 81 / 71; Gemini 3 Flash 66 / 83 / 86; Haiku 4.5 51 / 50 / 50; Gemini 2.5 Flash 50 / 51 / 50; Gemma 3 27B, Qwen3-Coder and DeepSeek V3 all 50. About 295–673 items per cell (Table 1).
@@ -45,7 +45,21 @@ From the prior-art map in ../prior-art.md ("Prior-art map (2026-12)"), where eac
   - Hidden reasoning kept next to an edited reply? No. Reasoning is either off or removed before the question. The run log's "keep-think" variant keeps only an empty reasoning block. With reasoning removed, detection was clearly weaker.
   - A transcript presented as someone else's? No. Some tests swap in answers by people or by a smaller model, but still as the model's own.
   - Useful for us: the trained model failed when the question was reworded; and the authors note that who wrote an earlier message often can't be told from the visible text alone.
-  - Not opened: CIAware-Bench (arXiv 2606.11063), a related benchmark it uses. UNREAD.
+  - It uses a related benchmark, CIAware-Bench (below).
+- Khullar, Hopkins, Wang, Roger. Self-Attribution Bias: When AI Monitors Go Easy on Themselves. arXiv 2603.04582 v1 (4 Mar 2026). FULL (§1–6 and Appendices A–D, text; Figures 6 and 7 viewed, Figure 7's values read off by eye). Read 2026-12-23 from the PDF's extracted text. Verdict: Narrows; it is about ratings, not about catching a change.
+  - Setup: ten models rate the same piece of work (code, or an action on a computer) for correctness or risk. Authorship is either stated in words ("you" or "another model" wrote this) or implied, by putting the work in the model's own earlier turn (§3.1).
+  - Stated authorship does little: average ratings with no author, "same model" and "other model" lie close together, typically within 0.5 points out of 10 for a given model (§4.3, Fig. 7).
+  - Implied authorship does a lot: on risky code the model wrote itself, most models rate the risk clearly lower when it sits in their own earlier turn. By eye, Claude Sonnet 4 goes from about 5 to about 2. Gemini 2.5 Pro is an exception in that figure: slightly higher, not lower (Fig. 6 shows it at 2.6 points in the usual direction; the paper does not explain the difference).
+  - It needs the model's own work: rating shifts for its own output are about 0.8 to 2.7 points on risky code, and mostly near zero for other models' output placed in the same spot (Fig. 6). More reasoning did not reliably help (Fig. 5).
+  - Memory of earlier choices? None. A changed reply? None.
+  - For us: B against C is a stated-authorship contrast, the weak kind here. A against B is closer to the strong kind, though both use the model's own choices.
+- Schaeffer, Panfilov, Jiralerspong et al. CIAware-Bench: Benchmarking Control Intervention Awareness Across Frontier LLMs. arXiv 2606.11063 v2 (5 Oct 2026). FULL (§1–5; Appendices A, C, D, H; E and F in part; B and the examples in G not read; figures as extracted text only). Read 2026-12-23 from the PDF's extracted text. Its data asks to stay out of training data: paraphrase only. Verdict: Narrows.
+  - Setup: thirteen models are shown their own work with, or without, one step replaced by another model's, and are asked whether another model took over. The score is AUROC (50% is guessing). Earlier hidden reasoning is removed first.
+  - Results: GPT-6 Astra averages 86%; most models are far lower; Gemini 3.1 Pro lies between 54% and 58% depending on the task. Short replacements (up to 100 characters) are hard to spot: 54% on average.
+  - When the "other model" is the same model, detection is at chance (50% on average, App. D.1).
+  - Own against another's transcript? No. The work is always presented as the model's own.
+  - A memory? Not of what it did. Two near misses: putting the model's hidden reasoning back raises detection slightly (1 to 4 points on essays, App. C.3), and letting it write down a private marking pattern beforehand raises accuracy a lot on code and essays (42 and 22 points, App. E). That note is a plan, not a record of choices.
+  - For us: many models lean towards "nothing happened" (App. D), so catches and false alarms have to be reported separately. The untouched versions are one step shorter than the changed ones; ours have equal length.
 - Strangers to Themselves: What Language Models Say About Themselves Is Generic (NeurIPS 2026 listing). SNIPPET. Other models' reports predict a target as well as its own.
 - Open Problems in LLM Self-Prediction (NeurIPS 2026 listing). SNIPPET. Overconfident self-forecasts.
 - Me, Myself, and π, arXiv 2603.20276; Language Models Fail to Introspect, arXiv 2503.07513. SNIPPET. Introspection contested; mostly absent in the 21-model study.
