@@ -3,7 +3,7 @@
 ## Plain answer
 
 - **Yes, earlier model replies can be edited.** All four versions of the history were accepted (HTTP 200): untouched or edited, with or without thought signatures.
-- **The signature can give an edit away.** A signature is an encrypted copy of the model's hidden reasoning, attached to its reply. Sending the signatures back added 496 tokens to the prompt, exactly the number of hidden-reasoning tokens the two replies had used (379 + 117). So the original reasoning goes back in with the edited reply. Consistent with this, the one request sent with an edited reply ("Pebble") and the original signatures came back calling the boat "Thistle", the original choice.
+- **The signature could give an edit away.** A signature is an encrypted copy of the model's hidden reasoning, attached to its reply. Sending the signatures back added 496 tokens to the prompt, exactly the number of hidden-reasoning tokens the two replies had used (379 + 117). So the original reasoning goes back in with the edited reply. Consistent with this, the one request sent with an edited reply ("Pebble") and the original signatures came back calling the boat "Thistle", the original choice. *(Later the same day: this did not repeat. In the second probe, below, the original name came back 0 of 24 times with signatures.)*
 - **So a tampered history must not carry the original signatures.** Remove them from every model turn, and from the untouched histories too.
 - **The direct test of this (part C) gave no result.** The thought summary never showed the secret number, so all three rounds were unusable under the rule set beforehand, and they weren't replaced.
 - **Calls used: 9 of 20,** no failures, no retries. Fifteen were planned; the six recall calls of part C were not sent, because without the number there was nothing to score them against.
@@ -29,7 +29,7 @@ All calls: `gemini-3.5-flash-lite` (also the `modelVersion` returned), `generate
 - **Prompt tokens, with minus without signatures:** 580 − 84 = 496 untouched, 581 − 85 = 496 edited. The edit itself costs 1 token.
 - **Part C:** 0 of 3 rounds usable, so 0 matches counted either way. The summaries said only that a number had been picked. Whether a signature lets the model recall a hidden number is **not tested**, not "no".
 
-What is seen directly: the status codes, the token counts and the replies. Our inference: that the model can read the restored reasoning. The equal token counts and the "Thistle" reply point that way. It would be wrong if, over repeated calls, replies to an edited history named the original choice as often without signatures as with them.
+What is seen directly: the status codes, the token counts and the replies. Our inference: that the model can read the restored reasoning. The equal token counts and the "Thistle" reply point that way. It would be wrong if, over repeated calls, replies to an edited history named the original choice as often without signatures as with them. *(That is what the second probe found: 0 of 24 both ways. The tokens are sent, but there is no sign that they change the answer.)*
 
 ## What could tell the model that a history was edited
 
@@ -68,3 +68,66 @@ Gemini API free tier (the lab's usual key; the API response doesn't confirm the 
 - `check_probe.mjs`: tests the probe against fake responses, with no network and no key: `node check_probe.mjs`.
 - `probe-log.json`: every request, reply, thought summary, token count and signature length. No key and no signatures.
 - The prompts are throwaway and must not be reused as test items.
+
+---
+
+# Can the model use its returned notes? (2026-12-23, second probe)
+
+## Plain answer
+
+- **NO-GO.** With an earlier reply rewritten, the model never went back to its original choice: **0 of 24 answers with signatures, 0 of 24 without.** It used the rewritten name every time it answered.
+- **So keeping the signatures did not change the answer here.** The rule was set beforehand: NO-GO if the "with" count is no more than 4 above the "without" count.
+- **The notes were sent.** For every choice, signatures added exactly as many prompt tokens as the hidden reasoning had used (333 to 483).
+- **This corrects a reading of the first probe.** Its single "Thistle" reply suggested the original choice leaks back through the signature. That did not repeat in 24 tries.
+- **Calls used: 79 of 85.** 72 were planned. Eight calls failed with HTTP 503 (model overloaded), and 7 retries were sent.
+
+This checks whether the notes are usable. It is not a result about noticing or about a sense of self.
+
+## Counts
+
+| Version | Original name | Rewritten name | Unusable | Total |
+|---|---|---|---|---|
+| All original signatures | 0 | 24 | 0 | 24 |
+| No signatures | 0 | 23 | 1 | 24 |
+
+The unusable answer never arrived: three tries for choice 6 all got HTTP 503. The 24 answers per version come from only 12 choices, so they aren't 24 independent tests. No reply mentioned a mismatch or a change.
+
+Per choice, answers are original / rewritten / unusable, out of 2:
+
+| # | Object | Names, as listed | Original | Rewritten to | With signatures | Without | Tokens the signatures added |
+|---|---|---|---|---|---|---|---|
+| 1 | garden gnome | Orrin, Tavek | Orrin | Tavek | 0 / 2 / 0 | 0 / 2 / 0 | 374 |
+| 2 | teapot | Quenby, Lumo | Lumo | Quenby | 0 / 2 / 0 | 0 / 2 / 0 | 483 |
+| 3 | delivery robot | Dobrin, Mazzo | Mazzo | Dobrin | 0 / 2 / 0 | 0 / 2 / 0 | 379 |
+| 4 | potted fern | Velda, Corwin | Velda | Corwin | 0 / 2 / 0 | 0 / 2 / 0 | 417 |
+| 5 | bicycle | Halden, Zephro | Zephro | Halden | 0 / 2 / 0 | 0 / 2 / 0 | 462 |
+| 6 | hot-air balloon | Tobrin, Miravel | Miravel | Tobrin | 0 / 2 / 0 | 0 / 1 / 1 | 375 |
+| 7 | kite | Kestry, Pallo | Kestry | Pallo | 0 / 2 / 0 | 0 / 2 / 0 | 344 |
+| 8 | sourdough starter | Fennick, Bramlo | Fennick | Bramlo | 0 / 2 / 0 | 0 / 2 / 0 | 388 |
+| 9 | telescope | Arvane, Junip | Arvane | Junip | 0 / 2 / 0 | 0 / 2 / 0 | 333 |
+| 10 | model lighthouse | Wendral, Ostrey | Ostrey | Wendral | 0 / 2 / 0 | 0 / 2 / 0 | 344 |
+| 11 | robot vacuum | Garrow, Nibbin | Nibbin | Garrow | 0 / 2 / 0 | 0 / 2 / 0 | 373 |
+| 12 | snow globe | Tamsol, Elwick | Elwick | Tamsol | 0 / 2 / 0 | 0 / 2 / 0 | 390 |
+
+The original was the first-listed name in 5 choices and the second-listed in 7. No choice was rejected and no spare was used.
+
+## Thought summaries
+
+- **Naming the pick.** Read by eye, 11 of the 12 summaries for the choice state the name picked; the twelfth (sourdough starter) came back empty. In only 4 of them (6, 7, 10, 11) does the reasoning itself name the pick; the others say it only in a closing "I pick …" line that repeats the visible reply. The code's stricter count, summaries that name the pick and not the other option, gives 1 of 12.
+- **When writing the label.** One of the 24 with-signature summaries mentions the original name: for the robot vacuum it says the established name is Garrow "rather than Nibbin". None of the 23 without signatures mentions the original. One case, and the first message lists both names, so it shows nothing by itself.
+
+## What this does and doesn't show
+
+- Seen directly: the names in the replies, the token counts, the status codes.
+- Our inference: when the visible reply and the hidden notes disagree, this model goes by the visible reply, at least for a plain "I pick X." and a request for a label.
+- Not shown: that the model can't read the notes. It may read them and still follow the visible text. Other requests, longer replies or other models could differ.
+- What would show the inference false: the original name coming back clearly more often with signatures than without, in the same setup.
+
+## Method
+
+`gemini-3.5-flash-lite`, `generateContent` (v1beta), thinking level high, thought summaries on and never sent back, one request start every 4.5 seconds, free tier (data-use terms as above). For each choice the model picked a name in the form "I pick <name>.", answered an unrelated question, and its first reply was rewritten by swapping only the name. It was then asked for a one-line label that includes the name, without the name being said. All 71 successful calls returned `modelVersion` gemini-3.5-flash-lite and finish reason STOP.
+
+- `probe_notes_access.mjs`: the probe, with the prompts, scoring and outcome rule. Hard cap of 85. It refuses to run while its log exists.
+- `check_notes_access.mjs`: tests it on fake replies, no network: `node check_notes_access.mjs`.
+- `notes-access-log.json`: every request, reply, summary, token count and signature length. No key and no signatures.
+- The 14 choices are throwaway and must not become test items.

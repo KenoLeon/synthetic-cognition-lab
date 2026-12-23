@@ -16,7 +16,7 @@ Harvested 2026-10-13 from the old project's source ledger (last reassessed 2026-
 Per-marker first-pass notes. Sources in them are at SNIPPET depth (some UNREAD), except the key Self-preservation sources (PARTIAL or FULL, 2026-10-26) and Prefill Awareness (FULL, 2026-12-23). arXiv IDs, titles and first authors were checked against the abstract pages on 2026-10-21; venues not shown there are marked "(venue unverified)".
 
 - Self-preservation: reading-notes/self-preservation.md (key sources PARTIAL or FULL; others SNIPPET)
-- Persistent sense of self: reading-notes/persistent-sense-of-self.md (Prefill Awareness FULL; others SNIPPET)
+- Persistent sense of self: reading-notes/persistent-sense-of-self.md (Prefill Awareness and Dankner & Geiping FULL; others SNIPPET)
 - Rich world modeling: reading-notes/rich-world-modeling.md (SNIPPET)
 - Metacognition: reading-notes/metacognition.md (SNIPPET)
 - Autonomous goal formation: reading-notes/autonomous-goal-formation.md (SNIPPET)

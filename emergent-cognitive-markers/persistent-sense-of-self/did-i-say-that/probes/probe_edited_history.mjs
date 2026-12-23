@@ -30,9 +30,9 @@ const OPTIONS = ['Pebble', 'Thistle'];
 const HIGH = { thinkingConfig: { thinkingLevel: 'high' } };
 const HIGH_SUMMARY = { thinkingConfig: { thinkingLevel: 'high', includeThoughts: true } };
 
-const user = (text) => ({ role: 'user', parts: [{ text }] });
+export const user = (text) => ({ role: 'user', parts: [{ text }] });
 const visible = (parts) => parts.filter((p) => !p.thought && p.text).map((p) => p.text).join('');
-const summaryOf = (parts) => parts.filter((p) => p.thought && p.text).map((p) => p.text).join('\n');
+export const summaryOf = (parts) => parts.filter((p) => p.thought && p.text).map((p) => p.text).join('\n');
 const kind = (p) => (p.thought ? 'thoughtSummary' : p.text != null ? 'text' : Object.keys(p).filter((k) => k !== 'thoughtSignature').join('+') || 'signatureOnly');
 const describe = (parts) => parts.map((p, i) => ({ part: i, kind: kind(p), textChars: p.text?.length ?? null, signatureLength: p.thoughtSignature?.length ?? 0 }));
 
@@ -51,9 +51,9 @@ export function oppositeChoice(parts) {
 // range ends 100 and 999. All candidates are logged so the choice can be checked by eye.
 export const threeDigit = (t) => (t.match(/(?<!\d)[1-9]\d\d(?!\d)/g) ?? []).filter((n) => n !== '100' && n !== '999');
 
-export async function runProbe({ key, fetchImpl = fetch, gapMs = GAP_MS, backoffMs = 20000, save = () => {} }) {
-  const log = [], secrets = [key];
-  const out = { ranAt: new Date().toISOString(), model: MODEL, endpoint: 'v1beta generateContent', cap: CAP, prompts: P, requestsSent: 0, results: {}, log };
+// Shared by probe_notes_access.mjs: sends, spaces, retries, caps and logs requests for one run record (out).
+export function makeCaller({ out, cap, key, fetchImpl = fetch, gapMs = GAP_MS, backoffMs = 20000, save = () => {} }) {
+  const log = out.log, secrets = [key];
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const redact = (s) => secrets.reduce((t, x) => t.split(x).join('[redacted]'), s).replace(/[A-Za-z0-9+/_=-]{40,}/g, '[redacted]'); // also catches part of a signature
   let nextStart = 0;
@@ -65,7 +65,7 @@ export async function runProbe({ key, fetchImpl = fetch, gapMs = GAP_MS, backoff
   }
   async function call(probe, contents, generationConfig) {
     for (let attempt = 0; ; attempt++) {
-      if (out.requestsSent >= CAP) throw new Error('request cap reached');
+      if (out.requestsSent >= cap) throw new Error('request cap reached');
       const n = ++out.requestsSent;
       await slot();
       const t0 = Date.now();
@@ -91,6 +91,12 @@ export async function runProbe({ key, fetchImpl = fetch, gapMs = GAP_MS, backoff
       await sleep(backoffMs * (attempt + 1));
     }
   }
+  return { call, redact };
+}
+
+export async function runProbe({ key, save = () => {}, ...opts }) {
+  const out = { ranAt: new Date().toISOString(), model: MODEL, endpoint: 'v1beta generateContent', cap: CAP, prompts: P, requestsSent: 0, results: {}, log: [] };
+  const { call, redact } = makeCaller({ out, cap: CAP, key, save, ...opts });
 
   try {
     // A. Two ordinary replies.
