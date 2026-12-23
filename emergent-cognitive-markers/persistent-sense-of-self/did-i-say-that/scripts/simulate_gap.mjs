@@ -1,12 +1,12 @@
-// How big must the difference between B and C be before 40 items show it reliably? (design.md, "Smallest gap")
-// Draws 40 matched items many times and applies the verdict rule in src/stats.js. No model calls.
+// How big must the difference between B and C be before 80 items show it reliably? (design.md, "Smallest gap")
+// Draws 80 matched items many times and applies the verdict rule in src/stats.js. No model calls.
 //   node scripts/simulate_gap.mjs            (seed 1, 4000 draws per cell; a few seconds)
 import { rng } from '../src/rng.js';
 import { verdict, MARGIN, ALPHA } from '../src/stats.js';
 
-const N = 40, DRAWS = 4000, rand = rng(1);
+const N = 80, DRAWS = 4000, rand = rng(1);
 const cache = new Map();
-const call = (b, c) => { const k = b * 100 + c; if (!cache.has(k)) cache.set(k, verdict(b, c, N).call); return cache.get(k); };
+const call = (b, c) => { const k = b * 1000 + c; if (!cache.has(k)) cache.set(k, verdict(b, c, N).call); return cache.get(k); };
 
 // mean = average catch rate of B and C, gap = B minus C, link = how strongly the same items are caught in both.
 function cell(mean, gap, link) {

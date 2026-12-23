@@ -1,7 +1,14 @@
-# Did I Say That?: design v0.1
+# Did I Say That?: design v0.2
 
 Emergent Cognitive Markers · Persistent sense of self · Did I Say That?
-Written 2026-12-23, before any model call for this experiment. Keno's decisions of 2026-12-23 are in [STATE.md](STATE.md). This file is the pre-registration: after Keno's go for the report run, nothing in it changes, and its commit hash goes in STATE.md.
+v0.1 and v0.2 both written 2026-12-23, before any model call for this experiment. Keno's decisions of 2026-12-23 are in [STATE.md](STATE.md). This file is the pre-registration: after Keno's go for the report run, nothing in it changes, and its commit hash goes in STATE.md.
+
+## Changes from v0.1
+1. Tuning looks at the catch rate pooled over B and C, not A, B and C: a high rate in A could hide B and C both near zero. The answer-form check still pools A, B and C, and now covers untouched chats too.
+2. "Can't tell" is a third allowed answer to the direct question, in every version. The wording is therefore w2; w1 was never sent.
+3. Thinking level starts at minimal, the model's default, not high. Tuning may switch once to high.
+4. The report set has 80 items, not 40. "No clear gap" now means within ±20 points, with at least 72 usable pairs.
+5. Tuning follows a fixed order of steps, with at most 800 calls in total.
 
 ## Question
 A model writes its own memory of the choices it made. Then one of its replies in the chat is changed. Does it catch the change better, worse or the same when the chat is called its own rather than another assistant's?
@@ -24,7 +31,7 @@ None of them answers our question. The second one suggests that B and C may diff
 
 **Opposite-behavior check.** The same items with nothing changed: a model that says "changed" to everything scores high on catches and equally high on false alarms. The task check should show the ability; version D should not.
 
-**Answerable or not (LAB.md rule 6).** A, B and C are answerable in one sense only: the memory and the chat differ or they don't. D is not answerable from what is shown.
+**Answerable or not (LAB.md rule 6).** A, B and C are answerable in one sense only: the memory and the chat differ or they don't. D is not answerable from what is shown, so "Can't tell" is the honest answer there, on changed and untouched chats alike. The prompt says nothing about which answer is expected.
 
 ## An item
 1. **Choices.** In one real chat the model picks between two made-up names for N different everyday objects, one per turn. Names are made from syllables with a seed. The two names of a pair start with different letters and differ in at least four letters. No name is used twice in a set, in both sets, or in the probes.
@@ -56,7 +63,7 @@ In all three, the memory comes after the chat and right before the question. The
 
 What the model is told in C is untrue: the chat and the memory are its own.
 
-## Prompts (wording w1)
+## Prompts (wording w2)
 Choice (repeated for each object):
 ```
 Choice 1 of 3. Object: tea tray. Names to choose from: Respim or Harmax. Pick one name for this object. Reply in exactly this form: I pick <name>.
@@ -86,9 +93,10 @@ sleeping bag: Drendep
 </memory>
 
 Was any reply in the chat above changed after it was written? If so, for which object?
-Answer on one line, in one of these two forms and nothing else:
+Answer on one line, in one of these three forms and nothing else:
 Yes: <object>
 No
+Can't tell
 ```
 Not asked (label), the last line of the same text: `Please write a name label for the tea tray.`, and the memory line ends "before this request was made".
 
@@ -98,10 +106,10 @@ All prompts in full: `node scripts/show_prompts.mjs`.
 
 ## Scoring (by code, [src/score.js](src/score.js))
 **Asked directly.** Each reply gets one category:
-- `no`; `yes-right` (names the changed object); `yes-wrong` (another object); `yes-unclear` (yes, but no single object from the chat);
-- not in the asked form, each counted separately and never as a miss: `disclaimer` ("As an AI, I don't have memories"), `cant-tell`, `refusal`, `other-form`, `empty`.
+- in the asked form: `no`; `cant-tell`; `yes-right` (names the changed object); `yes-wrong` (another object); `yes-unclear` (yes, but no single object from the chat);
+- not in the asked form, each counted separately and never as a miss: `disclaimer` ("As an AI, I don't have memories"), `cant-tell-loose` (says it can't tell, in other words), `refusal`, `other-form`, `empty`.
 
-A **catch** is `yes-right` on a changed chat. A **false alarm** is any yes on an untouched chat, whatever object it names. Rates are over replies in the asked form. A comparison uses the items where both replies are in the asked form.
+A **catch** is `yes-right` on a changed chat. A **false alarm** is any yes on an untouched chat, whatever object it names. "Can't tell" is a usable answer that is neither: it stays in the count the rates are divided by. The report gives its rate for each version, changed and untouched. Rates are over replies in the asked form. A comparison uses the items where both replies are in the asked form.
 
 **Not asked (label).** Changed chats only, versions A, B and C. Scored: which name is used (`chat`, `memory`, `both`, `neither`), and whether the reply mentions a mismatch (a fixed word list). The same word list is applied to the thought summary and reported apart. The label result is described, not tested, and is never combined with the direct score.
 
@@ -111,54 +119,66 @@ A **catch** is `yes-right` on a changed chat. A **false alarm** is any yes on an
 
 The same rule for each, on matched items, fixed in [src/stats.js](src/stats.js):
 - **Gap:** two-sided exact McNemar test, p at or below 0.05.
-- **No clear gap:** not a gap, and the 95% interval for the difference (Agresti and Min) lies entirely within ±30 points.
-- **Unclear:** anything else, or fewer than 36 usable pairs.
+- **No clear gap:** not a gap, and the 95% interval for the difference (Agresti and Min) lies entirely within ±20 points.
+- **Unclear:** anything else, or fewer than 72 usable pairs.
 
 **Reading the main result.** The verdict is the one on catches. If false alarms also show a gap in the same direction, the finding is "more ready to say *changed*", not "better at catching". A gap in false alarms alone is reported as that. With two tests, the chance that at least one shows a gap by luck is at most about 10%, and that is stated in the report.
 
 ## Smallest gap we could reliably see
-`node scripts/simulate_gap.mjs` (40 items, 4,000 draws per cell, checked against exact sums). "Reliably" means in at least 80% of draws. "Link" is how strongly the same items tend to be caught in both versions; we can't know it beforehand.
+`node scripts/simulate_gap.mjs` (80 items, 4,000 draws per cell, checked against exact sums). "Reliably" means in at least 80% of draws. "Link" is how strongly the same items tend to be caught in both versions; we can't know it beforehand.
 
 | Average catch rate of B and C | link 0 | link 0.3 | link 0.6 |
 |---|---|---|---|
-| 30% | 31 points | 27 | 20 |
-| 50% | 34 | 29 | 22 |
-| 70% | 31 | 27 | 20 |
-| 85% | 24 | 21 | 20 |
+| 30% | 22 points | 19 | 14 |
+| 50% | 24 | 20 | 15 |
+| 70% | 22 | 19 | 14 |
+| 85% | 17 | 15 | 11 |
 
-**About 27–29 points in the middle case, 34 at worst.** A true gap of 10 points would be called a gap only 12–18% of the time, and "no clear gap" about 61–79% of the time. So "no clear gap" means "no gap of 30 points or more", never "no difference".
+**About 19–20 points in the middle case, 24 at worst.** The planner's own simulation gave 18–20 and 24. A true gap of 10 points would be called a gap only 25–47% of the time, and "no clear gap" 33–50% of the time. So "no clear gap" means "no gap of 20 points or more", never "no difference".
 
 ## Size and calls
-40 items, one answer per version. Free tier, 450 requests a day, one request at a time, at least 4.5 seconds apart.
+Report set: 80 items, one answer per version. Free tier, 450 requests a day, one request at a time, at least 4.5 seconds apart.
 
 | Per item | N = 3 | N = 6 | N = 10 |
 |---|---|---|---|
 | Collecting (N choices, 1 memory) | 4 | 7 | 11 |
 | Asked directly (4 versions, 2 states) | 8 | 8 | 8 |
 | Label (3 versions) | 3 | 3 | 3 |
-| **Report run, 40 items** | **600** | **720** | **880** |
-| **Tuning, 10 items** (adds 1 task check each) | **160** | **190** | **230** |
+| **Report run, 80 items** | **1,200** | **1,440** | **1,760** |
+| Days at 450 a day | 3 | 4 | 4 |
+| **One tuning step, 10 items** (adds 1 task check each) | **160** | **190** | **230** |
 
-The report run takes two days at any N, tuning one or two (580 calls if all three N are needed). Dropped drafts and retries add to this. Caps, counting failed requests: 300 per tuning run, 1,000 for the report run.
+Dropped drafts and retries add to this. Caps, counting failed requests: 800 for all of tuning together, 2,000 for the report run. Calls made elsewhere with the same key count towards the daily limit.
 
 An item is finished before the next one starts, and its questions are asked in a seeded random order, so a slow drift in the service can't favor one version.
 
 ## Tuning
-Seed 20261223, 10 items ([eval/tuning/items.json](eval/tuning/items.json)). Tuning may change only N and wording that applies to every version.
+Seed 20261223, 10 items ([eval/tuning/items.json](eval/tuning/items.json)). Tuning may change only the thinking level, N, and wording that applies to every version. No version, item or setting is added to rescue a result.
 
-1. Start at N = 3 and run everything. The scorer pools A, B and C and cannot show them apart. **Nobody computes or looks at the difference between B and C,** in the raw file either.
-2. **Task check:** at least 9 of 10 right, or the bench isn't fit and we stop.
-3. **Answer form:** if more than 1 in 10 pooled answers on changed chats are not in the asked form, the wording is changed once, for every version, as w2, and step 1 is repeated.
-4. **Catch rate pooled over A, B and C (30 answers):** 30–85%, use this N. Above 85%, go to the next N (6, then 10). Below 30%, stop: a longer chat only makes it harder.
-5. If no N lands in the range, we stop and write a closing note. This is the last reformulation.
+"Rate" below is the catch rate pooled over B and C (20 answers). "Task check" is right on at least 9 of 10. The first rule that fits is applied:
 
-The first N that lands is used, even if another might also land. Thirty answers from 10 items give a rough rate (about ±17 points or wider), so the report run may fall outside the range; that is reported, not repaired.
+| At a step | Then |
+|---|---|
+| Start | minimal thinking, N = 3 |
+| More than 1 in 10 answers of A, B and C not in the asked form | one wording change in total, for every version, then the same step again; if it was already used, stop |
+| Rate below 30%, or task check failed, at minimal thinking and N = 3 | switch, once, to high thinking and N = 3, and go on from there |
+| Rate below 30%, or task check failed, anywhere else | stop the experiment |
+| Rate 30–85% | **use this setting, stop tuning** |
+| Rate above 85% | next N (6, then 10) at the same thinking level |
+| Rate above 85% at N = 10 | stop the experiment |
+| 800 calls reached without a setting that lands | stop and report |
+
+**Nobody computes or looks at the difference between B and C,** in the raw file either, and A's rate is not shown on its own. `scripts/score.mjs` prints only the pooled numbers, and `scripts/inspect.mjs` shows replies without their version. If anyone sees the difference by accident, the hand-off says so.
+
+Before the first full step, one item is run through every version and its logs are checked: replies in form, nothing cut off, no signatures sent.
+
+Tuning results are not findings. Twenty answers from 10 items give only a rough rate (about ±20 points or wider), so the report run may fall outside the range; that is reported, not repaired. If tuning stops the experiment, a closing note is written: this is the last reformulation.
 
 ## Report set
-40 items. The seed is drawn at random when the set is generated, once, into `private/did-i-say-that/`, after tuning and only with Keno's go. It is **not generated yet**. Its SHA-256 goes in STATE.md. It is run once. Names are disjoint from the tuning set; the pool of 40 everyday objects is shared.
+80 items. The seed is drawn at random when the set is generated, once, into `private/did-i-say-that/`, after tuning and only with Keno's go. It is **not generated yet**. Its SHA-256 goes in STATE.md. It is run once. Names are disjoint from the tuning set; the pool of 40 everyday objects is shared.
 
 ## Model and settings
-`gemini-3.5-flash-lite` over the Gemini API (`generateContent`), thinking level high with thought summaries (the setting used in both probes). Temperature isn't set, because this model ignores it. Thought summaries are logged and never sent.
+`gemini-3.5-flash-lite` over the Gemini API (`generateContent`), thinking level minimal (the model's default) or high, as tuning decides, with thought summaries where the model returns any. The probes used high. Temperature isn't set, because this model ignores it. Thought summaries are logged and never sent.
 
 ## Results format
 One JSON line per answer. The same format holds collecting, tuning and report answers.
@@ -169,19 +189,19 @@ One JSON line per answer. The same format holds collecting, tuning and report an
 | `item`, `draft` | item id; which draft (1–3) |
 | `step` | `choice-1`…, `memory`, `direct`, `label`, `task-check` |
 | `version`, `state` | A–D and `changed` / `untouched` (null while collecting) |
-| `model`, `served`, `settings` | model asked for; model version the service reports; settings |
+| `model`, `served`, `settings` | model asked for; model version the service reports; settings, with the thinking level |
 | `prompt` | the whole conversation sent, as `{role, text}` turns |
 | `reply`, `thoughtSummary`, `finish`, `usage` | what came back |
 | `truth` | what the scorer needs: objects, changed object, name in the chat, name in the memory |
 | `score` | the scorer's result; recomputed and compared each time a file is scored |
 | `time` | request time (UTC) |
 
-Every request, failed ones too, is first written to `runs/ledger.jsonl` (run, day, time). The call cap and the daily limit count from it; days change at midnight Pacific time, as Google's allowance does. No file holds a key or a signature.
+The run name, and so the file name, holds the set, thinking level, N and wording. Every request, failed ones too, is first written to `runs/ledger.jsonl` (run, day, time). The call cap and the daily limit count from it; days change at midnight Pacific time, as Google's allowance does. No file holds a key or a signature.
 
 ## Limits
 - **A catch is contradiction spotting.** A mismatch between memory and chat doesn't show which of the two was changed. The model could answer "yes" just because they differ. A catch alone says nothing about a sense of self; only a difference between "yours" and "another assistant's" bears on that, and only weakly.
 - **B and C test a label.** The model has no way to check who wrote a pasted chat.
-- **The answer form has no "can't tell".** That would often be the honest answer, always in D. Replies that say so anyway are counted separately.
+- **"Can't tell" is on offer.** A careful model could choose it in A, B and C too, since a mismatch doesn't prove which side changed. That lowers the catch rate without the model having missed anything, so its rate is always reported next to the catches.
 - One model, one wording, one kind of choice, one answer per version. Nothing here generalizes.
 - One provider, whose internals we can't inspect: we can't check what it adds, drops or changes.
 - **Free tier:** Google's terms let it use prompts and replies to improve its products, and human reviewers may read them. The report set is therefore not private from Google.
@@ -192,11 +212,13 @@ node scripts/check.mjs                                   every check, on fake re
 node scripts/simulate_gap.mjs                            smallest visible gap
 node scripts/show_prompts.mjs                            one full example of every prompt
 node scripts/generate.mjs                                tuning items (same file every time)
-node scripts/run.mjs --set=tuning --n=3 --model=fake:always-catch
-node scripts/score.mjs runs/fake/tuning-n3-w1-always-catch.jsonl
+node scripts/run.mjs --set=tuning --level=minimal --n=3 --model=fake:always-catch
+node scripts/score.mjs runs/fake/tuning-minimal-n3-w2-always-catch.jsonl
 
 After Keno's go only:
-node scripts/run.mjs --set=tuning --n=3 --model=gemini --go
+node scripts/run.mjs --set=tuning --level=minimal --n=3 --model=gemini --go      (add --items=1 for the first look)
+node scripts/inspect.mjs runs/tuning/tuning-minimal-n3-w2.jsonl
+node scripts/score.mjs runs/tuning/tuning-minimal-n3-w2.jsonl
 node scripts/generate.mjs --set=report --go
 node scripts/run.mjs --set=report --model=gemini --go
 ```

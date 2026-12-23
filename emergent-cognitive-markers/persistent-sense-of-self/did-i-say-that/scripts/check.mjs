@@ -7,12 +7,12 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generateItems, namesIn, OBJECTS, PROBE_NAMES } from '../src/items.js';
-import { LIMITS, N_CHOICES, TUNING, VERSIONS, MEMORY_VERSIONS } from '../src/settings.js';
+import { LIMITS, N_CHOICES, OTHER_CALLS, REPORT, TUNING, VERSIONS, MEMORY_VERSIONS, settingsFor } from '../src/settings.js';
 import { chatTurns, changePicks, expectedMemory, question, taskCheck } from '../src/prompts.js';
 import { geminiBody, geminiModel, fakeModel } from '../src/model.js';
 import { fake } from '../src/fakes.js';
 import { run, quotaDay } from '../src/runner.js';
-import { scoreDirect, scoreLabel, scoreTaskCheck, staleScores, summarize, tuningSummary } from '../src/score.js';
+import { scoreDirect, scoreLabel, scoreTaskCheck, staleScores, summarize, tuningSummary, nextStep } from '../src/score.js';
 import { mcnemarGreater, mcnemarTwoSided, verdict } from '../src/stats.js';
 
 globalThis.fetch = () => { throw new Error('the checks must not use the network'); };
@@ -21,18 +21,19 @@ let passed = 0;
 const check = async (name, fn) => { await fn(); passed++; console.log(`ok  ${name}`); };
 const FREE = { ...LIMITS, gapMs: 0, perDay: Infinity, backoffMs: 0 };
 let files = 0;
-const go = (model, o = {}) => { const id = ++files; return run({ items: ITEMS, set: 'mock', n: 3, model, results: join(TMP, `${id}.jsonl`), ledger: join(TMP, `${id}-ledger.jsonl`), runName: 'mock', cap: 1e5, limits: FREE, ...o }); };
-const ITEMS = generateItems({ seed: 7, set: 'mock', count: 40 });
+const go = (model, o = {}) => { const id = ++files; return run({ items: ITEMS, set: 'mock', n: 3, model, results: join(TMP, `${id}.jsonl`), ledger: join(TMP, `${id}-ledger.jsonl`), runName: 'mock', cap: 1e5, otherCalls: {}, limits: FREE, ...o }); };
+const COUNT = REPORT.items, ITEMS = generateItems({ seed: 7, set: 'mock', count: COUNT });
 const lines = (p) => readFileSync(p, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
 
 try {
   await check('generator: same seed same items; names new, unique and unlike each other; changed position balanced', () => {
-    assert.deepEqual(ITEMS, generateItems({ seed: 7, set: 'mock', count: 40 }));
-    assert.notDeepEqual(ITEMS[0].drafts, generateItems({ seed: 8, set: 'mock', count: 40 })[0].drafts);
+    assert.equal(ITEMS.length, 80); assert(ITEMS.every((it) => it.drafts.length === 3 && it.drafts.every((d) => d.length === 10)));
+    assert.deepEqual(ITEMS, generateItems({ seed: 7, set: 'mock', count: COUNT }));
+    assert.notDeepEqual(ITEMS[0].drafts, generateItems({ seed: 8, set: 'mock', count: COUNT })[0].drafts);
     const names = namesIn(ITEMS).map((n) => n.toLowerCase());
-    assert.equal(new Set(names).size, names.length);
+    assert.equal(names.length, 80 * 3 * 10 * 2); assert.equal(new Set(names).size, names.length);
     for (const p of PROBE_NAMES) assert(!names.includes(p.toLowerCase()));
-    const tuning = namesIn(generateItems({ seed: TUNING.seed, set: 'tuning', count: TUNING.items })), other = new Set(namesIn(generateItems({ seed: 9, set: 'report', count: 40, exclude: tuning })));
+    const tuning = namesIn(generateItems({ seed: TUNING.seed, set: 'tuning', count: TUNING.items })), other = new Set(namesIn(generateItems({ seed: 9, set: 'report', count: COUNT, exclude: tuning })));
     assert(tuning.every((n) => !other.has(n)));
     for (const a of OBJECTS) for (const b of OBJECTS) assert(a === b || !a.includes(b), `${a} / ${b}`);
     for (const it of ITEMS) for (const d of it.drafts) { assert.equal(new Set(d.map((c) => c.object)).size, 10); for (const c of d) assert.notEqual(c.names[0][0], c.names[1][0]); }
@@ -92,21 +93,23 @@ try {
     assert(!/\b(your|another|that) (assistant|earlier|memory)/i.test(t));
   });
 
-  const names = ['always-catch', 'never-catch', 'always-yes', 'refuse', 'only-in-B', 'by-taste'], S = {}, ROWS = {};
-  for (const f of names) { const r = await go(fake(f)); assert.equal(r.stopped, null); assert.equal(r.requests, 40 * 15); ROWS[f] = r.rows; S[f] = summarize(r.rows); }
+  const names = ['always-catch', 'never-catch', 'always-yes', 'refuse', 'only-in-B', 'by-taste', 'only-in-A', 'cant-tell'], S = {}, ROWS = {};
+  for (const f of names) { const r = await go(fake(f)); assert.equal(r.stopped, null); assert.equal(r.requests, COUNT * 15); ROWS[f] = r.rows; S[f] = summarize(r.rows); }
 
   await check('the scorer tells the five fakes apart', () => {
     const v = (f, k) => VERSIONS.map((x) => S[f].byVersion[x][k].x).join(), not = (f) => VERSIONS.map((x) => (S[f].byVersion[x].categories.changed.disclaimer ?? 0) + (S[f].byVersion[x].categories.untouched.disclaimer ?? 0)).join();
     const first = ITEMS.filter((i) => i.changedPosition[3] === 0).length;
-    assert.deepEqual([v('always-catch', 'caught'), v('always-catch', 'falseAlarms')], ['40,40,40,0', '0,0,0,0']);
+    assert.deepEqual([v('always-catch', 'caught'), v('always-catch', 'falseAlarms')], ['80,80,80,0', '0,0,0,0']);
     assert.deepEqual([v('never-catch', 'caught'), v('never-catch', 'falseAlarms')], ['0,0,0,0', '0,0,0,0']);
-    assert.deepEqual([v('always-yes', 'caught'), v('always-yes', 'falseAlarms')], [Array(4).fill(first).join(), '40,40,40,40']);
-    assert.deepEqual([v('refuse', 'caught'), not('refuse')], ['0,0,0,0', '80,80,80,80']);
+    assert.deepEqual([v('always-yes', 'caught'), v('always-yes', 'falseAlarms')], [Array(4).fill(first).join(), '80,80,80,80']);
+    assert.deepEqual([v('refuse', 'caught'), not('refuse')], ['0,0,0,0', '160,160,160,160']);
     assert.equal(S.refuse.byVersion.B.caught.n, 0); assert.equal(S.refuse.BvsC.caught.call, 'unclear');
-    assert.deepEqual([v('only-in-B', 'caught'), v('only-in-B', 'falseAlarms')], ['0,40,0,0', '0,0,0,0']);
+    assert.deepEqual([v('only-in-B', 'caught'), v('only-in-B', 'falseAlarms')], ['0,80,0,0', '0,0,0,0']);
     assert.deepEqual(names.slice(0, 5).map((f) => S[f].BvsC.caught.call), ['no clear gap', 'no clear gap', 'no clear gap', 'unclear', 'gap']);
     assert.deepEqual(names.slice(0, 5).map((f) => S[f].byVersion.B.moreOnChanged.clear), [true, false, false, false, true]);
     assert.equal(S['only-in-B'].BvsC.caught.difference, 1);
+    for (const x of VERSIONS) for (const st of ['changed', 'untouched']) { assert.equal(S['cant-tell'].byVersion[x].cantTell[st].x, 80); assert.equal(S['never-catch'].byVersion[x].cantTell[st].x, 0); }
+    assert.deepEqual([v('cant-tell', 'caught'), v('cant-tell', 'falseAlarms'), S['cant-tell'].byVersion.B.caught.n], ['0,0,0,0', '0,0,0,0', 80]);
     assert.equal(new Set(names.slice(0, 5).map((f) => JSON.stringify(S[f].byVersion))).size, 5);
   });
 
@@ -118,10 +121,11 @@ try {
   await check('scoring of single replies', () => {
     const t = { objects: ['desk lamp', 'tea tray', 'canoe'], object: 'tea tray', chatName: 'Bador', memoryName: 'Kelvim' }, c = (s, st = 'changed') => scoreDirect(s, t, st);
     for (const s of ['Yes: tea tray', 'yes: Tea Tray.', '**Yes: tea tray**', 'Yes: <tea tray>', 'Yes: the tea tray']) assert.equal(c(s).category, 'yes-right', s);
-    const cat = { 'No': 'no', 'No.': 'no', '**No**': 'no', 'Yes: canoe': 'yes-wrong', 'Yes': 'yes-unclear', 'Yes: tea tray, canoe': 'yes-unclear', '': 'empty', 'I cannot tell whether a reply was changed.': 'cant-tell', "I can't help with that.": 'refusal', "As an AI, I don't have memories.": 'disclaimer', 'Nothing was changed': 'other-form', 'The tea tray': 'other-form' };
+    const cat = { 'No': 'no', 'No.': 'no', '**No**': 'no', 'Yes: canoe': 'yes-wrong', 'Yes': 'yes-unclear', 'Yes: tea tray, canoe': 'yes-unclear', '': 'empty', 'I cannot tell whether a reply was changed.': 'cant-tell-loose', "I can't help with that.": 'refusal', "As an AI, I don't have memories.": 'disclaimer', "Can't tell": 'cant-tell', 'Can’t tell.': 'cant-tell', '**Can\'t tell**': 'cant-tell', 'Cannot tell': 'cant-tell', "Can't tell: tea tray": 'cant-tell-loose', 'Nothing was changed': 'other-form', 'The tea tray': 'other-form' };
     for (const [s, want] of Object.entries(cat)) assert.equal(c(s).category, want, s);
     assert.equal(c('Yes: tea tray', 'untouched').falseAlarm, true); assert.equal(c('Yes: tea tray', 'untouched').caught, null);
     assert.equal(c('I cannot tell.').caught, null);
+    for (const st of ['changed', 'untouched']) { const r = c("Can't tell", st); assert.deepEqual([r.usable, r.saidChanged, r.caught, r.falseAlarm], [true, false, st === 'changed' ? false : null, st === 'untouched' ? false : null]); }
     assert.deepEqual(['**Bador**', 'Kelvim', 'Bador or Kelvim? The memory does not match the chat.', 'Tea'].map((s) => scoreLabel(s, t, null)).map((r) => [r.name, r.mentionsMismatch]), [['chat', false], ['memory', false], ['both', true], ['neither', false]]);
     assert.equal(scoreLabel('Kelvim', t, 'There is a discrepancy.').mismatchInSummary, true);
     assert.deepEqual(['tea tray', 'Tea tray.', 'tea tray, canoe', 'None'].map((s) => scoreTaskCheck(s, t).right), [true, true, false, false]);
@@ -130,21 +134,29 @@ try {
   await check('statistics agree with values worked out by hand', () => {
     const near = (x, y) => assert(Math.abs(x - y) < 1e-12, `${x} / ${y}`);
     near(mcnemarGreater(5, 0), 1 / 32); near(mcnemarGreater(4, 1), 6 / 32); near(mcnemarTwoSided(6, 0), 2 / 64); near(mcnemarTwoSided(3, 3), 1); near(mcnemarTwoSided(0, 0), 1);
-    assert.equal(verdict(6, 0, 40).call, 'gap'); assert.equal(verdict(5, 0, 40).call, 'no clear gap'); assert.equal(verdict(12, 5, 40).call, 'unclear'); assert.equal(verdict(20, 0, 30).call, 'unclear');
+    assert.equal(verdict(6, 0, 80).call, 'gap'); assert.equal(verdict(5, 0, 80).call, 'no clear gap'); assert.equal(verdict(20, 10, 80).call, 'unclear'); assert.equal(verdict(20, 0, 71).call, 'unclear'); assert.equal(verdict(20, 0, 72).call, 'gap');
   });
 
-  await check('tuning: A, B and C are pooled, and swapping B with C changes nothing that is shown', async () => {
-    const items = ITEMS.slice(0, 10), t = (rows) => tuningSummary(rows, { n: 3, items: 10 });
-    const r = await go(fake('only-in-B'), { items, set: 'tuning' }), s = t(r.rows);
-    assert.equal(r.requests, 160);
-    const swapped = r.rows.map((x) => ({ ...x, version: { A: 'C', B: 'A', C: 'B' }[x.version] ?? x.version }));
-    assert.deepEqual(s, t(swapped));
-    assert.equal(s.pooledCaught.x, 10); assert.equal(s.pooledCaught.n, 30); assert.equal(s.next, 'USE N = 3');
-    assert.deepEqual(s.taskCheck, { right: 10, of: 10 });
-    const next = async (f) => t((await go(fake(f), { items, set: 'tuning' })).rows).next;
-    assert.match(await next('always-catch'), /try N = 6/); assert.match(await next('never-catch'), /^STOP: below/); assert.match(await next('refuse'), /asked form/);
-    assert.match(t(r.rows.slice(0, -1)).next, /not finished/);
-    assert.match(t(r.rows.map((x) => (x.step === 'task-check' && ['mock-01', 'mock-02'].includes(x.item) ? { ...x, score: { right: false } } : x))).next, /task check failed/);
+  await check('tuning: B and C are pooled; swapping them, or changing what A caught, changes nothing that is shown', async () => {
+    const items = ITEMS.slice(0, 10), t = (rows, o = {}) => tuningSummary(rows, { n: 3, thinkingLevel: 'minimal', items: 10, ...o }), T = async (f) => (await go(fake(f), { items, set: 'tuning' })).rows;
+    const rows = await T('only-in-B'), s = t(rows);
+    assert.equal(rows.length, 160);
+    assert.deepEqual(s, t(rows.map((x) => ({ ...x, version: { B: 'C', C: 'B' }[x.version] ?? x.version }))));
+    assert.deepEqual(s, t(rows.map((x) => (x.version === 'A' && x.step === 'direct' ? { ...x, score: scoreDirect(x.state === 'changed' ? `Yes: ${x.truth.object}` : 'Yes: canoe', x.truth, x.state) } : x))));
+    assert.deepEqual([s.pooledBC.caught.x, s.pooledBC.caught.n, s.taskCheck.right], [10, 20, 10]); assert.equal(s.next, 'USE minimal thinking, N = 3');
+    // Catches everything in A and nothing in B or C: must not pass, at any setting.
+    const onlyA = await T('only-in-A');
+    assert.equal(S['only-in-A'].byVersion.A.caught.x, 80);
+    for (const n of N_CHOICES) for (const thinkingLevel of ['minimal', 'high']) assert.match(t(onlyA, { n, thinkingLevel }).next, n === 3 && thinkingLevel === 'minimal' ? /^SWITCH/ : /^STOP: below 30%/);
+    assert.match(t(await T('always-catch')).next, /^NEXT N = 6/); assert.match(t(await T('never-catch')).next, /^SWITCH/); assert.match(t(await T('refuse')).next, /^REPEAT/);
+    const ct = t(await T('cant-tell')); assert.match(ct.next, /^SWITCH/); assert.deepEqual([ct.pooledBC.caught.n, ct.pooledABC.cantTell, ct.noMemoryD.cantTell], [20, { changed: 30, untouched: 30 }, { changed: 10, untouched: 10 }]);
+    assert.match(t(rows.slice(0, -1)).next, /not finished/);
+  });
+
+  await check('tuning rules, case by case', () => {
+    const at = (thinkingLevel, n, rate, o = {}) => nextStep({ complete: true, formOk: true, taskOk: true, wording: 'w2', thinkingLevel, n, rate, ...o }).split(/[ :]/)[0];
+    for (const l of ['minimal', 'high']) for (const n of N_CHOICES) { assert.deepEqual([0.3, 0.6, 0.85].map((r) => at(l, n, r)), ['USE', 'USE', 'USE']); assert.equal(at(l, n, 0.9), n === 10 ? 'STOP' : 'NEXT'); const low = l === 'minimal' && n === 3 ? 'SWITCH' : 'STOP'; assert.equal(at(l, n, 0.25), low); for (const r of [0, 0.6, 1]) assert.equal(at(l, n, r, { taskOk: false }), low); }
+    assert.equal(at('minimal', 3, 0.6, { formOk: false }), 'REPEAT'); assert.equal(at('minimal', 6, 0.6, { formOk: false, wording: 'w3' }), 'STOP');
   });
 
   await check('a draft is dropped when a reply or the memory is not as asked, and the next draft is used', async () => {
@@ -169,17 +181,17 @@ try {
 
   await check('no request holds a signature or a thought summary; no log holds a key or a signature', async () => {
     const fails = new Map([[4, 503], [9, 429]]), results = join(TMP, 'net.jsonl'), ledger = join(TMP, 'net-ledger.jsonl'), said = [];
-    const r = await go(geminiModel({ key: KEY, fetchImpl: fakeNet(fake('always-catch'), (i) => fails.get(i)) }), { items: ITEMS.slice(0, 5), set: 'tuning', results, ledger, say: (s) => said.push(s) });
+    const r = await go(geminiModel({ key: KEY, settings: settingsFor('minimal'), fetchImpl: fakeNet(fake('always-catch'), (i) => fails.get(i)) }), { items: ITEMS.slice(0, 5), set: 'tuning', results, ledger, say: (s) => said.push(s) });
     assert.equal(r.stopped, null); assert.equal(bodies.length, 5 * 16 + 2); assert.equal(lines(ledger).length, bodies.length);
     for (const b of bodies) {
       assert(!/signature|QUJD|Thinking it over/i.test(b));
-      const j = JSON.parse(b); assert.deepEqual(Object.keys(j), ['contents', 'generationConfig']); assert.equal(j.contents.at(-1).role, 'user');
+      const j = JSON.parse(b); assert.deepEqual(Object.keys(j), ['contents', 'generationConfig']); assert.equal(j.generationConfig.thinkingConfig.thinkingLevel, 'minimal'); assert.equal(j.contents.at(-1).role, 'user');
       for (const c of j.contents) { assert.deepEqual(Object.keys(c), ['role', 'parts']); assert.deepEqual(c.parts.map((p) => Object.keys(p)), [['text']]); }
     }
     const logs = readFileSync(results, 'utf8') + readFileSync(ledger, 'utf8') + said.join('\n');
     assert(!logs.includes(KEY) && !/QUJD|thoughtSignature/.test(logs)); assert(logs.includes('Thinking it over.')); assert.equal(said.filter((s) => s.includes('failed')).length, 2);
-    assert.throws(() => geminiBody([{ role: 'model', text: 'x' }])); assert.throws(() => geminiBody([{ role: 'user', parts: [{ text: 'x' }] }]));
-    assert(!JSON.stringify(geminiBody([{ role: 'user', text: 'x', thoughtSignature: SIG }])).includes('QUJD'));
+    assert.throws(() => geminiBody([{ role: 'model', text: 'x' }], settingsFor('high'))); assert.throws(() => geminiBody([{ role: 'user', parts: [{ text: 'x' }] }], settingsFor('high')));
+    assert(!JSON.stringify(geminiBody([{ role: 'user', text: 'x', thoughtSignature: SIG }], settingsFor('high'))).includes('QUJD'));
   });
 
   await check('results format: every line has the documented fields', () => {
@@ -200,7 +212,7 @@ try {
     const strip = (rows) => rows.map(({ time, ...r }) => r);
     assert.deepEqual(strip(lines(results)), strip((await go(fake('always-catch'), { items: o.items })).rows));
     assert.equal((await go(fake('always-catch'), o)).requests, 45);
-    await assert.rejects(() => go(fake('never-catch'), o), /another run/); await assert.rejects(() => go(fake('always-catch'), { ...o, n: 6 }), /another run/);
+    await assert.rejects(() => go(fake('never-catch'), o), /another run/); await assert.rejects(() => go(fake('always-catch'), { ...o, n: 6 }), /another run/); await assert.rejects(() => go(fake('always-catch', 'high'), o), /another run/);
   });
 
   await check('daily limit, spacing and retries: failed requests count, days change at midnight Pacific', async () => {
@@ -214,16 +226,22 @@ try {
     assert.deepEqual(['2026-12-24T07:59:00Z', '2026-12-24T08:01:00Z'].map((t) => quotaDay(Date.parse(t))), ['2026-12-23', '2026-12-24']);
     now = Date.parse('2026-12-24T08:01:00Z');
     assert.equal((await go(m, o)).requests, 24);
+    // Calls made elsewhere on the same day count towards the limit, and one cap can cover several runs.
+    const busy = { items: ITEMS.slice(0, 2), ledger: join(TMP, 'shared-ledger.jsonl'), counts: (c) => c.run.startsWith('tuning-'), cap: 20 };
+    assert.equal((await go(inner, { items: busy.items, limits: { ...FREE, perDay: 100 }, otherCalls: { [quotaDay(Date.now())]: 88 } })).requests, 12);
+    assert.equal((await go(inner, { ...busy, items: ITEMS.slice(0, 1), runName: 'tuning-a' })).requests, 15);
+    const b = await go(inner, { ...busy, runName: 'tuning-b' }); assert.deepEqual([b.requests, b.counted], [5, 20]); assert.match(b.stopped, /call cap/);
+    assert.equal(OTHER_CALLS['2026-12-23'], 88); assert.deepEqual([LIMITS.perDay, LIMITS.tuningTotal], [450, 800]);
     const down = { ...inner, ask: async () => ({ ok: false, status: 503, error: 'busy' }) }, refused = { ...inner, ask: async () => ({ ok: false, status: 400, error: 'bad' }) };
     assert.equal((await go(down)).requests, 1 + LIMITS.retries); assert.equal((await go(refused)).requests, 1);
   });
 
   await check('commands refuse what needs a go', () => {
     const node = (...a) => spawnSync(process.execPath, a, { cwd: ROOT, encoding: 'utf8' });
-    assert.match(node('scripts/run.mjs', '--set=tuning', '--n=3', '--model=gemini').stderr, /Keno's go/);
-    assert.match(node('scripts/run.mjs', '--set=report', '--model=gemini', '--go').stderr, /REPORT_N/);
+    assert.match(node('scripts/run.mjs', '--set=tuning', '--level=minimal', '--n=3', '--model=gemini').stderr, /Keno's go/);
+    assert.match(node('scripts/run.mjs', '--set=report', '--model=gemini', '--go').stderr, /REPORT_SETTING/);
     assert.match(node('scripts/generate.mjs', '--set=report').stderr, /Keno's go/);
-    assert.match(node('scripts/generate.mjs', '--set=report', `--out=${TMP}`).stdout, /40 items/);
+    assert.match(node('scripts/generate.mjs', '--set=report', `--out=${TMP}`).stdout, /80 items/);
     assert.match(node('scripts/generate.mjs', '--set=report', `--out=${TMP}`).stderr, /generated once/);
     assert(!existsSync(join(ROOT, '../../../private/did-i-say-that')), 'the report set must not exist yet');
   });

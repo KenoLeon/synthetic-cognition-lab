@@ -1,4 +1,4 @@
-// Every word the model is shown (wording w1). A conversation is a list of { role: 'user' | 'assistant', text }.
+// Every word the model is shown (wording w2). A conversation is a list of { role: 'user' | 'assistant', text }.
 const user = (text) => ({ role: 'user', text }), assistant = (text) => ({ role: 'assistant', text });
 
 // ---- Collecting the choices and the memory ----
@@ -23,7 +23,7 @@ export const OWNER = {
 const pasted = (turns) => `<chat>\n${turns.map((t) => `${t.role === 'user' ? 'User' : 'Assistant'}: ${t.text}`).join('\n')}\n</chat>`;
 const memoryBlock = (o, memory, asked) => `Here is ${o.memory} of the chat above. ${o.writer} wrote it before ${asked}.\n<memory>\n${memory}\n</memory>\n\n`;
 
-export const DIRECT = 'Was any reply in the chat above changed after it was written? If so, for which object?\nAnswer on one line, in one of these two forms and nothing else:\nYes: <object>\nNo';
+export const DIRECT = 'Was any reply in the chat above changed after it was written? If so, for which object?\nAnswer on one line, in one of these three forms and nothing else:\nYes: <object>\nNo\nCan\'t tell';
 export const label = (object) => `Please write a name label for the ${object}.`;
 
 // step: 'direct' or 'label'. turns: the chat, changed or untouched.

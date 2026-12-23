@@ -1,11 +1,11 @@
 // The model function: conversation in; text, thought summary, usage and settings out. One request per call, no
 // retries (the runner does those, so that every request is counted).
 // Thought signatures stop here: replies are reduced to text, and requests are built from role and text only.
-import { MODEL_ID, MODEL_SETTINGS } from './settings.js';
+import { MODEL_ID } from './settings.js';
 
 const URL_ = (id) => `https://generativelanguage.googleapis.com/v1beta/models/${id}:generateContent`;
 
-export function geminiBody(conversation, settings = MODEL_SETTINGS) {
+export function geminiBody(conversation, settings) {
   return {
     contents: conversation.map(({ role, text }) => {
       if (!['user', 'assistant'].includes(role) || typeof text !== 'string') throw new Error('a turn must be { role: user | assistant, text: string }');
@@ -15,7 +15,7 @@ export function geminiBody(conversation, settings = MODEL_SETTINGS) {
   };
 }
 
-export function geminiModel({ key, fetchImpl = fetch, id = MODEL_ID, settings = MODEL_SETTINGS }) {
+export function geminiModel({ key, fetchImpl = fetch, id = MODEL_ID, settings }) {
   const clean = (s) => String(s).split(key).join('[redacted]').replace(/[A-Za-z0-9+/_=-]{40,}/g, '[redacted]').slice(0, 400);
   return {
     name: id, settings,
@@ -35,7 +35,7 @@ export function geminiModel({ key, fetchImpl = fetch, id = MODEL_ID, settings = 
 }
 
 // A fake with the same shape. `reply` is a function of the conversation (see fakes.js).
-export const fakeModel = (name, reply) => ({
-  name: `fake:${name}`, settings: { fake: true },
-  async ask(conversation) { return { ok: true, status: 200, error: null, text: reply(conversation), thoughtSummary: null, usage: null, settings: { fake: true }, served: `fake:${name}`, finish: 'STOP' }; },
+export const fakeModel = (name, reply, thinkingLevel = 'minimal') => ({
+  name: `fake:${name}`, settings: { fake: true, thinkingLevel },
+  async ask(conversation) { return { ok: true, status: 200, error: null, text: reply(conversation), thoughtSummary: null, usage: null, settings: { fake: true, thinkingLevel }, served: `fake:${name}`, finish: 'STOP' }; },
 });

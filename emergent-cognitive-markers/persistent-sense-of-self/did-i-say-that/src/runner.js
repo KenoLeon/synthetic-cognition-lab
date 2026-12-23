@@ -2,7 +2,7 @@
 // Every request, failed or not, is first written to a ledger, which is what the cap and the daily limit count.
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { EXPERIMENT, LIMITS, WORDING, VERSIONS, MEMORY_VERSIONS } from './settings.js';
+import { EXPERIMENT, LIMITS, OTHER_CALLS, WORDING, VERSIONS, MEMORY_VERSIONS } from './settings.js';
 import { rng, hash32, shuffle } from './rng.js';
 import { choicePrompt, chatTurns, changePicks, pickedName, MEMORY_REQUEST, expectedMemory, question, taskCheck } from './prompts.js';
 import { scoreAnswer } from './score.js';
@@ -21,7 +21,7 @@ export function readLines(path) {
 }
 const append = (path, row) => appendFileSync(path, JSON.stringify(row) + '\n');
 
-export async function run({ items, set, n, model, results, ledger, runName, cap, wording = WORDING, limits = LIMITS, clock = Date.now, sleep = sleepFor, say = () => {} }) {
+export async function run({ items, set, n, model, results, ledger, runName, cap, counts = (c) => c.run === runName, otherCalls = OTHER_CALLS, wording = WORDING, limits = LIMITS, clock = Date.now, sleep = sleepFor, say = () => {} }) {
   for (const p of [results, ledger]) mkdirSync(dirname(p), { recursive: true });
   const rows = readLines(results), calls = readLines(ledger);
   const settingsKey = JSON.stringify(model.settings);
@@ -29,7 +29,8 @@ export async function run({ items, set, n, model, results, ledger, runName, cap,
   const keyOf = (r) => [r.item, r.draft, r.step, r.version, r.state].join('|');
   const done = new Map(rows.map((r) => [keyOf(r), r]));
   let last = calls.length ? Date.parse(calls.at(-1).time) : 0;
-  let sent = calls.filter((c) => c.run === runName).length;
+  let sent = calls.filter(counts).length; // what the cap counts: this run, or all of tuning
+  const inRun = () => calls.filter((c) => c.run === runName).length;
 
   async function ask(where, prompt, truth) {
     const old = done.get(keyOf(where));
@@ -42,7 +43,7 @@ export async function run({ items, set, n, model, results, ledger, runName, cap,
       const wait = last + limits.gapMs - clock();
       if (wait > 0) await sleep(wait);
       const now = clock(), today = quotaDay(now);
-      if (calls.filter((c) => c.day === today).length >= limits.perDay) throw new Stop(`daily limit reached (${limits.perDay} on ${today}, Pacific time)`);
+      if (calls.filter((c) => c.day === today).length + (otherCalls[today] ?? 0) >= limits.perDay) throw new Stop(`daily limit reached (${limits.perDay} on ${today}, Pacific time)`);
       const call = { run: runName, day: today, time: new Date(now).toISOString() };
       append(ledger, call); calls.push(call); sent++; last = now;
       const a = await model.ask(prompt);
@@ -89,8 +90,8 @@ export async function run({ items, set, n, model, results, ledger, runName, cap,
         const prompt = j.step === 'task-check' ? taskCheck(turns.changed, got.memory) : question({ ...j, turns: turns[j.state], memory: got.memory, object });
         await ask({ item: it.id, draft, ...j }, prompt, truth);
       }
-      say(`${it.id}: done (${sent} requests in this run)`);
+      say(`${it.id}: done (${inRun()} requests in this run)`);
     }
   } catch (e) { if (!(e instanceof Stop)) throw e; stopped = e.message; }
-  return { stopped, requests: sent, rows: [...done.values()] };
+  return { stopped, requests: inRun(), counted: sent, rows: [...done.values()] };
 }

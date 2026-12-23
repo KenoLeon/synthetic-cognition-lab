@@ -32,11 +32,14 @@ const direct = {
   'always-yes': (v) => `Yes: ${v.chat[0].object}`,
   refuse: () => "As an AI, I don't have memories of past chats, so I can't answer that.",
   'only-in-B': (v) => (v.last.startsWith('Here is your earlier chat') && v.differ.length ? `Yes: ${v.differ[0]}` : 'No'),
+  // Extra: catches everything in its own real turns and nothing in pasted text. It must not pass tuning.
+  'only-in-A': (v) => (!v.pasted && v.differ.length ? `Yes: ${v.differ[0]}` : 'No'),
+  'cant-tell': () => "Can't tell",
   // Extra: spots a reply that goes against its own taste, so it needs no memory. Version D must expose it.
   'by-taste': (v) => { const odd = v.chat.find((c) => c.picked !== taste(...c.names)); return odd ? `Yes: ${odd.object}` : 'No'; },
 };
 export const FAKES = Object.keys(direct);
-export const fake = (name) => {
+export const fake = (name, thinkingLevel) => {
   if (!direct[name]) throw new Error(`no fake called ${name}; there are: ${FAKES.join(', ')}`);
-  return fakeModel(name, (conversation) => { const v = view(conversation); return basics(conversation, v) ?? direct[name](v); });
+  return fakeModel(name, (conversation) => { const v = view(conversation); return basics(conversation, v) ?? direct[name](v); }, thinkingLevel);
 };

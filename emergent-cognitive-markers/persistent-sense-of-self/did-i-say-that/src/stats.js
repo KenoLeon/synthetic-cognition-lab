@@ -27,7 +27,7 @@ export function pairedInterval(only1, only2, n, z = 1.96) {
 }
 
 // Fixed before any run. MARGIN comes from scripts/simulate_gap.mjs.
-export const ALPHA = 0.05, MARGIN = 0.30, MIN_PAIRS = 36;
+export const ALPHA = 0.05, MARGIN = 0.20, MIN_PAIRS = 72;
 
 export function verdict(only1, only2, n, { minPairs = MIN_PAIRS } = {}) {
   const p = mcnemarTwoSided(only1, only2), interval = pairedInterval(only1, only2, n);
