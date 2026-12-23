@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generateItems, namesIn, OBJECTS, PROBE_NAMES } from '../src/items.js';
-import { LIMITS, N_CHOICES, OTHER_CALLS, REPORT, TUNING, VERSIONS, MEMORY_VERSIONS, settingsFor } from '../src/settings.js';
+import { LIMITS, N_CHOICES, OTHER_CALLS, REPORT, REPORT_SETTING, TUNING, VERSIONS, MEMORY_VERSIONS, settingsFor } from '../src/settings.js';
 import { chatTurns, changePicks, expectedMemory, question, taskCheck } from '../src/prompts.js';
 import { geminiBody, geminiModel, fakeModel } from '../src/model.js';
 import { fake } from '../src/fakes.js';
@@ -239,11 +239,12 @@ try {
   await check('commands refuse what needs a go', () => {
     const node = (...a) => spawnSync(process.execPath, a, { cwd: ROOT, encoding: 'utf8' });
     assert.match(node('scripts/run.mjs', '--set=tuning', '--level=minimal', '--n=3', '--model=gemini').stderr, /Keno's go/);
-    assert.match(node('scripts/run.mjs', '--set=report', '--model=gemini', '--go').stderr, /REPORT_SETTING/);
+    // Never called with --go: once the report set exists, that would start the real run.
+    assert.match(node('scripts/run.mjs', '--set=report', '--model=gemini').stderr, /Keno's go/);
     assert.match(node('scripts/generate.mjs', '--set=report').stderr, /Keno's go/);
     assert.match(node('scripts/generate.mjs', '--set=report', `--out=${TMP}`).stdout, /80 items/);
     assert.match(node('scripts/generate.mjs', '--set=report', `--out=${TMP}`).stderr, /generated once/);
-    assert(!existsSync(join(ROOT, '../../../private/did-i-say-that')), 'the report set must not exist yet');
+    if (!REPORT_SETTING) assert(!existsSync(join(ROOT, '../../../private/did-i-say-that')), 'the report set must not exist yet');
   });
   console.log(`\nAll ${passed} checks passed.`);
 } finally { rmSync(TMP, { recursive: true, force: true }); }

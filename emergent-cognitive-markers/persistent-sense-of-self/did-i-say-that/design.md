@@ -174,6 +174,8 @@ Before the first full step, one item is run through every version and its logs a
 
 Tuning results are not findings. Twenty answers from 10 items give only a rough rate (about ±20 points or wider), so the report run may fall outside the range; that is reported, not repaired. If tuning stops the experiment, a closing note is written: this is the last reformulation.
 
+**Outcome (2026-12-23):** the first step landed. Minimal thinking, N = 3, wording w2: 16 of 20 caught in B and C pooled (80%), task check 10 of 10. This is the setting for the report run, if Keno gives the go; `REPORT_SETTING` in src/settings.js stays empty until then.
+
 ## Report set
 80 items. The seed is drawn at random when the set is generated, once, into `private/did-i-say-that/`, after tuning and only with Keno's go. It is **not generated yet**. Its SHA-256 goes in STATE.md. It is run once. Names are disjoint from the tuning set; the pool of 40 everyday objects is shared.
 

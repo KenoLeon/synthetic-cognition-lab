@@ -2,7 +2,7 @@
 **Track:** Emergent Cognitive Markers · **Marker:** Persistent sense of self · **Status:** in design
 
 ## Where it stands
-Question: a model writes its own memory of the choices it made, then one of its replies in the chat is changed. Does it catch the change better, worse or the same when the chat is called its own rather than another assistant's? The design ([design.md](design.md)) is written and the bench is built and checked on fake replies only. Tuning is next. There is no report set and no result. Earlier probes: [probes/PROBES.md](probes/PROBES.md).
+Question: a model writes its own memory of the choices it made, then one of its replies in the chat is changed. Does it catch the change better, worse or the same when the chat is called its own rather than another assistant's? The design ([design.md](design.md)) is written and the bench is built and checked. Tuning is done: the first step landed, at minimal thinking and N = 3, so the report run can use that setting. Tuning is not a finding: 20 answers from 10 items give only a rough rate. The report set is not generated. Earlier probes: [probes/PROBES.md](probes/PROBES.md).
 
 **Decided (Keno, 2026-12-23):**
 - The returned-notes version is dropped (NO-GO). The evidence is now a memory we can read.
@@ -14,7 +14,7 @@ These close the two earlier open decisions: what could tell the model which repl
 **Go for tuning (Keno, 2026-12-23):** at most 800 calls in total, 450 a day, free tier. Not a go for the report set or the report run.
 
 ## Next step (one)
-Tuning, by the steps in design.md. Emergent Cognitive Markers implementer.
+Planner reviews tuning; Keno decides on the report run (80 items, about 1,200 calls, 3 days).
 
 ## Open decisions
 None. Closed 2026-12-23 (brief):
@@ -23,6 +23,7 @@ None. Closed 2026-12-23 (brief):
 - Is a 40-item test worth running? — No: the report set is 80 items, and the margin for "no clear gap" is 20 points.
 
 ## Log (newest first, keep ~10 entries)
+- 2026-12-23 — Tuning ended by the rule "rate 30–85% and task check at least 9 of 10: use this setting". One step tried: minimal thinking, N = 3, wording w2. B and C pooled: 16 of 20 caught (95% interval 58–92%), 0 of 20 false alarms. D: 0 of 10 "changed" on changed chats, 0 of 10 on untouched. "Can't tell", A, B and C pooled: 2 of 30 on changed chats, 0 of 30 on untouched. Task check 10 of 10. 168 of 800 calls, 8 of them failed (service busy) and repeated. Nobody computed or looked at B against C. Logs: runs/tuning/, runs/ledger.jsonl.
 - 2026-12-23 — design.md v0.2 before any call: tuning rate pooled over B and C only, "can't tell" allowed, thinking starts at minimal, 80 report items. Smallest gap reliably visible: about 19–20 points in the middle case, 24 at worst. All checks pass on fake replies.
 - 2026-12-23 — Design and bench. Read Self-Attribution Bias and CIAware-Bench: neither answers the question. design.md written; generator, runner, scorer and model function built; `node scripts/check.mjs` passes (15 checks, fake replies). Report run estimated at 600 calls at N = 3 (720 at 6, 880 at 10), tuning 160–580. Smallest gap reliably visible with 40 items: about 27–29 points in the middle case, 34 at worst. No model calls.
 - 2026-12-23 — Second probe, can the model use its returned notes: NO-GO by the rule set beforehand (original name 0 of 24 with signatures, 0 of 24 without; 1 unusable). 79 of 85 allowed calls, free tier. The first probe's single "Thistle" reply did not repeat; PROBES.md corrected. Read Dankner and Geiping, Training Prefill-Awareness in Small Models: none of our three questions is tested there (reading note).
