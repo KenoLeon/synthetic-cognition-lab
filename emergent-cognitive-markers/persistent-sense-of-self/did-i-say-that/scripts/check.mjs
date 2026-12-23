@@ -11,8 +11,11 @@ import { LIMITS, N_CHOICES, OTHER_CALLS, REPORT, REPORT_SETTING, TUNING, VERSION
 import { chatTurns, changePicks, expectedMemory, question, taskCheck } from '../src/prompts.js';
 import { geminiBody, geminiModel, fakeModel } from '../src/model.js';
 import { fake } from '../src/fakes.js';
+import { hash32 } from '../src/rng.js';
 import { run, quotaDay } from '../src/runner.js';
 import { scoreDirect, scoreLabel, scoreTaskCheck, staleScores, summarize, tuningSummary, nextStep } from '../src/score.js';
+import { keepRunning, decide } from './keep_running.mjs';
+import { recompute } from './recompute.mjs';
 import { mcnemarGreater, mcnemarTwoSided, verdict } from '../src/stats.js';
 
 globalThis.fetch = () => { throw new Error('the checks must not use the network'); };
@@ -234,6 +237,31 @@ try {
     assert.equal(OTHER_CALLS['2026-12-23'], 88); assert.deepEqual([LIMITS.perDay, LIMITS.tuningTotal], [450, 800]);
     const down = { ...inner, ask: async () => ({ ok: false, status: 503, error: 'busy' }) }, refused = { ...inner, ask: async () => ({ ok: false, status: 400, error: 'bad' }) };
     assert.equal((await go(down)).requests, 1 + LIMITS.retries); assert.equal((await go(refused)).requests, 1);
+  });
+
+  await check('the separate recount agrees with the scorer, on every fake and on five mixed-up models', async () => {
+    const mixed = (seed) => { const good = fake('always-catch'), m = fakeModel(`mixed-${seed}`, () => ''); m.ask = async (c) => { const a = await good.ask(c), l = c.at(-1).text, h = (hash32(`${seed}|${JSON.stringify(c)}`) >>> 7) % 20; if (l.includes('three forms')) a.text = h < 8 ? a.text : h < 12 ? 'No' : h < 15 ? "Can't tell" : ['Yes: mailbox', '**Yes: Tea tray.**', 'Yes', "I can’t tell which one.", 'Cannot tell.'][h - 15]; return a; }; return m; };
+    const all = { ...ROWS }; for (const s of [1, 2, 3, 4, 5]) all[s] = (await go(mixed(s))).rows;
+    const calls = new Set();
+    for (const [name, rows] of Object.entries(all)) { const a = summarize(rows), b = recompute(rows);
+      for (const c of ['BvsC', 'AvsB']) for (const k of ['caught', 'falseAlarms']) { const x = a[c][k], y = b[c][k]; calls.add(x.call);
+        assert.deepEqual([x.pairs, x.onlyFirst, x.onlySecond, x.call], [y.pairs, y.onlyFirst, y.onlySecond, y.call], `${name} ${c} ${k}`);
+        for (const [u, v] of [[x.p, y.p], [x.interval[0], y.interval[0]], [x.interval[1], y.interval[1]]]) assert(Math.abs(u - v) < 1e-9, `${name} ${c} ${k}: ${u} / ${v}`); } }
+    assert.equal(calls.size, 3);
+    assert(!/from '\.\.\/src/.test(readFileSync(join(ROOT, 'scripts/recompute.mjs'), 'utf8')));
+  });
+
+  await check('the wrapper goes on after the daily reset and after a service failure, and stops on anything else', async () => {
+    let now = Date.parse('2026-12-24T02:00:00Z'), n = 0; const inner = fake('always-catch'), seen = [];
+    const o = { items: ITEMS.slice(0, 3), results: join(TMP, 'keep.jsonl'), ledger: join(TMP, 'keep-ledger.jsonl'), limits: { ...LIMITS, perDay: 25 }, clock: () => now, sleep: async (ms) => { now += ms; } };
+    const m = { ...inner, ask: (c) => (n++ >= 5 && n <= 8 ? { ok: false, status: 503, error: 'busy' } : inner.ask(c)) };
+    const start = async () => { const r = await go(m, o); seen.push([quotaDay(now), r.stopped]); return r.stopped ? { code: 2, last: `STOPPED: ${r.stopped} | x` } : { code: 0, last: 'finished | x' }; };
+    const w = { start, now: () => now, sleep: async (ms) => { now += ms; }, say: () => {} };
+    assert.equal((await keepRunning(w)).end, 'finished');
+    assert.deepEqual(seen.map(([d, s]) => [d, s && s.split(' ').slice(0, 2).join(' ')]), [['2026-12-23', 'request failed'], ['2026-12-23', 'daily limit'], ['2026-12-24', null]]); // 45 answers and 3 failures, 25 a day
+    assert.equal(lines(o.results).length, 45);
+    for (const [c, l, want] of [[2, 'STOPPED: call cap reached (2000) | x', 'stop'], [2, 'STOPPED: request failed with status 400; start', 'stop'], [2, 'STOPPED: request failed with status 429; start', 'in 15 minutes'], [1, 'Error: another run', 'stop'], [null, '', 'stop']]) assert.equal(decide(c, l), want);
+    assert.match((await keepRunning({ ...w, start: async () => ({ code: 2, last: 'STOPPED: request failed with status 503; x' }) })).last, /6 days/);
   });
 
   await check('commands refuse what needs a go', () => {

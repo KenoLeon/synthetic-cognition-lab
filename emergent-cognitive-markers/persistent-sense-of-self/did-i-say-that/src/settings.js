@@ -5,7 +5,7 @@ export const LEVELS = ['minimal', 'high']; // tuning starts at minimal, the mode
 export const settingsFor = (thinkingLevel) => ({ thinkingLevel, includeThoughts: true });
 export const FIRST_WORDING = 'w2';    // w1 was design v0.1 and was never sent
 export const WORDING = 'w2';          // may change once, during tuning, for every version at once
-export const REPORT_SETTING = null;   // { n, thinkingLevel }: set after tuning. The report run refuses to start while it is null.
+export const REPORT_SETTING = { n: 3, thinkingLevel: 'minimal' }; // fixed by tuning, 2026-12-23
 export const N_CHOICES = [3, 6, 10];
 export const TUNING = { seed: 20261223, items: 10 };
 export const REPORT = { items: 80 };  // its seed is drawn at random when the set is generated, into private/

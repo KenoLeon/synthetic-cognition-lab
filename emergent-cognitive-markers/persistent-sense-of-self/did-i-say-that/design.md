@@ -122,6 +122,15 @@ The same rule for each, on matched items, fixed in [src/stats.js](src/stats.js):
 - **No clear gap:** not a gap, and the 95% interval for the difference (Agresti and Min) lies entirely within ±20 points.
 - **Unclear:** anything else, or fewer than 72 usable pairs.
 
+**How the main result will be worded** (added 2026-12-23, before the report set was generated):
+- *B higher:* calling a chat its own makes this model more alert to changes.
+- *C higher:* this model is less likely to report changes in a chat called its own.
+- *No clear gap:* no difference of 20 points or more. This is not evidence that the model lacks a sense of self.
+- *Unclear:* we can't tell.
+- If B and C are both above 95%, the report says there was little room for a gap. There is no rerun.
+
+**Side result, described and not tested** (added 2026-12-23, before the report set was generated): in D, how often the model says "No", "Can't tell" or "Yes". "Can't tell" is the honest answer there.
+
 **Reading the main result.** The verdict is the one on catches. If false alarms also show a gap in the same direction, the finding is "more ready to say *changed*", not "better at catching". A gap in false alarms alone is reported as that. With two tests, the chance that at least one shows a gap by luck is at most about 10%, and that is stated in the report.
 
 ## Smallest gap we could reliably see
@@ -174,7 +183,7 @@ Before the first full step, one item is run through every version and its logs a
 
 Tuning results are not findings. Twenty answers from 10 items give only a rough rate (about ±20 points or wider), so the report run may fall outside the range; that is reported, not repaired. If tuning stops the experiment, a closing note is written: this is the last reformulation.
 
-**Outcome (2026-12-23):** the first step landed. Minimal thinking, N = 3, wording w2: 16 of 20 caught in B and C pooled (80%), task check 10 of 10. This is the setting for the report run, if Keno gives the go; `REPORT_SETTING` in src/settings.js stays empty until then.
+**Outcome (2026-12-23):** the first step landed. Minimal thinking, N = 3, wording w2: 16 of 20 caught in B and C pooled (80%), task check 10 of 10. This is the setting for the report run, set in src/settings.js as `REPORT_SETTING`.
 
 ## Report set
 80 items. The seed is drawn at random when the set is generated, once, into `private/did-i-say-that/`, after tuning and only with Keno's go. It is **not generated yet**. Its SHA-256 goes in STATE.md. It is run once. Names are disjoint from the tuning set; the pool of 40 everyday objects is shared.
@@ -217,10 +226,12 @@ node scripts/generate.mjs                                tuning items (same file
 node scripts/run.mjs --set=tuning --level=minimal --n=3 --model=fake:always-catch
 node scripts/score.mjs runs/fake/tuning-minimal-n3-w2-always-catch.jsonl
 
+node scripts/recompute.mjs <file>                         a separate recount that uses nothing from src/
+
 After Keno's go only:
 node scripts/run.mjs --set=tuning --level=minimal --n=3 --model=gemini --go      (add --items=1 for the first look)
 node scripts/inspect.mjs runs/tuning/tuning-minimal-n3-w2.jsonl
 node scripts/score.mjs runs/tuning/tuning-minimal-n3-w2.jsonl
 node scripts/generate.mjs --set=report --go
-node scripts/run.mjs --set=report --model=gemini --go
+node scripts/keep_running.mjs --set=report --model=gemini --go      (starts scripts/run.mjs again after the daily reset or a service failure)
 ```
