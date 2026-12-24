@@ -104,6 +104,7 @@ The way we work is an experiment too. These rules change when they stop helping.
 6. **Keep the tests clean.** *Exact:*
    - items are generated from seeds;
    - a private held-out set lives in `private/`: git-ignored, never used for tuning, and not published while in use. Once its single report run is done, it may be published with the report and is then retired; the next report set gets a new seed;
+   - when a run is on GitHub, the set and its answers go up encrypted. The password is a repository secret, with a copy in the git-ignored `.env.local`. They are opened when the report is published. Putting them up unencrypted needs Keno's OK, noted in STATE.md and in the report (Did I Say That? is the first such exception);
    - a provider adapter with a mock;
    - k samples per item;
    - every item is labeled answerable or not;
@@ -168,7 +169,7 @@ Roles are defaults: any implementer can take another track's or the lab's brief 
 - **Track planners** (Embodiment, Emergent Cognitive Markers): plan their track's work.
 - Chats are either **explore** (open research and ideas; may end in an Idea entry, a reading note in `<track>/reading-notes/`, or a new experiment folder with STATE.md and design.md) or **brief** (one one-page brief).
 
-**Briefs** are pasted into the matching implementer, not stored as files. A brief contains: a size tag (web-only, code-light or code-heavy; code-heavy needs Keno's explicit go); the question; what we expect and what would prove us wrong (rule 4); tasks with a cut line; working rules; out of scope; done-when.
+**Briefs** are pasted into the matching implementer, not stored as files. A brief contains: a size tag (web-only, code-light or code-heavy; code-heavy needs Keno's explicit go); the question; what we expect and what would prove us wrong (rule 4); tasks with a cut line; working rules; out of scope; done-when. A brief with a model run also says where it runs, how many days it takes and how Keno can check progress.
 
 Working rules for every brief:
 - every step answers a stated question; a step without one gets cut;
@@ -235,7 +236,13 @@ There are no other system files. `CLAUDE.md` only imports this file; `README.md`
 
 ## Resources
 
-- **Hardware:** Windows NUC, 56 GB RAM, no GPU. Local models are too slow, so model calls go through APIs.
+- **Hardware:** Windows NUC, 56 GB RAM, no GPU. Local models are too slow, so model calls go through APIs. The NUC is for building, checks and short runs only.
+- **Where runs happen:** any model run longer than about 15 minutes, or spread over more than one day, runs on GitHub Actions by default, so the NUC stays free. Exceptions need Keno's OK, noted in the experiment's STATE.md.
+  - Each long run has its own branch and workflow; one copy at a time. It can stop and pick up where it left off, keeps to the daily call limit, and saves after each session.
+  - It writes a status file with items done and calls used only. No scores or replies in the status file or the Actions logs.
+  - Before the first real run, a "check" mode tests the key and the files without asking the model anything.
+  - When the run ends, remove the schedule.
+  - Examples: [spread.yml](.github/workflows/spread.yml) and [did-i-say-that.yml](.github/workflows/did-i-say-that.yml).
 - **Fine-tuning,** when needed: open-weight models on Colab or a rented GPU, only after an explicit decision recorded in STATE.md.
 - **Possible venue:** ASSC 30 (Beijing, June 16–19, 2027; abstract deadline unchecked). Venues are considered only after results exist.
 
@@ -258,6 +265,7 @@ Announcements (any outward post or message pointing people to the lab) need Keno
 
 (newest first, keep ~10 entries of one or two lines; git history keeps the full entries)
 
+- 2026-12-23 — New rule (Keno): long model runs go on GitHub Actions, not on the NUC (Resources, rule 6, Briefs). Text only, no model calls; not deployed.
 - 2026-12-22 — MARKERS.md shortened; its test detail and notes moved word for word to emergent-cognitive-markers/test-design.md, with the Background paragraph from this file. Kickoff prompt and lessons 1 and 2 removed here, log trimmed (Keno's OK). No definitions changed; not deployed.
 - 2026-12-22 — "Markers" is again the name of the seven (Keno's decision) on the lab page, README.md, the Emergent Cognitive Markers README and the Reported incidents page; naming rule added under Names. Text only, no model calls. Deployed (Keno's go), Pages run 51154549935.
 - 2026-12-21 — Reported incidents made visible: Seen outside the lab section and Directory link on the lab page, short section in README.md. Deployed (Keno's go), Pages run 50972893210 (second attempt; the first failed on doi.org timeouts in the link check).
