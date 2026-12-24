@@ -1,0 +1,44 @@
+# Did I Say That? — report run (2026-12-23, Keno's go for running it in public).
+# Works on the branch did-i-say-that-report-run, which holds the frozen code, the report set and the answers.
+# Free tier: 450 calls a day at most. The day resets at midnight Pacific (08:00 UTC). GitHub can start hours late, so there
+# are four starts; a start with no calls left makes none. Logs show items done and calls used only; nothing is scored.
+# Manual trigger: "check" (fingerprint and key, no model answers requested) or "run". Remove the schedule when the run ends.
+name: Did I Say That? report run
+
+on:
+  schedule:
+    - cron: '17 8,11,14,17 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'check = fingerprint and key check only; run = go on with the run'
+        type: choice
+        options: [check, run]
+        default: check
+
+permissions:
+  contents: write
+
+concurrency:
+  group: did-i-say-that
+  cancel-in-progress: false
+
+jobs:
+  day:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: did-i-say-that-report-run
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Go on with the run
+        working-directory: emergent-cognitive-markers/persistent-sense-of-self/did-i-say-that
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          git config user.name "Eugenio Noyola Leon"
+          git config user.email "10525682+KenoLeon@users.noreply.github.com"
+          node scripts/cloud_run.mjs ${{ github.event_name == 'schedule' && 'run' || inputs.mode }}

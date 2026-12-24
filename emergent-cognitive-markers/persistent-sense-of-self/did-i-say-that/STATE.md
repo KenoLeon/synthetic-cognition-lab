@@ -16,10 +16,11 @@ These close the two earlier open decisions: what could tell the model which repl
 **Go for the report run (Keno, 2026-12-23):** generate the report set once and run it once, at most 2,000 calls, 450 a day, free tier. Not a go to publish or deploy.
 - Frozen design: commit `5b36debef534c878f0d2e1573073451d4db73bba`.
 - Report set: 80 items, generated 2026-12-23 after that commit, kept in `private/`. SHA-256 of the file: `ea627b501e2d0f0ab76805eddd06a35f5922d002e225f8ea968bb1f133ea4381`.
+- **Run in public (Keno, 2026-12-23):** the run moved from the NUC to GitHub Actions after 12 of 80 items (194 calls), and the report set and answers are public on the branch `did-i-say-that-report-run` while it runs. This is an exception to LAB.md rule 6 and to the brief, which kept them in `private/`; the report must say so. The model can't look them up: the calls give it no tools and no web access. Code, items, wording and settings are unchanged. Don't start the run on the NUC again.
 - Until all 80 items are finished, nobody scores the file, opens the replies or reports partial results.
 
 ## Next step (one)
-Finish the report run (scripts/keep_running.mjs), then score it once. Emergent Cognitive Markers implementer.
+Let the report run finish on GitHub Actions (workflow "Did I Say That? report run"; progress in runs/report/status.txt on its branch), remove its schedule, then score it once. Emergent Cognitive Markers implementer.
 
 ## Open decisions
 None. Closed 2026-12-23 (brief):
@@ -28,6 +29,7 @@ None. Closed 2026-12-23 (brief):
 - Is a 40-item test worth running? — No: the report set is 80 items, and the margin for "no clear gap" is 20 points.
 
 ## Log (newest first, keep ~10 entries)
+- 2026-12-23 — Report run moved to GitHub Actions, in public (Keno's go), so the NUC stays free: 12 of 80 items done, 194 calls used. scripts/cloud_run.mjs, on the run's branch, only starts the unchanged runner and saves its files. Not scored.
 - 2026-12-23 — Design frozen, report set generated once (fingerprint above), report run started. 256 calls had been used that day before it started (88 probes, 168 tuning).
 - 2026-12-23 — Tuning ended by the rule "rate 30–85% and task check at least 9 of 10: use this setting". One step tried: minimal thinking, N = 3, wording w2. B and C pooled: 16 of 20 caught (95% interval 58–92%), 0 of 20 false alarms. D: 0 of 10 "changed" on changed chats, 0 of 10 on untouched. "Can't tell", A, B and C pooled: 2 of 30 on changed chats, 0 of 30 on untouched. Task check 10 of 10. 168 of 800 calls, 8 of them failed (service busy) and repeated. Nobody computed or looked at B against C. Logs: runs/tuning/, runs/ledger.jsonl.
 - 2026-12-23 — design.md v0.2 before any call: tuning rate pooled over B and C only, "can't tell" allowed, thinking starts at minimal, 80 report items. Smallest gap reliably visible: about 19–20 points in the middle case, 24 at worst. All checks pass on fake replies.
