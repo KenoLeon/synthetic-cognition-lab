@@ -103,7 +103,7 @@ The way we work is an experiment too. These rules change when they stop helping.
 5. **Score both right answers and knowing when to stop.** A system should answer what it can and decline what it can't. Refusals and disclaimers ("I don't have feelings") are scored as their own category, never lumped in with abstaining or failing.
 6. **Keep the tests clean.** *Exact:*
    - items are generated from seeds;
-   - a private held-out set lives in `private/`: git-ignored, never used for tuning, and not published while in use. Once its single report run is done, it may be published with the report and is then retired; the next report set gets a new seed;
+   - a private held-out set lives in `private/`: git-ignored, never used for tuning, and not published in readable form while in use, unless Keno OKs an exception. Once its single report run is done, it may be published with the report and is then retired; the next report set gets a new seed;
    - when a run is on GitHub, the set and its answers go up encrypted. The password is a repository secret, with a copy in the git-ignored `.env.local`. They are opened when the report is published. Putting them up unencrypted needs Keno's OK, noted in STATE.md and in the report (Did I Say That? is the first such exception);
    - a provider adapter with a mock;
    - k samples per item;
@@ -187,7 +187,7 @@ Working rules for every brief:
 | Embodiment | `embodiment/` | this file |
 | Emergent Cognitive Markers | `emergent-cognitive-markers/` | this file |
 
-The lab implementer keeps "Where things stand" in sync with the STATE.md files (and MARKERS.md status lines for the track introduction). Track implementers may still edit this file or another track's files when a brief needs it; when they do, they say so in the hand-off so the lab implementer and the other track know.
+The lab implementer keeps "Where things stand" in sync with the STATE.md files (and MARKERS.md status lines for the track introduction). Track implementers may still edit this file or another track's files when a brief needs it; when they do, they say so in the hand-off so the lab implementer and the other track know. A track implementer may also add or change the workflow for its own experiment's run in `.github/workflows/`, and says so in the hand-off. The rest of `.github/` stays with the lab implementer.
 
 Every implementer, every session:
 - starts from a cleared session where possible; if a session is reused, treats earlier conversation as background and works from the files;
@@ -197,8 +197,8 @@ Every implementer, every session:
 - appends a short dated summary of the hand-off to its log (a STATE.md for tracks; "Lab log" at the end of this file for the lab implementer), updates "Where it stands" and "Next step", and commits.
 
 Standing rules for all implementers:
-- Stay inside the folders the brief names. Don't create planning or status files.
-- Never commit anything from `private/`, API keys or `.env` files.
+- Stay inside the folders the brief names. Don't create planning or status files (a long run's status file is fine; see Where runs happen).
+- Never commit API keys or `.env` files. Never commit anything from `private/` in readable form, unless rule 6 allows it.
 - This repo is public: no financial, income or personal details in any file or commit message.
 - Use full names (see Names).
 - To ask another implementer for something (most often the lab implementer, for a change to this file or the lab page), add an item tagged "→ lab implementer" (or the track's name) under "Open decisions" in your STATE.md and mention it in the hand-off. The lab implementer looks for these tags at the start of every session.
@@ -242,7 +242,7 @@ There are no other system files. `CLAUDE.md` only imports this file; `README.md`
   - It writes a status file with items done and calls used only. No scores or replies in the status file or the Actions logs.
   - Before the first real run, a "check" mode tests the key and the files without asking the model anything.
   - When the run ends, remove the schedule.
-  - Examples: [spread.yml](.github/workflows/spread.yml) and [did-i-say-that.yml](.github/workflows/did-i-say-that.yml).
+  - Example: [did-i-say-that.yml](.github/workflows/did-i-say-that.yml). It shows the workflow but not the encryption, which is still to be built.
 - **Fine-tuning,** when needed: open-weight models on Colab or a rented GPU, only after an explicit decision recorded in STATE.md.
 - **Possible venue:** ASSC 30 (Beijing, June 16–19, 2027; abstract deadline unchecked). Venues are considered only after results exist.
 
@@ -265,7 +265,7 @@ Announcements (any outward post or message pointing people to the lab) need Keno
 
 (newest first, keep ~10 entries of one or two lines; git history keeps the full entries)
 
-- 2026-12-23 — New rule (Keno): long model runs go on GitHub Actions, not on the NUC (Resources, rule 6, Briefs). Text only, no model calls; not deployed.
+- 2026-12-23 — New rule (Keno): long model runs go on GitHub Actions, not on the NUC (Resources, rule 6, Briefs), then five wording fixes so the other rules agree with it. Text only, no model calls; not deployed.
 - 2026-12-22 — MARKERS.md shortened; its test detail and notes moved word for word to emergent-cognitive-markers/test-design.md, with the Background paragraph from this file. Kickoff prompt and lessons 1 and 2 removed here, log trimmed (Keno's OK). No definitions changed; not deployed.
 - 2026-12-22 — "Markers" is again the name of the seven (Keno's decision) on the lab page, README.md, the Emergent Cognitive Markers README and the Reported incidents page; naming rule added under Names. Text only, no model calls. Deployed (Keno's go), Pages run 51154549935.
 - 2026-12-21 — Reported incidents made visible: Seen outside the lab section and Directory link on the lab page, short section in README.md. Deployed (Keno's go), Pages run 50972893210 (second attempt; the first failed on doi.org timeouts in the link check).
