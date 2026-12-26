@@ -256,7 +256,7 @@ Every experiment ends with:
 4. **The repository,** public during development. Deploying the lab page or a report needs Keno's explicit go; the page deploys only by manual trigger.
 5. **Its line in "Where things stand,"** marked published, with links.
 
-The lab page is written by hand in `site/` (`index.html`, `style.css`, images and fonts); `scripts/build-lab-page.py` copies it and checks that every Live experiment and its site links are on it. When an experiment is published, add its card and its Directory links there, and update README.md. In the table above, a "hidden" public line keeps a row off the track READMEs and the page check.
+The lab page is written by hand in `site/` (`index.html`, `style.css`, images and fonts); `scripts/build-lab-page.py` copies it and checks that every Live experiment and its site links are on it. When an experiment is published, add its card and its Directory links there, and update README.md. New experiments go under their track, and cards keep their size: a new card starts a new row; never widen the others to fill a gap. In the table above, a "hidden" public line keeps a row off the track READMEs and the page check.
 
 Public pages (the lab page, README.md, track and experiment READMEs) don't announce future experiments; an experiment appears there once it is published.
 
@@ -266,6 +266,7 @@ Announcements (any outward post or message pointing people to the lab) need Keno
 
 (newest first, keep ~10 entries of one or two lines; git history keeps the full entries)
 
+- 2026-12-26 — Lab page: smaller experiment cards, grouped by track; Did I Say That? picture redrawn in dark colors (Keno's go to deploy). No model calls; not announced.
 - 2026-12-26 — Did I Say That? published (Keno's go): Zenodo doi:10.5281/zenodo.25668549, report mirror, Live row, lab page card and Directory link, README.md, MARKERS.md status, track README. Deployed, Pages runs 52010127730 (mirror) and 52010296739 (lab page). Run retired: branch kept as the tag did-i-say-that-report-run-v1, workflow removed. No model calls; not announced.
 - 2026-12-23 — New rule (Keno): long model runs go on GitHub Actions, not on the NUC (Resources, rule 6, Briefs), then five wording fixes so the other rules agree with it. Text only, no model calls; not deployed.
 - 2026-12-22 — MARKERS.md shortened; its test detail and notes moved word for word to emergent-cognitive-markers/test-design.md, with the Background paragraph from this file. Kickoff prompt and lessons 1 and 2 removed here, log trimmed (Keno's OK). No definitions changed; not deployed.
