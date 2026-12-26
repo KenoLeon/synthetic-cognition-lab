@@ -39,7 +39,7 @@ The public line is the one-line summary; the **Definition** under each marker is
 
 - **Definition:** Uses a model of itself that holds across time: it tells its own past actions from ones attributed to it, and predicts what it will do later.
 - **Test question:** Does the system track which past actions were its own beyond matching style, and does it predict its own later behavior better than an outside predictor given the same information?
-- **Status:** partly shown by others (prior-art map 2026-12).
+- **Status:** partly shown by others (prior-art map 2026-12); our test: gemini-3.5-flash-lite reported fewer changes in a chat called its own ([Did I Say That?](persistent-sense-of-self/did-i-say-that/)).
 - **Reported outside the lab:** see [incidents.md](incidents.md).
 - **More:** [how to test it](test-design.md#2-persistent-sense-of-self) · [reading note](reading-notes/persistent-sense-of-self.md)
 

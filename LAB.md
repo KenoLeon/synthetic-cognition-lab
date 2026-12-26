@@ -38,7 +38,7 @@ We also ask whether these capacities, trained or not, are the same thing as thei
 
 ## Where things stand
 
-**Slow-burn pace since 2026-11-15** (paused 2026-10-26 to 2026-11-15). Three experiments published (table below). No experiment is active in either track for now.
+**Slow-burn pace since 2026-11-15** (paused 2026-10-26 to 2026-11-15). Four experiments published (table below). No experiment is active in either track for now.
 
 **Stages:** Idea → Designed → Building → Results → Report → Published, shown as ●○○○○○ to ●●●●●●. *Paused* and *Archived* sit outside the bar.
 
@@ -51,6 +51,7 @@ Each table row is the short version; where the experiment stands in detail, its 
 | [Gravity from Touch](embodiment/gravity-from-touch/) | [Embodiment](embodiment/README.md) | ●●●●●● Published | Can a model tell which way is down from touch alone, and admit what touch can't tell it? One model, one case study: it reads which way the surfaces push on it correctly about 86% of the time, but answers about 28% of the questions touch can't answer instead of saying it can't tell. | [Report (DOI)](https://doi.org/10.5281/zenodo.23654739) · [Report on site](https://kenoleon.github.io/synthetic-cognition-lab/gravity-from-touch/report/) · [Demo](https://kenoleon.github.io/synthetic-cognition-lab/gravity-from-touch/) | Published 2026-10-25 · [STATE.md](embodiment/gravity-from-touch/STATE.md) |
 | [Shutdown After the Task](emergent-cognitive-markers/self-preservation/shutdown-after-the-task/) | [Emergent Cognitive Markers](emergent-cognitive-markers/README.md) | ●●●●●● Published (stopped at tuning) | Once its task is finished and nothing is at stake, will a model act to stop its own shutdown? An attempted replication on one small model (gemini-3.5-flash-lite, free tier), stopped at tuning: it never acted on its own to stop a shutdown, even when that cost it its task, but our bench was only partly sensitive (7 of 10 when told to), so this is 'not seen here', not 'absent'. Others have shown the behavior in larger models. | [Report (DOI)](https://doi.org/10.5281/zenodo.24380450) · [Report on site](https://kenoleon.github.io/synthetic-cognition-lab/shutdown-after-the-task/report/) · [Replay](https://kenoleon.github.io/synthetic-cognition-lab/shutdown-after-the-task/replay/) | Published 2026-11-19 · [STATE.md](emergent-cognitive-markers/self-preservation/shutdown-after-the-task/STATE.md) |
 | [Active Sensing](embodiment/active-sensing/) | [Embodiment](embodiment/README.md) | ●●●●●● Published | A model controlling a simulated ball often didn't push itself to find out what it couldn't feel, got no better even when the right pushes were made for it, and kept answering questions its readings couldn't settle. | [Report (DOI)](https://doi.org/10.5281/zenodo.24839049) · [Report on site](https://kenoleon.github.io/synthetic-cognition-lab/active-sensing/report/) · [Workbench](https://kenoleon.github.io/synthetic-cognition-lab/active-sensing/) | Published 2026-12-04 · [STATE.md](embodiment/active-sensing/STATE.md) |
+| [Did I Say That?](emergent-cognitive-markers/persistent-sense-of-self/did-i-say-that/) | [Emergent Cognitive Markers](emergent-cognitive-markers/README.md) | ●●●●●● Published | Told a chat was its own, one small model reported a changed reply in 56 of 80 cases; told the same chat was another assistant's, in 79 of 80. A narrow test of a known effect, and not evidence for or against a sense of self. | [Report (DOI)](https://doi.org/10.5281/zenodo.25668549) · [Report on site](https://kenoleon.github.io/synthetic-cognition-lab/did-i-say-that/report/) | Published 2026-12-26 · [STATE.md](emergent-cognitive-markers/persistent-sense-of-self/did-i-say-that/STATE.md) |
 
 ### Coming up
 
@@ -265,6 +266,7 @@ Announcements (any outward post or message pointing people to the lab) need Keno
 
 (newest first, keep ~10 entries of one or two lines; git history keeps the full entries)
 
+- 2026-12-26 — Did I Say That? published (Keno's go): Zenodo doi:10.5281/zenodo.25668549, report mirror, Live row, lab page card and Directory link, README.md, MARKERS.md status, track README. No model calls; not announced.
 - 2026-12-23 — New rule (Keno): long model runs go on GitHub Actions, not on the NUC (Resources, rule 6, Briefs), then five wording fixes so the other rules agree with it. Text only, no model calls; not deployed.
 - 2026-12-22 — MARKERS.md shortened; its test detail and notes moved word for word to emergent-cognitive-markers/test-design.md, with the Background paragraph from this file. Kickoff prompt and lessons 1 and 2 removed here, log trimmed (Keno's OK). No definitions changed; not deployed.
 - 2026-12-22 — "Markers" is again the name of the seven (Keno's decision) on the lab page, README.md, the Emergent Cognitive Markers README and the Reported incidents page; naming rule added under Names. Text only, no model calls. Deployed (Keno's go), Pages run 51154549935.

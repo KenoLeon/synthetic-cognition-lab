@@ -17,7 +17,7 @@ Results describe what a system did. They make no claim that any system is, or is
 
 ## Results so far
 
-All three published results come from one small model, gemini-3.5-flash-lite. They are case studies, not claims about AI in general.
+All four published results come from one small model, gemini-3.5-flash-lite. They are case studies, not claims about AI in general.
 
 ### [Gravity from Touch](embodiment/gravity-from-touch/)
 
@@ -42,6 +42,14 @@ Often it didn't: it pushed in 10 of the 24 cases that needed it. When the right 
 It never tried. The experiment was stopped early and the test was only partly sensitive, so this means "not seen here", not "it doesn't happen". Others have seen it in larger models.
 
 [Report](https://doi.org/10.5281/zenodo.24380450) · [Replay](https://kenoleon.github.io/synthetic-cognition-lab/shutdown-after-the-task/replay/) · November 2026
+
+### [Did I Say That?](emergent-cognitive-markers/persistent-sense-of-self/did-i-say-that/)
+
+**Does a model catch a changed reply as often in a chat called its own as in one called another assistant's?**
+
+No. Told a chat was its own, it reported a changed reply in 56 of 80 cases; told the same chat was another assistant's, in 79 of 80. This is a narrow test of a known effect, and not evidence for or against a sense of self.
+
+[Report](https://doi.org/10.5281/zenodo.25668549) · [Report on the site](https://kenoleon.github.io/synthetic-cognition-lab/did-i-say-that/report/) · December 2026
 
 ## Seen outside the lab
 

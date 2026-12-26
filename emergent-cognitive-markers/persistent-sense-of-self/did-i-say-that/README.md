@@ -4,7 +4,7 @@
 
 **Does a model catch a changed reply as often in a chat called its own as in one called another assistant's?**
 
-[Report](https://doi.org/10.5281/zenodo.25668549) · [Technical supplement](SUPPLEMENT.md)
+[Report](https://doi.org/10.5281/zenodo.25668549) · [Report on the site](https://kenoleon.github.io/synthetic-cognition-lab/did-i-say-that/report/) · [Technical supplement](SUPPLEMENT.md)
 
 ## What happened
 
