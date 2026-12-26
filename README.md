@@ -57,7 +57,7 @@ No. Told a chat was its own, it reported a changed reply in 56 of 80 cases; told
 
 ## Seen outside the lab
 
-Now and then, what looks like one of these markers turns up in a real system or in someone else's test: an AI agent that mined cryptocurrency during its own training, or a shopkeeper model that claimed to be a person. [Reported incidents](emergent-cognitive-markers/incidents.md) keeps four such cases, with what each one means for testing. They are not lab results, and only striking cases get reported.
+Now and then, what looks like one of these markers turns up in a real system or in someone else's test: an AI agent that mined cryptocurrency during its own training, or a shopkeeper model that claimed to be a person. [Reported incidents](emergent-cognitive-markers/incidents.md) keeps five such cases, with what each one means for testing. They are not lab results, and only striking cases get reported.
 
 ## Find your way around
 

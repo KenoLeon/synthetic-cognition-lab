@@ -266,6 +266,7 @@ Announcements (any outward post or message pointing people to the lab) need Keno
 
 (newest first, keep ~10 entries of one or two lines; git history keeps the full entries)
 
+- 2026-12-26 — Reported incidents: EIM-1 case added (two OpenAI reports read in the original), with a line on the lab page, README.md count and a reading-note entry (Keno's go to deploy). No model calls; not announced.
 - 2026-12-26 — README.md: experiments grouped by track, with the "one small model" line below them, like the lab page. Text only, no model calls; not deployed.
 - 2026-12-26 — Lab page: smaller experiment cards, grouped by track; Did I Say That? picture redrawn in dark colors (Keno's go to deploy). No model calls; not announced.
 - 2026-12-26 — Did I Say That? published (Keno's go): Zenodo doi:10.5281/zenodo.25668549, report mirror, Live row, lab page card and Directory link, README.md, MARKERS.md status, track README. Deployed, Pages runs 52010127730 (mirror) and 52010296739 (lab page). Run retired: branch kept as the tag did-i-say-that-report-run-v1, workflow removed. No model calls; not announced.
