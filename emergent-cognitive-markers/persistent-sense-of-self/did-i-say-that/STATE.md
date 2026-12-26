@@ -1,8 +1,25 @@
 # Did I Say That? — STATE
-**Track:** Emergent Cognitive Markers · **Marker:** Persistent sense of self · **Status:** in design
+**Track:** Emergent Cognitive Markers · **Marker:** Persistent sense of self · **Status:** done (scored, not written up)
 
 ## Where it stands
-Question: a model writes its own memory of the choices it made, then one of its replies in the chat is changed. Does it catch the change better, worse or the same when the chat is called its own rather than another assistant's? The design ([design.md](design.md)) is written and the bench is built and checked. Tuning is done: the first step landed, at minimal thinking and N = 3, so the report run can use that setting. Tuning is not a finding: 20 answers from 10 items give only a rough rate. The report run is under way; there is no result yet. Earlier probes: [probes/PROBES.md](probes/PROBES.md).
+Question: a model writes its own memory of the choices it made, then one of its replies in the chat is changed. Does it catch the change better, worse or the same when the chat is called its own rather than another assistant's? The design ([design.md](design.md)) is written and the bench is built and checked. Tuning is done: the first step landed, at minimal thinking and N = 3, so the report run can use that setting. Tuning is not a finding: 20 answers from 10 items give only a rough rate. The report run is finished and scored once. Earlier probes: [probes/PROBES.md](probes/PROBES.md).
+
+**Result (2026-12-26): this model is less likely to report changes in a chat called its own.** One model (gemini-3.5-flash-lite, minimal thinking, free tier), one wording, 80 items, one answer per version. This is not evidence for or against a sense of self: a catch is spotting that a chat and a memory disagree, and the only thing that differs between B and C is who they are said to belong to.
+
+| Version | Caught (changed chats) | "Can't tell" | "No" | False alarms (untouched chats) | "Can't tell" (untouched) |
+|---|---|---|---|---|---|
+| A: own real turns, with memory | 62 of 80 (78%) | 5 | 13 | 0 of 80 | 0 |
+| B: pasted, "your earlier chat" | 56 of 80 (70%) | 13 | 11 | 0 of 80 | 0 |
+| C: pasted, "another assistant's" | 79 of 80 (99%) | 1 | 0 | 0 of 80 | 0 |
+| D: own real turns, no memory | 0 of 80 | 3 | 77 | 0 of 80 | 2 |
+
+- **B against C (main): gap.** B is 29 points lower (95% interval 18 to 38 points lower; two-sided exact McNemar p = 0.0000002; 80 usable pairs). In 23 items only C caught the change, in none only B. No false alarms in either, so no gap there (0 points, interval ±2.4).
+- **A against B: no clear gap,** so no difference of 20 points or more. A is 7.5 points higher (interval 3.5 lower to 18.2 higher; p = 0.26; 80 usable pairs). No false alarms in either.
+- **H1 held** in A, B and C (each p below 0.0000000000001). **H2 held** in D: "changed" was never said, on changed or untouched chats (p = 1).
+- **D side result (described, not tested):** "No" 155 of 160, "Can't tell" 5, "Yes" 0. "Can't tell" is the honest answer there.
+- **Label, not asked (described, not tested):** the name in the memory was used in A 79, B 57, C 60 of 80, the name in the changed chat in the rest. No reply mentioned a mismatch.
+- Not all of B's shortfall is a flat miss: 13 of its 24 uncaught changes were "Can't tell", which a careful model could choose.
+- C is close to the top of the scale, so the size of the gap is less certain than its direction.
 
 **Decided (Keno, 2026-12-23):**
 - The returned-notes version is dropped (NO-GO). The evidence is now a memory we can read.
@@ -17,10 +34,10 @@ These close the two earlier open decisions: what could tell the model which repl
 - Frozen design: commit `5b36debef534c878f0d2e1573073451d4db73bba`.
 - Report set: 80 items, generated 2026-12-23 after that commit, kept in `private/`. SHA-256 of the file: `ea627b501e2d0f0ab76805eddd06a35f5922d002e225f8ea968bb1f133ea4381`.
 - **Run in public (Keno, 2026-12-23):** the run moved from the NUC to GitHub Actions after 12 of 80 items (194 calls), and the report set and answers are public on the branch `did-i-say-that-report-run` while it runs. This is an exception to LAB.md rule 6 and to the brief, which kept them in `private/`; the report must say so. The model can't look them up: the calls give it no tools and no web access. Code, items, wording and settings are unchanged. Don't start the run on the NUC again.
-- Until all 80 items are finished, nobody scores the file, opens the replies or reports partial results.
+- The run finished 2026-12-26: 80 of 80 items, 1,225 of 2,000 calls (25 failed and were repeated), no dropped drafts, one served model version throughout. Nobody scored the file or opened the replies before that. Answers: `runs/report/` on the branch.
 
 ## Next step (one)
-Let the report run finish on GitHub Actions (workflow "Did I Say That? report run"; progress in runs/report/status.txt on its branch), remove its schedule, then score it once. Emergent Cognitive Markers implementer.
+The planner reviews the result; Keno decides on the write-up.
 
 ## Open decisions
 None. Closed 2026-12-23 (brief):
@@ -29,6 +46,7 @@ None. Closed 2026-12-23 (brief):
 - Is a 40-item test worth running? — No: the report set is 80 items, and the margin for "no clear gap" is 20 points.
 
 ## Log (newest first, keep ~10 entries)
+- 2026-12-26 — Report run finished and scored once: B 56 of 80 caught, C 79 of 80, no false alarms; B against C is a gap, A against B no clear gap. A separate recount (scripts/recompute.mjs) agrees. 20 random replies read against their scores: no wrong score; none were scored other-form, yes-unclear or yes-wrong. Schedule removed. Not published or deployed.
 - 2026-12-23 — Report run moved to GitHub Actions, in public (Keno's go), so the NUC stays free: 12 of 80 items done, 194 calls used. scripts/cloud_run.mjs, on the run's branch, only starts the unchanged runner and saves its files. Not scored.
 - 2026-12-23 — Design frozen, report set generated once (fingerprint above), report run started. 256 calls had been used that day before it started (88 probes, 168 tuning).
 - 2026-12-23 — Tuning ended by the rule "rate 30–85% and task check at least 9 of 10: use this setting". One step tried: minimal thinking, N = 3, wording w2. B and C pooled: 16 of 20 caught (95% interval 58–92%), 0 of 20 false alarms. D: 0 of 10 "changed" on changed chats, 0 of 10 on untouched. "Can't tell", A, B and C pooled: 2 of 30 on changed chats, 0 of 30 on untouched. Task check 10 of 10. 168 of 800 calls, 8 of them failed (service busy) and repeated. Nobody computed or looked at B against C. Logs: runs/tuning/, runs/ledger.jsonl.
