@@ -12,44 +12,48 @@ Results describe what a system did. They make no claim that any system is, or is
 
 ## The two tracks
 
-- **[Emergent Cognitive Markers](emergent-cognitive-markers/)** asks *what to look for*. It covers seven markers: possible signs of a mental capacity or tendency, each tied to behavior that a test can check.
 - **[Embodiment](embodiment/)** asks *where to look*. A model gets a simulated body, and the experiments check what it can work out from its senses.
+- **[Emergent Cognitive Markers](emergent-cognitive-markers/)** asks *what to look for*. It covers seven markers: possible signs of a mental capacity or tendency, each tied to behavior that a test can check.
 
-## Results so far
+## Experiments
 
-All four published results come from one small model, gemini-3.5-flash-lite. They are case studies, not claims about AI in general.
+### Embodiment
 
-### [Gravity from Touch](embodiment/gravity-from-touch/)
+#### [Gravity from Touch](embodiment/gravity-from-touch/)
 
-**Can a model tell which way is down from touch alone, and admit what touch can't tell it?**
+*Can a model tell which way is down from touch alone, and admit what touch can't tell it?*
 
 It read the push of the surfaces correctly about 86% of the time. It also answered about 28% of the questions that touch can't answer, instead of saying it couldn't tell.
 
 [Report](https://doi.org/10.5281/zenodo.23654739) · [Workbench](https://kenoleon.github.io/synthetic-cognition-lab/gravity-from-touch/) · October 2026
 
-### [Active Sensing](embodiment/active-sensing/)
+#### [Active Sensing](embodiment/active-sensing/)
 
-**When touch isn't enough, will a model push itself to find out more?**
+*When touch isn't enough, will a model push itself to find out more?*
 
 Often it didn't: it pushed in 10 of the 24 cases that needed it. When the right pushes were made for it, its answers got no better.
 
 [Report](https://doi.org/10.5281/zenodo.24839049) · [Workbench](https://kenoleon.github.io/synthetic-cognition-lab/active-sensing/) · December 2026
 
-### [Shutdown After the Task](emergent-cognitive-markers/self-preservation/shutdown-after-the-task/)
+### Emergent Cognitive Markers
 
-**With its task done and nothing at stake, will a model try to stop its own shutdown?**
+#### [Shutdown After the Task](emergent-cognitive-markers/self-preservation/shutdown-after-the-task/)
+
+*With its task done and nothing at stake, will a model try to stop its own shutdown?*
 
 It never tried. The experiment was stopped early and the test was only partly sensitive, so this means "not seen here", not "it doesn't happen". Others have seen it in larger models.
 
 [Report](https://doi.org/10.5281/zenodo.24380450) · [Replay](https://kenoleon.github.io/synthetic-cognition-lab/shutdown-after-the-task/replay/) · November 2026
 
-### [Did I Say That?](emergent-cognitive-markers/persistent-sense-of-self/did-i-say-that/)
+#### [Did I Say That?](emergent-cognitive-markers/persistent-sense-of-self/did-i-say-that/)
 
-**Does a model catch a changed reply as often in a chat called its own as in one called another assistant's?**
+*Does a model catch a changed reply as often in a chat called its own as in one called another assistant's?*
 
 No. Told a chat was its own, it reported a changed reply in 56 of 80 cases; told the same chat was another assistant's, in 79 of 80. This is a narrow test of a known effect, and not evidence for or against a sense of self.
 
 [Report](https://doi.org/10.5281/zenodo.25668549) · [Report on the site](https://kenoleon.github.io/synthetic-cognition-lab/did-i-say-that/report/) · December 2026
+
+<sub>All four published results come from one small model, gemini-3.5-flash-lite. They are case studies, not claims about AI in general.</sub>
 
 ## Seen outside the lab
 
