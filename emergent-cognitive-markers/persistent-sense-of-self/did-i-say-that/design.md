@@ -22,6 +22,16 @@ Details and reading depth: [reading note](../../reading-notes/persistent-sense-o
 
 None of them answers our question. The second one suggests that B and C may differ little, because they differ only in what is *said* about the owner.
 
+> **Added 2026-12-26, after the run was scored. Not part of the pre-registration**, which is this file at commit `5b36debef534c878f0d2e1573073451d4db73bba`. Nothing else in it has changed.
+>
+> Our first prior-art search missed the two closest papers:
+> - **Self-Correction Bench** (arXiv 2507.02778, FULL): models correct an error in the user's message but often let the same error pass in their own reply, the "self-correction blind spot". The chat role and position change, not words about the owner.
+> - **The Self-Correction Illusion** (arXiv 2606.05976, FULL): a wrong claim is named more often when it is repeated in a user, tool or memory message than when it stays in the model's own thoughts. For Gemini 2.5 Flash-Lite the evidence is weak.
+>
+> A further search the same day found **Self- and Other-Labels** (arXiv 2608.18091, FULL): the same item is rated higher when called the model's own than when called another language model's. Only the words change, as in B and C, but nothing has to be caught.
+>
+> None calls a chat another assistant's and asks about a changed reply. So this is a narrow test of a known effect, not a new one.
+
 ## What we expect, and what would prove us wrong
 | | Expectation | Wrong if |
 |---|---|---|

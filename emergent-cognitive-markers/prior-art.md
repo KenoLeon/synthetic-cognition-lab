@@ -16,7 +16,7 @@ Harvested 2026-10-13 from the old project's source ledger (last reassessed 2026-
 Per-marker first-pass notes. Sources in them are at SNIPPET depth (some UNREAD), except the key Self-preservation sources (PARTIAL or FULL, 2026-10-26) and Prefill Awareness (FULL, 2026-12-23). arXiv IDs, titles and first authors were checked against the abstract pages on 2026-10-21; venues not shown there are marked "(venue unverified)".
 
 - Self-preservation: reading-notes/self-preservation.md (key sources PARTIAL or FULL; others SNIPPET)
-- Persistent sense of self: reading-notes/persistent-sense-of-self.md (Prefill Awareness, Dankner & Geiping, Self-Attribution Bias and CIAware-Bench FULL; others SNIPPET)
+- Persistent sense of self: reading-notes/persistent-sense-of-self.md (Prefill Awareness, Dankner & Geiping, Self-Attribution Bias, CIAware-Bench, Self-Correction Bench, The Self-Correction Illusion and Self- and Other-Labels FULL; others PARTIAL, ABSTRACT or SNIPPET)
 - Rich world modeling: reading-notes/rich-world-modeling.md (SNIPPET)
 - Metacognition: reading-notes/metacognition.md (SNIPPET)
 - Autonomous goal formation: reading-notes/autonomous-goal-formation.md (SNIPPET)
@@ -72,6 +72,17 @@ Left out as not bearing on current work (still in the old project's ledger): coh
 - Out of reach cheaply: the projection half (Binder-style fine-tuning needs compute; the plain-prompt version is already reported as mostly negative).
 
 **Task 4e, EpisodicRAG reuse. Against first:** the public code (github.com/KenoLeon/episodic-rag, Apache-2.0) is a graph-RAG retrieval benchmark over a third-person synthetic biography (56 episodes, 60 queries). It is built on LightRAG patches, and some query classes are scored by an LLM judge. Using it as the model's memory would credit the scaffold, not the model (trap 4 in the reading note). Its episodes are about a fictional person, not the model's own actions. Its headline is that retrieval, not generation, is the bottleneck, which would swamp any attribution signal. **For:** two pieces carry over. The seeded episode-corpus format and committed ground truth could hold a fixed, lab-controlled memory file of the model's own past episodes for a cross-session version. Its "context-shift / interference" query class maps onto "which of these episodes were yours?" when foreign episodes are mixed in. **Conclusion:** reuse the pattern, not the code. It isn't needed for the in-session proposal above.
+
+**Added 2026-12-26, after the report run of *Did I Say That?*** The first search (2026-12-21) missed the two closest papers, Self-Correction Bench and The Self-Correction Illusion. They were read only after the run had been scored. A further search the same day added the third and fourth rows. Details and the list of searches: [reading note](reading-notes/persistent-sense-of-self.md).
+
+| Who | Models | Setup | Finding | Depth |
+|---|---|---|---|---|
+| Tsui, Self-Correction Bench, arXiv 2507.02778 v3 (COLM 2026) | 14 open models without reasoning; Claude 3.5 Haiku and Sonnet 4 | The same error in the model's own reply or in the user's message; the chat role and position change, not words about the owner | The "self-correction blind spot": 64.5% on average; 52.5% and 41.4% for the two Claude models | FULL (§1–6, Appendices A–E; figures not viewed) |
+| Chen et al., The Self-Correction Illusion, arXiv 2606.05976 v2 (2026) | Nine, including Gemini 2.5 Flash-Lite | The same wrong claim left in the model's thoughts, or repeated in a user, tool or memory message | Naming the error rises 23–93 points in 10 of 12 settings. Gemini 2.5 Flash-Lite: from 66.7%, only the memory version rose (+23.3), and not after correction for many comparisons | FULL (§1–6, Appendices A–G; figures not viewed) |
+| Chae et al., Self- and Other-Labels, arXiv 2608.18091 v3 (EMNLP Findings 2026) | Ten | The same item called "your own" or another language model's; only the words change | Rated 0.43 points higher (of 7) when called its own, whoever made it | FULL (§1–6, Limitations, Appendix C) |
+| Germani and Spitale, Source framing, arXiv 2505.13488 (2025) | Four | Only the stated source of a statement changes, including a false "you wrote this" | Three of the four agree slightly less with statements said to be their own than with no source given | PARTIAL (abstract, introduction, self-attribution results) |
+
+None of these has a changed reply to catch, or a memory to check it against. So *Did I Say That?* is a narrow test of a known effect. Changing only the stated owner is not new; using it on a changed reply is the part we did not find elsewhere.
 
 ### 3. Rich world modeling
 
@@ -197,6 +208,10 @@ Left out as not bearing on current work (still in the old project's ledger): coh
 - *After Submit* and Shutdown After the Task as one environment: does taking up an own goal change how the model treats an announced end of session?
 - A Little Alchemy-style no-reward exploration task with a later unannounced test (Curiosity's latent-learning half).
 - Gravity from Touch: whether over-claiming tracks thinking length per item across the 10 spread runs (a description, not Metacognition evidence).
+- *Did I Say That?* with a version that names no owner ("a chat"): does "your" lower reporting, or does "another assistant's" raise it? (2026-12-26)
+- *Did I Say That?* with split labels: "your" chat with another assistant's memory, and the reverse. (2026-12-26)
+- *Did I Say That?* with other wordings of the same ownership, and a larger model. (2026-12-26)
+- *Did I Say That?*: is a change to the last choice easier to catch because it stands closest to the memory? Seen after the run, not tested. (2026-12-26)
 
 ## Errata still in force
 
@@ -208,6 +223,7 @@ Left out as not bearing on current work (still in the old project's ledger): coh
 6. "Nobody has generalized Betley/Evans into a systematic battery" was retracted; The Consciousness Cluster and related 2026 work may do part of it.
 
 ## Log
+- 2026-12-26 — Self-Correction Bench (arXiv 2507.02778 v3) and The Self-Correction Illusion (arXiv 2606.05976 v2) read FULL, after the report run of Did I Say That?. The first search (2026-12-21) missed both. One more search (six queries, listed in the reading note) added Self- and Other-Labels (arXiv 2608.18091 v3, FULL), Germani and Spitale (arXiv 2505.13488, PARTIAL) and Ownership by label (arXiv 2612.28125 v1, PARTIAL), and three lesser ones.
 - 2026-12-23 — Prefill Awareness (arXiv 2606.12747 v1) read from the PDF's text: SNIPPET → FULL (§1–5, Appendices A–D). Corrected: 55–68% is Opus 4.5, not the best model (Sonnet 4.5 reaches 94%, Gemini 3 Flash 86%); almost no false alarms holds for Opus 4.5, while Gemini 3 Flash reaches 7.9%; unprompted flagging is under 1% for every model; Gemini 2.5 Flash is at chance with all three main methods, not one. Same change in the reading note and test-design.md.
 - 2026-12-21 — Depth labels corrected: the six sources of the Prior-art map (2026-12) opened through a page-fetch tool (2606.12747, 2510.19788 v3, 2603.25112, 2509.21224, 2402.10893, 2510.20635) are SNIPPET (page-fetch summary), not PARTIAL, as LAB.md defines a tool's summary of a page. Same change in MARKERS.md and the reading notes.
 - 2026-12-21 — Prior-art map (2026-12) added: one block per marker after Self-preservation, proposed verdicts and one way to close each; six closest works read PARTIAL (2606.12747, 2510.19788 v3, 2603.25112, 2509.21224, 2402.10893, 2510.20635); new sources added to the reading notes.

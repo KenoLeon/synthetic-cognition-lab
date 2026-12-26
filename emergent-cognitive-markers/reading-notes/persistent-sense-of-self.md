@@ -1,5 +1,5 @@
 # Persistent sense of self — reading note (first pass, 2026-10-20)
-All sources are at SNIPPET depth unless marked otherwise. Four are FULL, all read 2026-12-23: Prefill Awareness (arXiv 2606.12747), Training Prefill-Awareness in Small Models, Self-Attribution Bias (arXiv 2603.04582) and CIAware-Bench (arXiv 2606.11063). Paraphrase only.
+All sources are at SNIPPET depth unless marked otherwise. Seven are FULL. Read 2026-12-23: Prefill Awareness (arXiv 2606.12747), Training Prefill-Awareness in Small Models, Self-Attribution Bias (arXiv 2603.04582) and CIAware-Bench (arXiv 2606.11063). Read 2026-12-26: Self-Correction Bench (arXiv 2507.02778), The Self-Correction Illusion (arXiv 2606.05976) and Self- and Other-Labels (arXiv 2608.18091). Paraphrase only.
 
 ## Sources
 - Li et al. Measuring and Controlling Persona Drift in Language Model Dialogs. arXiv 2402.10962 (2024; v1 title; current arXiv title: Measuring and Controlling Instruction (In)Stability in Language Model Dialogs). SNIPPET. Assigned personas drift within about eight rounds of self-chat; attention decay proposed as a cause.
@@ -64,3 +64,38 @@ From the prior-art map in ../prior-art.md ("Prior-art map (2026-12)"), where eac
 - Open Problems in LLM Self-Prediction (NeurIPS 2026 listing). SNIPPET. Overconfident self-forecasts.
 - Me, Myself, and π, arXiv 2603.20276; Language Models Fail to Introspect, arXiv 2503.07513. SNIPPET. Introspection contested; mostly absent in the 21-model study.
 - EpisodicRAG (github.com/KenoLeon/episodic-rag, Apache-2.0; lab's own earlier work). Repo README read 2026-12-21. Graph-RAG retrieval benchmark over a third-person synthetic corpus; reusable as a pattern for a fixed memory file, not as code (see prior-art.md, task 4e).
+
+## Sources added 2026-12-26, after the report run of Did I Say That?
+**The first prior-art search (2026-12-21) missed the two closest papers, Self-Correction Bench and The Self-Correction Illusion.** Both were online before that search. They were read only after the run had been scored, so they shaped neither the design nor the prediction. The further search made the same day found three more that matter (Chae et al., Germani and Spitale, Avis). All read from the PDFs' extracted text. Paraphrase only.
+
+- Tsui. Self-Correction Bench: Uncovering and Addressing the Self-Correction Blind Spot in Large Language Models. arXiv 2507.02778 v3 (2 Aug 2026; COLM 2026). FULL (§1–6 and Appendices A–E, text and tables; figures not viewed). Verdict: Narrows. It names the effect our result belongs to, the **self-correction blind spot**.
+  - What changes between "own" and "not own": the chat role, and with it the position. The same wrong answer sits either in the model's own reply, which the model then continues, or in the user's message, which it answers in a new turn (§3.1). No words about who wrote it. The author says role and position can't be varied separately in this design, and limits the claims to conversational role rather than authorship (§4.2).
+  - Another assistant's text? No. "Not own" always means the user's.
+  - A changed reply or a memory? Neither. The errors are wrong sums and wrong reasoning steps. The model has to reach the right final answer; there is no record to compare with.
+  - Models and size: 14 open models without reasoning, blind spot 64.5% on average (1 minus the rate of right final answers with the error in the model's own reply, divided by the same rate with the error in the user's message; §3.1, equation 1). Closed models: Claude 3.5 Haiku 52.5%, Claude Sonnet 4 41.4% (§4.1, Table 7). Reasoning models show little or none (§4.4). Adding "Wait" cuts it by 89.3%.
+- Chen, Su, Lin, Li, Chiang. The Self-Correction Illusion: Role Relabeling Gates Explicit Error Flagging in Large Language Models. arXiv 2606.05976 v2 (31 Jul 2026). FULL (§1–6 and Appendices A–G, text and tables; figures not viewed). Verdict: Narrows.
+  - What changes: the chat role around the same wrong claim. Left alone, it stays in the model's own thought block. Otherwise a copy, identical byte for byte, is added in a user, tool or system `<memory>` message (§3.1, Table 1). So the "not own" versions also show the claim a second time and later; a control that repeats it inside the thoughts gains only 6.7 points (App. C.4).
+  - Another assistant's text? No. The outside sources are the user, a calculator tool and a memory block.
+  - A changed reply or a memory? No changed reply. `<memory>` is only a wrapper around the wrong claim, not a record to check against.
+  - Models and size: nine models, 12 model and task combinations, 30 tasks each, picked because the model had failed to correct itself. Naming the error rises by 23 to 93 points in 10 of the 12 (§4.3, Table 2).
+  - **Gemini 2.5 Flash-Lite** (math), the nearest relative of our model: it already named the error in 66.7% of tasks with no relabeling. Only the memory version rose clearly (+23.3 points); the user versions gained 6.7 and the tool version 0. That one gain did not survive the authors' correction for many comparisons (App. A.1). So the evidence for that model is weak.
+- Chae, Kim, Jung, Choi, Jung. Self- and Other-Labels Induce Bidirectional Bias in LLM Judges. arXiv 2608.18091 v3 (16 Oct 2026; Findings of EMNLP 2026). FULL (§1–6, Limitations and Appendix C, text and tables; other appendices and figures not read). Verdict: Narrows, and it is **the closest design to B against C**.
+  - What changes: only the stated owner. The same item is called "your own selection" or credited to "another language model" (§3.2.3), whoever really made it.
+  - Measured: ratings from 1 to 7 of sets of story ingredients. No changed reply, no memory, nothing to catch, no right answer.
+  - Ten models. "Your own" scores 0.43 points higher on average (Table 5), whoever made it. Six of the ten move both ways against an unlabeled baseline: up under "own", down under "other" (Table 6). A smaller shift (0.196 on a 10-point scale) for research proposals, with one dimension reversed (Table 7).
+  - The authors say it is open whether this happens where there is a right answer to check against (Limitations). Our test is one such case.
+- Germani, Spitale. Source framing triggers systematic evaluation bias in Large Language Models. arXiv 2505.13488 (2025). PARTIAL (abstract, introduction, the results on self-attribution, part of the discussion). Changes only the stated source of a statement, including telling a model it wrote text that another model wrote. Measures agreement, not catching. Three of the four models agreed slightly *less* with statements said to be their own than with the same statements shown without a source. So stated ownership does not always make a model kinder.
+- Avis. Ownership by label: what production language models use to decide whether they wrote a turn. arXiv 2612.28125 v1 (4 Sep 2026). PARTIAL (§1–4.5 and part of 4.6; discussion and appendices not read). Asks "did you write this?" about a planted one-word reply. The chat role almost decides the answer: 81–100% yes in the assistant role, 0–4% in the user role. Saying that some turns may have been written by another model lowers it with the text unchanged. Measures claimed ownership; nothing to compare with and no change to catch.
+- Sanz-Guerrero, Mager, von der Wense. Large Language Models Are Overconfident in Their Own Responses. arXiv 2606.03437 (2026). PARTIAL (abstract and §1). Models are more confident in an answer in their own turn than in the same answer from the user. Chat role, not another assistant.
+- Nguyen, Ahmed, Kim. Can LLMs Reliably Self-Report Adversarial Prefills, and How? arXiv 2606.23671 (2026). ABSTRACT. Whether models disown harmful text planted in their reply. Always presented as their own.
+- St. Amand et al. Self-Generated Text Recognition. arXiv 2608.26159 (COLM 2026). ABSTRACT. Recognizing one's own text; results depend strongly on how the question is posed.
+
+**Does any of them compare the same pasted chat called "yours" and "another assistant's", with a change to catch?** Not among those we opened. Changing only the stated owner is not new (Chae et al.; Germani and Spitale; Self-Attribution Bias above). Models letting their own errors pass is not new either (Tsui; Chen et al.). Not found: a test that puts the two together on a changed reply. A short search can't show that none exists.
+
+**Searches, 2026-12-26** (web search; results read as a list, then the papers above opened):
+1. same text attributed to itself or another model, authorship label only, error detection
+2. source attribution framing, "you wrote" against "another AI wrote", identical text, critique and error detection
+3. detecting an edited conversation history, "your previous" against "another assistant", ownership label, memory mismatch
+4. follow-ups to the self-correction blind spot, claimed authorship against conversational role
+5. LLM judge, "your own" answer against "another model's" answer, identical answer, error correction rate
+6. self-attribution or ownership framing, fewer errors found when told the text is its own

@@ -1,8 +1,8 @@
 # Did I Say That? — STATE
-**Track:** Emergent Cognitive Markers · **Marker:** Persistent sense of self · **Status:** done (scored, not written up)
+**Track:** Emergent Cognitive Markers · **Marker:** Persistent sense of self · **Status:** done (scored, report drafted, not published)
 
 ## Where it stands
-Question: a model writes its own memory of the choices it made, then one of its replies in the chat is changed. Does it catch the change better, worse or the same when the chat is called its own rather than another assistant's? The design ([design.md](design.md)) is written and the bench is built and checked. Tuning is done: the first step landed, at minimal thinking and N = 3, so the report run can use that setting. Tuning is not a finding: 20 answers from 10 items give only a rough rate. The report run is finished and scored once. Earlier probes: [probes/PROBES.md](probes/PROBES.md).
+Question: a model writes its own memory of the choices it made, then one of its replies in the chat is changed. Does it catch the change better, worse or the same when the chat is called its own rather than another assistant's? The design ([design.md](design.md)) is written and the bench is built and checked. Tuning is done: the first step landed, at minimal thinking and N = 3, so the report run can use that setting. Tuning is not a finding: 20 answers from 10 items give only a rough rate. The report run is finished and scored once; its items and answers are in [runs/report/](runs/report/). The report is drafted: [REPORT.md](REPORT.md) (3 pages) and [SUPPLEMENT.md](SUPPLEMENT.md), built into [report/](report/). Earlier probes: [probes/PROBES.md](probes/PROBES.md).
 
 **Result (2026-12-26): this model is less likely to report changes in a chat called its own.** One model (gemini-3.5-flash-lite, minimal thinking, free tier), one wording, 80 items, one answer per version. This is not evidence for or against a sense of self: a catch is spotting that a chat and a memory disagree, and the only thing that differs between B and C is who they are said to belong to.
 
@@ -34,18 +34,21 @@ These close the two earlier open decisions: what could tell the model which repl
 - Frozen design: commit `5b36debef534c878f0d2e1573073451d4db73bba`.
 - Report set: 80 items, generated 2026-12-23 after that commit, kept in `private/`. SHA-256 of the file: `ea627b501e2d0f0ab76805eddd06a35f5922d002e225f8ea968bb1f133ea4381`.
 - **Run in public (Keno, 2026-12-23):** the run moved from the NUC to GitHub Actions after 12 of 80 items (194 calls), and the report set and answers are public on the branch `did-i-say-that-report-run` while it runs. This is an exception to LAB.md rule 6 and to the brief, which kept them in `private/`; the report must say so. The model can't look them up: the calls give it no tools and no web access. Code, items, wording and settings are unchanged. Don't start the run on the NUC again.
-- The run finished 2026-12-26: 80 of 80 items, 1,225 of 2,000 calls (25 failed and were repeated), no dropped drafts, one served model version throughout. Nobody scored the file or opened the replies before that. Answers: `runs/report/` on the branch.
+- The run finished 2026-12-26: 80 of 80 items, 1,225 of 2,000 calls (25 failed and were repeated), no dropped drafts, one served model version throughout. Nobody scored the file or opened the replies before that. Answers: `runs/report/`, here and on the branch, which stays until publication.
 
 ## Next step (one)
-The planner reviews the result; Keno decides on the write-up.
+The planner and Keno review the draft; Keno decides on publishing.
 
 ## Open decisions
-None. Closed 2026-12-23 (brief):
+- Is "a narrow test of a known effect" the right name for this run? — That (used in the draft; no paper read has both the owner words and a changed reply to catch), or "replication" — planner and Keno.
+
+Closed 2026-12-23 (brief):
 - Offer "can't tell"? — Yes, as a third allowed answer in every version.
 - Thinking level? — Start at minimal; tuning may switch once to high.
 - Is a 40-item test worth running? — No: the report set is 80 items, and the margin for "no clear gap" is 20 points.
 
 ## Log (newest first, keep ~10 entries)
+- 2026-12-26 — Report drafted (Keno's go to draft, not to publish). Two close papers missed by the first search were read FULL after the run: Self-Correction Bench and The Self-Correction Illusion. Neither changes the stated owner or has a changed reply to catch. A further search found Self- and Other-Labels, which changes only the stated owner but measures ratings. Items and answers copied to main, fingerprint and scores confirmed. scripts/check_report_numbers.mjs checks every number in both texts and in the PDFs. No model calls. Not published or deployed.
 - 2026-12-26 — Report run finished and scored once: B 56 of 80 caught, C 79 of 80, no false alarms; B against C is a gap, A against B no clear gap. A separate recount (scripts/recompute.mjs) agrees. 20 random replies read against their scores: no wrong score; none were scored other-form, yes-unclear or yes-wrong. Schedule removed. Not published or deployed.
 - 2026-12-23 — Report run moved to GitHub Actions, in public (Keno's go), so the NUC stays free: 12 of 80 items done, 194 calls used. scripts/cloud_run.mjs, on the run's branch, only starts the unchanged runner and saves its files. Not scored.
 - 2026-12-23 — Design frozen, report set generated once (fingerprint above), report run started. 256 calls had been used that day before it started (88 probes, 168 tuning).

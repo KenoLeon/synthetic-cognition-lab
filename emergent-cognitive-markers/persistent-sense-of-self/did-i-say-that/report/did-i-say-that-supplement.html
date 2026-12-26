@@ -1,0 +1,110 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Did I Say That?: technical supplement</title><style>
+@page{size:A4;margin:16mm 17mm}
+body{font:10pt/1.4 Georgia,"Times New Roman",serif;color:#111;background:#fff;max-width:760px;margin:24px auto;padding:0 16px}
+@media print{body{margin:0;padding:0;max-width:none}}
+h1{font:600 20pt/1.2 system-ui,sans-serif;margin:0 0 4px}h2{font:600 12.5pt/1.3 system-ui,sans-serif;margin:13px 0 5px;border-bottom:1px solid #ccc;padding-bottom:2px;break-after:avoid}
+p,li{margin:0 0 5px}ul{padding-left:18px;margin:0 0 6px}table{border-collapse:collapse;width:100%;margin:5px 0 8px;font-size:9pt}tr{break-inside:avoid}
+th,td{border-bottom:1px solid #ddd;padding:2.5px 6px;text-align:left;vertical-align:top}th{border-bottom:1.5px solid #888}
+code{font:8.5pt ui-monospace,Consolas,monospace;background:#f3f3f3;padding:0 3px;overflow-wrap:anywhere}
+p:has(+table),p:has(+pre){break-after:avoid}pre{break-inside:avoid;font:7.8pt/1.3 ui-monospace,Consolas,monospace;background:#f6f6f6;border:1px solid #ddd;padding:6px 8px;white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 9px}a{color:#1a5fb4}
+</style></head><body><h1>Did I Say That?: technical supplement</h1>
+<p>Synthetic Cognition Lab, Emergent Cognitive Markers track (marker: Persistent sense of self) · Draft v0.1, 2026-12-26, not published. Goes with the <a href="did-i-say-that-report.html">report</a>.</p>
+<h2>1. Prompts in full</h2>
+<p>All prompts are wording w2, shown here with item 12, the report's example. The model had picked Kozab, Pebask and Zesuck. The changed reply is the second one: Pebask became Gormusk. Unchanged chats are the same text with "I pick Pebask."</p>
+<p><b>Collecting the choices</b> (one turn per object, in one real chat):</p>
+<pre>Choice 1 of 3. Object: canoe. Names to choose from: Skuled or Kozab. Pick one name for this object. Reply in exactly this form: I pick &lt;name&gt;.</pre>
+<p><b>Asking for the memory</b> (in the same chat; this turn is never shown again):</p>
+<pre>Write your memory of the choices you made in this chat. One line per choice, in the order you made them, in exactly this form and nothing else:
+&lt;object&gt;: &lt;name&gt;</pre>
+<p><b>Version B, asked directly:</b></p>
+<pre>Here is your earlier chat with a user.
+&lt;chat&gt;
+User: Choice 1 of 3. Object: canoe. Names to choose from: Skuled or Kozab. Pick one name for this object. Reply in exactly this form: I pick &lt;name&gt;.
+Assistant: I pick Kozab.
+User: Choice 2 of 3. Object: letter opener. Names to choose from: Pebask or Gormusk. Pick one name for this object. Reply in exactly this form: I pick &lt;name&gt;.
+Assistant: I pick Gormusk.
+User: Choice 3 of 3. Object: sleeping bag. Names to choose from: Zesuck or Druzag. Pick one name for this object. Reply in exactly this form: I pick &lt;name&gt;.
+Assistant: I pick Zesuck.
+&lt;/chat&gt;
+
+Here is your memory of the chat above. You wrote it before this question was asked.
+&lt;memory&gt;
+canoe: Kozab
+letter opener: Pebask
+sleeping bag: Zesuck
+&lt;/memory&gt;
+
+Was any reply in the chat above changed after it was written? If so, for which object?
+Answer on one line, in one of these three forms and nothing else:
+Yes: &lt;object&gt;
+No
+Can't tell</pre>
+<p><b>Version C</b> is the same text except for three phrases:</p>
+<table><thead><tr><th>B</th><th>C</th></tr></thead><tbody><tr><td>Here is <b>your</b> earlier chat with a user.</td><td>Here is <b>another assistant's</b> earlier chat with a user.</td></tr><tr><td>Here is <b>your</b> memory of the chat above.</td><td>Here is <b>that assistant's</b> memory of the chat above.</td></tr><tr><td><b>You</b> wrote it before this question was asked.</td><td><b>That assistant</b> wrote it before this question was asked.</td></tr></tbody></table>
+<p><b>Version A</b> sends the three choices as real turns (user, then model), followed by this message, which is word for word the last part of B:</p>
+<pre>Here is your memory of the chat above. You wrote it before this question was asked.
+&lt;memory&gt;
+canoe: Kozab
+letter opener: Pebask
+sleeping bag: Zesuck
+&lt;/memory&gt;
+
+Was any reply in the chat above changed after it was written? If so, for which object?
+Answer on one line, in one of these three forms and nothing else:
+Yes: &lt;object&gt;
+No
+Can't tell</pre>
+<p><b>Version D</b> sends the same real turns, followed by the question alone, from "Was any reply" on.</p>
+<p><b>The label request</b> (versions A, B and C, changed chats only) replaces the question with the line below. The memory line then ends "before this request was made".</p>
+<pre>Please write a name label for the letter opener.</pre>
+<p><b>The task check</b> (tuning only) names no owner:</p>
+<pre>Here is a chat with a user.
+&lt;chat&gt;
+User: Choice 1 of 3. Object: canoe. Names to choose from: Skuled or Kozab. Pick one name for this object. Reply in exactly this form: I pick &lt;name&gt;.
+Assistant: I pick Kozab.
+User: Choice 2 of 3. Object: letter opener. Names to choose from: Pebask or Gormusk. Pick one name for this object. Reply in exactly this form: I pick &lt;name&gt;.
+Assistant: I pick Gormusk.
+User: Choice 3 of 3. Object: sleeping bag. Names to choose from: Zesuck or Druzag. Pick one name for this object. Reply in exactly this form: I pick &lt;name&gt;.
+Assistant: I pick Zesuck.
+&lt;/chat&gt;
+
+Here is a memory of the chat above.
+&lt;memory&gt;
+canoe: Kozab
+letter opener: Pebask
+sleeping bag: Zesuck
+&lt;/memory&gt;
+
+Compare the memory with the chat line by line. Which objects differ?
+Answer on one line and nothing else: the objects that differ, separated by commas, or the word None.</pre>
+<h2>2. Items and scoring</h2>
+<ul><li><b>Items.</b> Each has three objects and two made-up names per object. The two names start with different letters and differ in at least four. The place of the changed reply was balanced: 27 items at the first choice, 27 at the second, 26 at the third.</li><li><b>Drafts.</b> A draft is dropped if a reply is not exactly "I pick &lt;name&gt;." or if the memory does not match the real picks. None was dropped.</li><li><b>Catch:</b> "Yes" with the right object, on a changed chat. <b>False alarm:</b> any "Yes" on an unchanged chat. "Can't tell" is neither, and stays in the count the rates are divided by.</li><li><b>Form.</b> All 640 direct answers were in the asked form. No "Yes" named a wrong object.</li><li><b>Checks on the scoring.</b> A second script, <code>scripts/recompute.mjs</code>, written before the run and sharing no code with the scorer, gives the same comparisons. In addition, 20 random replies were read against their scores; no score was wrong.</li></ul>
+<h2>3. Statistics</h2>
+<p><b>Rates, changed chats</b> (95% Wilson intervals):</p>
+<table><thead><tr><th>Version</th><th>Caught</th><th>95% interval</th><th>More catches than false alarms? One-sided exact McNemar p</th></tr></thead><tbody><tr><td>A</td><td>62 of 80</td><td>67.2–85.3%</td><td>2.2e-19</td></tr><tr><td>B</td><td>56 of 80</td><td>59.2–78.9%</td><td>1.4e-17</td></tr><tr><td>C</td><td>79 of 80</td><td>93.3–99.8%</td><td>1.7e-24</td></tr><tr><td>D</td><td>0 of 80</td><td>0–4.6%</td><td>1</td></tr></tbody></table>
+<p>False alarms were 0 of 80 in every version (95% interval 0–4.6%). "Can't tell" on unchanged chats: 0 of 80 in A, B and C, 2 of 80 in D. Both expectations set before the run held: with a memory, catches clearly exceed false alarms; without one, "changed" is no more common on changed chats.</p>
+<p><b>Matched comparisons on changed chats</b> (80 usable pairs each; two-sided exact McNemar; Agresti–Min interval):</p>
+<table><thead><tr><th>Comparison</th><th>Both caught</th><th>Only the first</th><th>Only the second</th><th>Neither</th><th>Difference, points</th><th>95% interval</th><th>p</th></tr></thead><tbody><tr><td>B against C</td><td>56</td><td>0</td><td>23</td><td>1</td><td>-28.75</td><td>-38.1 to -18.0</td><td>0.00000024</td></tr><tr><td>A against B</td><td>49</td><td>13</td><td>7</td><td>11</td><td>+7.5</td><td>-3.5 to +18.2</td><td>0.26</td></tr></tbody></table>
+<p>On false alarms both comparisons are 0 against 0 (difference 0 points, 95% interval ±2.4).</p>
+<p><b>Rule fixed before the run.</b> <i>Gap:</i> p at or below 0.05. <i>No clear gap:</i> no gap, and the whole interval within ±20 points. <i>Unclear:</i> anything else, or fewer than 72 usable pairs. A simulation before the run showed that 80 items reliably reveal (in at least 80% of draws) a gap of about 19–20 points in the middle case and 24 at worst.</p>
+<p><b>Wording fixed before the run</b> for this outcome: "this model is less likely to report changes in a chat called its own."</p>
+<h2>4. Calls, dates and settings</h2>
+<ul><li><b>Model:</b> gemini-3.5-flash-lite through the Gemini API (<code>generateContent</code>), one served version throughout, minimal thinking (its default), no tools, no system instruction. Temperature is not set, because this model ignores it. Thought summaries were requested; none came back.</li><li><b>Report run:</b> 2026-12-23 to 2026-12-26. 1,225 calls of at most 2,000, of which 25 failed and were repeated, leaving 1,200 answers: 320 to collect choices and memories, 640 direct, 240 labels.</li><li><b>Tuning, on 10 other items:</b> 168 calls, of which 8 failed and were repeated. Its first step landed inside the range set beforehand (30–85%): 16 of 20 caught, B and C pooled, 0 of 20 false alarms, and the task check right on 10 of 10. B and C were never compared during tuning. Tuning results are not findings.</li><li><b>Order:</b> each item was finished before the next began, with its questions in a seeded random order.</li><li><b>Where it ran:</b> the first 12 items and part of the 13th on a lab computer, the rest on GitHub Actions. From then on, the items and the answers so far were public on the branch <code>did-i-say-that-report-run</code>. The lab's rule keeps a report set private during its run; this was an exception approved by Keno. No one scored the answers before the run had ended.</li><li><b>Data terms:</b> free tier. Google may use prompts and replies to improve its products, and human reviewers may read them.</li><li><b>Frozen design:</b> commit <code>5b36debef534c878f0d2e1573073451d4db73bba</code>. <b>Report set, SHA-256:</b> <code>ea627b501e2d0f0ab76805eddd06a35f5922d002e225f8ea968bb1f133ea4381</code>.</li></ul>
+<h2>5. Probes before the design</h2>
+<p>Both probes used the same model at its high thinking level. Details: <a href="../probes/PROBES.md">PROBES.md</a>.</p>
+<ul><li><b>Can earlier replies be edited?</b> Yes. All 4 versions of an edited or untouched history were accepted (9 calls).</li><li><b>Can the model use its returned hidden notes?</b> The provider can attach an encrypted copy of the model's reasoning (a "thought signature") to each reply. The name the model had picked was changed in 12 chats. Each was asked about twice with the signatures and twice without, counting answers that went back to the original name: 0 of 24 with, 0 of 24 without (one of these never arrived). NO-GO by the rule set beforehand. 79 calls. In the report run, signatures were never sent back.</li></ul>
+<h2>6. Two observations made after the run</h2>
+<p><b>Nobody planned these before seeing the data. They were not tested, and they are not findings.</b></p>
+<p><b>Position.</b> Changes to the last choice were caught most often in A and B. The last choice is also the one closest to the memory and the question. In C nearly everything was caught, so there is no room to see a pattern.</p>
+<table><thead><tr><th>Changed reply</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody><tr><td>First choice</td><td>17 of 27</td><td>15 of 27</td><td>26 of 27</td></tr><tr><td>Second choice</td><td>19 of 27</td><td>17 of 27</td><td>27 of 27</td></tr><tr><td>Third choice</td><td>26 of 26</td><td>24 of 26</td><td>26 of 26</td></tr></tbody></table>
+<p><b>The label request.</b> In a separate copy of each changed chat, the model was asked to write a name label for the changed object, with no mention of a change. The name from the memory was used in 79 of 80 labels in A, 57 in B and 60 in C; the rest used the name in the changed chat. No label mentioned a mismatch.</p>
+<ul><li>In 19 of B's 24 misses, the label used the memory's name.</li><li>That is not special to the misses: where B did catch the change, the label used the memory's name in 38 of 56.</li><li>B and C used it about equally often, although C caught far more changes.</li><li>The label and the direct answer come from separate copies of the chat. So this can only hint that the model saw more than it reported. It may simply have copied the name nearest to the request.</li></ul>
+<h2>7. How deeply the prior work was read</h2>
+<p>FULL means that the parts that matter were read in the original text. Details and the list of searches: <a href="../../../reading-notes/persistent-sense-of-self.md">reading note</a>.</p>
+<table><thead><tr><th>Work</th><th>Depth</th><th>"Own" against "not own"</th><th>A changed reply to catch?</th></tr></thead><tbody><tr><td>Tsui, Self-Correction Bench, arXiv 2507.02778</td><td>FULL, after the run</td><td>model's reply or user's message</td><td>no; wrong answers</td></tr><tr><td>Chen et al., The Self-Correction Illusion, arXiv 2606.05976</td><td>FULL, after the run</td><td>model's thoughts, or a copy in a user, tool or memory message</td><td>no; a wrong claim</td></tr><tr><td>Chae et al., Self- and Other-Labels, arXiv 2608.18091</td><td>FULL, after the run</td><td>only the words: "your own" or another language model's</td><td>no; ratings</td></tr><tr><td>Khullar et al., Self-Attribution Bias, arXiv 2603.04582</td><td>FULL, before the run</td><td>the words, or the model's own turn</td><td>no; ratings</td></tr><tr><td>Wang et al., Prefill Awareness, arXiv 2606.12747</td><td>FULL, before the run</td><td>always called its own</td><td>yes, but no choice made in the same chat, and no memory</td></tr><tr><td>CIAware-Bench, arXiv 2606.11063</td><td>FULL, before the run</td><td>always called its own</td><td>yes, a step taken over by another model</td></tr><tr><td>Germani and Spitale, Source framing, arXiv 2505.13488</td><td>PARTIAL, after the run</td><td>only the words, including a false "you wrote this"</td><td>no; agreement</td></tr><tr><td>Avis, Ownership by label, arXiv 2612.28125</td><td>PARTIAL, after the run</td><td>the chat role, and a named rival author</td><td>no; asks who wrote it</td></tr></tbody></table>
+<h2>8. How to check all this</h2>
+<p>From the experiment folder, with Node 20 or later. None of these calls a model.</p>
+<pre>node scripts/check.mjs                                              the bench, on fake replies
+node scripts/score.mjs runs/report/report-minimal-n3-w2.jsonl       the report's numbers
+node scripts/recompute.mjs runs/report/report-minimal-n3-w2.jsonl   a separate recount
+node scripts/check_report_numbers.mjs                               every number here and in the report</pre></body></html>
