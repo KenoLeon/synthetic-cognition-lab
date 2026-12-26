@@ -276,7 +276,3 @@ Announcements (any outward post or message pointing people to the lab) need Keno
 - 2026-12-21 — Emergent Cognitive Markers: Reported incidents page added (emergent-cognitive-markers/incidents.md; four sources checked against the originals; Keno's approval); prior-art map page-fetch sources relabelled SNIPPET, not PARTIAL. No model calls.
 - 2026-12-21 — Light-theme lab page deployed (Keno's go, "deploy the lab page"), Pages run 50954100576.
 - 2026-12-21 — Lab page: light theme by default with a Dark theme button, Libre Franklin font (Inter and Space Grotesk removed), short teasers in the Directory. Not deployed.
-- 2026-12-21 — Lab page without future plans deployed (Keno's go, "deploy the lab page"), Pages run 50950498653.
-- 2026-12-21 — Future plans removed from public pages (Keno's decision: no public commitments): README.md What's next, Embodiment Next line, markers table now shows Tested here, lab page Next section. Not deployed.
-- 2026-12-21 — Lab page redesign deployed (Keno's go, "deploy the lab page"), Pages run 50947814493.
-- 2026-12-21 — Lab page redesigned: written by hand in site/ instead of generated from this file; Start here and Contact dropped here (README.md and the page have them). Not deployed.
