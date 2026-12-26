@@ -1,4 +1,5 @@
-// Did I Say That? report and supplement: renders REPORT.md and SUPPLEMENT.md as HTML and PDF in report/.
+// Did I Say That? report and supplement: writes SUPPLEMENT.md from SUPPLEMENT.template.md, then renders REPORT.md and
+// SUPPLEMENT.md as HTML and PDF in report/. Links must be full addresses, so they also work on Zenodo and the site.
 // Adapted from Shutdown After the Task scripts/build_report.mjs (same style and headless-browser PDF step; code blocks
 // added). The full prompts in the supplement are not typed by hand: {{...}} is filled from src/prompts.js and the
 // committed report set, by report_text.mjs.
@@ -13,8 +14,7 @@ import { DOCS, VERSION, text } from './report_text.mjs';
 process.chdir(join(dirname(fileURLToPath(import.meta.url)), '..'));
 mkdirSync('report', { recursive: true });
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const LINKS = { 'SUPPLEMENT.md': 'did-i-say-that-supplement.html', 'REPORT.md': 'did-i-say-that-report.html' };
-const href = (u) => LINKS[u] ?? (/^https?:/.test(u) ? u : `../${u}`);
+const href = (u) => { if (!/^https:/.test(u)) throw new Error(`not a full address: ${u}`); return u; };
 const inline = (s) => esc(s)
   .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, t, u) => `<a href="${href(u)}">${t}</a>`)
   .replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*]+)\*/g, '<i>$1</i>');
@@ -52,8 +52,10 @@ p:has(+table),p:has(+pre){break-after:avoid}pre{break-inside:avoid;font:7.8pt/1.
 
 const browser = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
   'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(existsSync);
-for (const { src, out, title, maxPages } of DOCS) {
-  const s = text(src);
+for (const doc of DOCS) {
+  const { src, template, out, title, maxPages } = doc, s = text(doc);
+  if (s.includes('{{')) throw new Error(`${src}: an unfilled blank is left`);
+  if (template) { writeFileSync(src, s); console.log(`wrote ${src}`); }
   if (!s.includes(VERSION)) { console.error(`${src} does not carry the version stamp "${VERSION}"`); process.exit(1); }
   writeFileSync(`${out}.html`, page(title, render(s)));
   console.log(`wrote ${out}.html`);

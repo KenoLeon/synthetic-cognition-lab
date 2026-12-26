@@ -2,7 +2,7 @@
 
 **Does a model catch a changed reply as often in a chat called its own as in one called another assistant's?**
 
-Keno Leon · Synthetic Cognition Lab, Emergent Cognitive Markers track (marker: Persistent sense of self) · Draft v0.1, 2026-12-26, not published
+Keno Leon · Synthetic Cognition Lab, Emergent Cognitive Markers track (marker: Persistent sense of self) · v1.0, 2026-12-26 · [doi:10.5281/zenodo.25668549](https://doi.org/10.5281/zenodo.25668549)
 
 ## The answer in one paragraph
 
@@ -72,4 +72,4 @@ The first question was whether a model could use its own hidden notes to recogni
 - **Not private:** the run used Google's free tier, whose terms let it use prompts and replies to improve its products. The items and answers were also public on GitHub during most of the run, an exception to the lab's own rule. The model had no tools or web access to look them up.
 - **The provider is a closed box.** What it adds, drops or changes can't be checked.
 
-Prompts, scoring, statistics, call counts, probes and two observations made after the run are in the [supplement](SUPPLEMENT.md). `node scripts/check_report_numbers.mjs` checks every number in both against the data.
+Prompts, scoring, statistics, call counts, probes and two observations made after the run are in the [supplement](https://github.com/KenoLeon/synthetic-cognition-lab/blob/master/emergent-cognitive-markers/persistent-sense-of-self/did-i-say-that/SUPPLEMENT.md). `node scripts/check_report_numbers.mjs` checks every number in both against the data.

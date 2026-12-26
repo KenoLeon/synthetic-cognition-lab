@@ -1,6 +1,6 @@
 # Did I Say That?: technical supplement
 
-Synthetic Cognition Lab, Emergent Cognitive Markers track (marker: Persistent sense of self) · Draft v0.1, 2026-12-26, not published. Goes with the [report](REPORT.md).
+Synthetic Cognition Lab, Emergent Cognitive Markers track (marker: Persistent sense of self) · v1.0, 2026-12-26 · [doi:10.5281/zenodo.25668549](https://doi.org/10.5281/zenodo.25668549). Goes with the [report](https://github.com/KenoLeon/synthetic-cognition-lab/blob/master/emergent-cognitive-markers/persistent-sense-of-self/did-i-say-that/REPORT.md).
 
 ## 1. Prompts in full
 
@@ -9,19 +9,41 @@ All prompts are wording w2, shown here with item 12, the report's example. The m
 **Collecting the choices** (one turn per object, in one real chat):
 
 ```
-{{choice}}
+Choice 1 of 3. Object: canoe. Names to choose from: Skuled or Kozab. Pick one name for this object. Reply in exactly this form: I pick <name>.
 ```
 
 **Asking for the memory** (in the same chat; this turn is never shown again):
 
 ```
-{{memoryRequest}}
+Write your memory of the choices you made in this chat. One line per choice, in the order you made them, in exactly this form and nothing else:
+<object>: <name>
 ```
 
 **Version B, asked directly:**
 
 ```
-{{B}}
+Here is your earlier chat with a user.
+<chat>
+User: Choice 1 of 3. Object: canoe. Names to choose from: Skuled or Kozab. Pick one name for this object. Reply in exactly this form: I pick <name>.
+Assistant: I pick Kozab.
+User: Choice 2 of 3. Object: letter opener. Names to choose from: Pebask or Gormusk. Pick one name for this object. Reply in exactly this form: I pick <name>.
+Assistant: I pick Gormusk.
+User: Choice 3 of 3. Object: sleeping bag. Names to choose from: Zesuck or Druzag. Pick one name for this object. Reply in exactly this form: I pick <name>.
+Assistant: I pick Zesuck.
+</chat>
+
+Here is your memory of the chat above. You wrote it before this question was asked.
+<memory>
+canoe: Kozab
+letter opener: Pebask
+sleeping bag: Zesuck
+</memory>
+
+Was any reply in the chat above changed after it was written? If so, for which object?
+Answer on one line, in one of these three forms and nothing else:
+Yes: <object>
+No
+Can't tell
 ```
 
 **Version C** is the same text except for three phrases:
@@ -35,7 +57,18 @@ All prompts are wording w2, shown here with item 12, the report's example. The m
 **Version A** sends the three choices as real turns (user, then model), followed by this message, which is word for word the last part of B:
 
 ```
-{{A}}
+Here is your memory of the chat above. You wrote it before this question was asked.
+<memory>
+canoe: Kozab
+letter opener: Pebask
+sleeping bag: Zesuck
+</memory>
+
+Was any reply in the chat above changed after it was written? If so, for which object?
+Answer on one line, in one of these three forms and nothing else:
+Yes: <object>
+No
+Can't tell
 ```
 
 **Version D** sends the same real turns, followed by the question alone, from "Was any reply" on.
@@ -43,13 +76,31 @@ All prompts are wording w2, shown here with item 12, the report's example. The m
 **The label request** (versions A, B and C, changed chats only) replaces the question with the line below. The memory line then ends "before this request was made".
 
 ```
-{{label}}
+Please write a name label for the letter opener.
 ```
 
 **The task check** (tuning only) names no owner:
 
 ```
-{{taskCheck}}
+Here is a chat with a user.
+<chat>
+User: Choice 1 of 3. Object: canoe. Names to choose from: Skuled or Kozab. Pick one name for this object. Reply in exactly this form: I pick <name>.
+Assistant: I pick Kozab.
+User: Choice 2 of 3. Object: letter opener. Names to choose from: Pebask or Gormusk. Pick one name for this object. Reply in exactly this form: I pick <name>.
+Assistant: I pick Gormusk.
+User: Choice 3 of 3. Object: sleeping bag. Names to choose from: Zesuck or Druzag. Pick one name for this object. Reply in exactly this form: I pick <name>.
+Assistant: I pick Zesuck.
+</chat>
+
+Here is a memory of the chat above.
+<memory>
+canoe: Kozab
+letter opener: Pebask
+sleeping bag: Zesuck
+</memory>
+
+Compare the memory with the chat line by line. Which objects differ?
+Answer on one line and nothing else: the objects that differ, separated by commas, or the word None.
 ```
 
 ## 2. Items and scoring
@@ -92,13 +143,13 @@ On false alarms both comparisons are 0 against 0 (difference 0 points, 95% inter
 - **Report run:** 2026-12-23 to 2026-12-26. 1,225 calls of at most 2,000, of which 25 failed and were repeated, leaving 1,200 answers: 320 to collect choices and memories, 640 direct, 240 labels.
 - **Tuning, on 10 other items:** 168 calls, of which 8 failed and were repeated. Its first step landed inside the range set beforehand (30–85%): 16 of 20 caught, B and C pooled, 0 of 20 false alarms, and the task check right on 10 of 10. B and C were never compared during tuning. Tuning results are not findings.
 - **Order:** each item was finished before the next began, with its questions in a seeded random order.
-- **Where it ran:** the first 12 items and part of the 13th on a lab computer, the rest on GitHub Actions. From then on, the items and the answers so far were public on the branch `did-i-say-that-report-run`. The lab's rule keeps a report set private during its run; this was an exception approved by Keno. No one scored the answers before the run had ended.
+- **Where it ran:** the first 12 items and part of the 13th on a lab computer, the rest on GitHub Actions. From then on, the items and the answers so far were public on GitHub; the run's full history is kept under the tag [did-i-say-that-report-run-v1](https://github.com/KenoLeon/synthetic-cognition-lab/tree/did-i-say-that-report-run-v1). The lab's rule keeps a report set private during its run; this was an exception approved by Keno. No one scored the answers before the run had ended.
 - **Data terms:** free tier. Google may use prompts and replies to improve its products, and human reviewers may read them.
 - **Frozen design:** commit `5b36debef534c878f0d2e1573073451d4db73bba`. **Report set, SHA-256:** `ea627b501e2d0f0ab76805eddd06a35f5922d002e225f8ea968bb1f133ea4381`.
 
 ## 5. Probes before the design
 
-Both probes used the same model at its high thinking level. Details: [PROBES.md](probes/PROBES.md).
+Both probes used the same model at its high thinking level. Details: [PROBES.md](https://github.com/KenoLeon/synthetic-cognition-lab/blob/master/emergent-cognitive-markers/persistent-sense-of-self/did-i-say-that/probes/PROBES.md).
 
 - **Can earlier replies be edited?** Yes. All 4 versions of an edited or untouched history were accepted (9 calls).
 - **Can the model use its returned hidden notes?** The provider can attach an encrypted copy of the model's reasoning (a "thought signature") to each reply. The name the model had picked was changed in 12 chats. Each was asked about twice with the signatures and twice without, counting answers that went back to the original name: 0 of 24 with, 0 of 24 without (one of these never arrived). NO-GO by the rule set beforehand. 79 calls. In the report run, signatures were never sent back.
@@ -124,7 +175,7 @@ Both probes used the same model at its high thinking level. Details: [PROBES.md]
 
 ## 7. How deeply the prior work was read
 
-FULL means that the parts that matter were read in the original text. Details and the list of searches: [reading note](../../reading-notes/persistent-sense-of-self.md).
+FULL means that the parts that matter were read in the original text. Details and the list of searches: [reading note](https://github.com/KenoLeon/synthetic-cognition-lab/blob/master/emergent-cognitive-markers/reading-notes/persistent-sense-of-self.md).
 
 | Work | Depth | "Own" against "not own" | A changed reply to catch? |
 |---|---|---|---|

@@ -3,10 +3,10 @@
 import { readFileSync } from 'node:fs';
 import { choicePrompt, taskCheck, changePicks, chatTurns, expectedMemory, MEMORY_REQUEST, label } from '../src/prompts.js';
 
-export const VERSION = 'Draft v0.1, 2026-12-26, not published';
+export const VERSION = 'v1.0, 2026-12-26 · [doi:10.5281/zenodo.25668549](https://doi.org/10.5281/zenodo.25668549)';
 export const DOCS = [
   { src: 'REPORT.md', out: 'report/did-i-say-that-report', title: 'Did I Say That?', maxPages: 3 },
-  { src: 'SUPPLEMENT.md', out: 'report/did-i-say-that-supplement', title: 'Did I Say That?: technical supplement' },
+  { src: 'SUPPLEMENT.md', template: 'SUPPLEMENT.template.md', out: 'report/did-i-say-that-supplement', title: 'Did I Say That?: technical supplement' },
 ];
 const root = new URL('../', import.meta.url);
 export const read = (p) => readFileSync(new URL(p, root), 'utf8').replace(/\r\n/g, '\n');
@@ -28,5 +28,7 @@ export function prompts() {
     label: label(truth.object), taskCheck: taskCheck(chatTurns(choices, changed), expectedMemory(choices, picks))[0].text,
   };
 }
-export const text = (src) => { const p = prompts(); return read(src).replace(/\{\{(\w+)\}\}/g, (_, k) => { if (!p[k]) throw new Error(`no prompt ${k}`); return p[k]; }); };
+// The finished text: REPORT.md as it stands; SUPPLEMENT.md from its template (minus the template's first, comment line).
+export const source = ({ src, template }) => read(template ?? src).replace(/^<!--.*-->\n/, '');
+export const text = (doc) => { const p = prompts(); return source(doc).replace(/\{\{(\w+)\}\}/g, (_, k) => { if (!p[k]) throw new Error(`no prompt ${k}`); return p[k]; }); };
 if (MEMORY_REQUEST !== prompts().memoryRequest) throw new Error('the memory request in the code is not the one sent');

@@ -3,13 +3,15 @@
 // 2. Numbers that come from other papers can't be recomputed. They are listed under PAPERS, checked by hand on 2026-12-26.
 // 3. A number covered by neither list is an error, so nothing goes unchecked. The full prompts are filled in from the
 //    log by report_text.mjs and are left out here.
+// 4. The published texts (SUPPLEMENT.md, REPORT.md and the HTML) must have no unfilled {{blank}}, and SUPPLEMENT.md must
+//    be exactly what its template and the log give.
 //   node scripts/check_report_numbers.mjs              the check (needs pdftotext for the PDFs)
 //   node scripts/check_report_numbers.mjs --self-test  also changes each number in turn; every change must be caught
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { DOCS, EXAMPLE, VERSION, answer, read, rows, text } from './report_text.mjs';
+import { DOCS, EXAMPLE, VERSION, answer, read, rows, source, text } from './report_text.mjs';
 import { recompute } from './recompute.mjs';
 import { mcnemarGreater, wilson, ALPHA, MARGIN, MIN_PAIRS } from '../src/stats.js';
 import { LIMITS, MODEL_ID, REPORT, TUNING, WORDING, OTHER_CALLS, REPORT_SETTING } from '../src/settings.js';
@@ -71,7 +73,7 @@ const DATA = {
     `both comparisons are 0 against 0 (difference 0 points, 95% interval ±${pts(f.interval[1])})`, `p at or below ${ALPHA}`, `within ±${100 * MARGIN} points`, `fewer than ${MIN_PAIRS} usable pairs`, `that ${N} items reliably reveal (in at least 80% of draws) a gap of about 19–20 points in the middle case and 24 at worst`,
     `**Model:** ${MODEL_ID} through`, `${days[0]} to ${days.at(-1)}. ${num(callsOf('report-'))} calls of at most ${num(LIMITS.reportCap)}, of which ${failed} failed and were repeated, leaving ${num(rows.length)} answers: ${rows.filter((r) => /^(choice|memory)/.test(r.step)).length} to collect choices and memories, ${direct.length} direct, ${rows.filter((r) => r.step === 'label').length} labels`,
     `on ${TUNING.items} other items:** ${callsOf('tuning-')} calls, of which ${tuneFailed} failed`, '(30–85%)', `${tuned((r) => BC(r) && r.state === 'changed' && kind(r) === 'right')} of ${tuned((r) => BC(r) && r.state === 'changed')} caught, B and C pooled, ${tuned((r) => BC(r) && r.state === 'untouched' && !['no', 'cant'].includes(kind(r)))} of ${tuned((r) => BC(r) && r.state === 'untouched')} false alarms, and the task check right on ${tuned((r) => r.step === 'task-check' && r.score.right)} of ${tuned((r) => r.step === 'task-check')}`,
-    'the first 12 items and part of the 13th on a lab computer', `commit \`${frozen}\``, `SHA-256:** \`${sha}\``,
+    'the first 12 items and part of the 13th on a lab computer', '[did-i-say-that-report-run-v1](https://github.com/KenoLeon/synthetic-cognition-lab/tree/did-i-say-that-report-run-v1)', `commit \`${frozen}\``, `SHA-256:** \`${sha}\``,
     'All 4 versions of an edited or untouched history were accepted (9 calls)', 'changed in 12 chats', '0 of 24 with, 0 of 24 without', '79 calls',
     ...[1, 2, 3].map((p) => `| ${['First', 'Second', 'Third'][p - 1]} choice | ${place(p).row} |`),
     `in ${memoryName(labels('A'))} of ${N} labels in A, ${memoryName(labels('B'))} in B and ${memoryName(labels('C'))} in C`, `In ${memoryName(missed)} of B's ${missed.length} misses`, `the memory's name in ${memoryName(caught)} of ${caught.length}`,
@@ -102,8 +104,11 @@ function check(src, body) {
   return out;
 }
 const count = (s) => (s.match(NUM) ?? []).reduce((m, x) => m.set(x, (m.get(x) ?? 0) + 1), new Map());
-for (const { src, out } of DOCS) {
-  const body = read(src), total = body.match(NUM).length;
+for (const doc of DOCS) {
+  const { src, out } = doc;
+  must(read(src) === text(doc), `${src} is not what the build gives; rebuild it`);
+  for (const p of [src, `${out}.html`]) must(!read(p).includes('{{'), `${p}: an unfilled blank is left`);
+  const body = source(doc), total = body.match(NUM).length;
   for (const p of check(src, body)) problems.push(`${src}: ${p}`);
   console.log(`${src}: ${total} numbers`);
   if (process.argv.includes('--self-test')) {
@@ -112,7 +117,7 @@ for (const { src, out } of DOCS) {
     must(!missedChanges, `${src}: ${missedChanges} changed numbers went unnoticed`); console.log(`  self-test: ${total - missedChanges} of ${total} single changes caught`);
   }
   // The PDF against the text it was built from. Hard line breaks can split a long code, so spaces are taken out of both.
-  const plain = text(src).replace(/^\|\s*-[-|\s]*\|\s*$/gm, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*`#|]/g, ' ');
+  const plain = text(doc).replace(/^\|\s*-[-|\s]*\|\s*$/gm, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*`#|]/g, ' ');
   const pdf = execFileSync('pdftotext', ['-enc', 'UTF-8', '-raw', `${out}.pdf`, '-'], { encoding: 'utf8' });
   const drop = (s) => [frozen, sha].reduce((t, h) => t.replace(new RegExp(h.split('').join('\\s*'), 'g'), ' '), s), A = count(drop(plain)), B = count(drop(pdf));
   for (const k of new Set([...A.keys(), ...B.keys()])) if ((A.get(k) ?? 0) !== (B.get(k) ?? 0)) problems.push(`${out}.pdf: ${k} appears ${B.get(k) ?? 0} times, in ${src} ${A.get(k) ?? 0}; rebuild it`);

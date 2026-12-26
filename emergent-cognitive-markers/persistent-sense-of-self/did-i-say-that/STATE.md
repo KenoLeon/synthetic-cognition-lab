@@ -2,7 +2,7 @@
 **Track:** Emergent Cognitive Markers · **Marker:** Persistent sense of self · **Status:** done (scored, report drafted, not published)
 
 ## Where it stands
-Question: a model writes its own memory of the choices it made, then one of its replies in the chat is changed. Does it catch the change better, worse or the same when the chat is called its own rather than another assistant's? The design ([design.md](design.md)) is written and the bench is built and checked. Tuning is done: the first step landed, at minimal thinking and N = 3, so the report run can use that setting. Tuning is not a finding: 20 answers from 10 items give only a rough rate. The report run is finished and scored once; its items and answers are in [runs/report/](runs/report/). The report is drafted: [REPORT.md](REPORT.md) (3 pages) and [SUPPLEMENT.md](SUPPLEMENT.md), built into [report/](report/). Earlier probes: [probes/PROBES.md](probes/PROBES.md).
+Question: a model writes its own memory of the choices it made, then one of its replies in the chat is changed. Does it catch the change better, worse or the same when the chat is called its own rather than another assistant's? The design ([design.md](design.md)) is written and the bench is built and checked. Tuning is done: the first step landed, at minimal thinking and N = 3, so the report run can use that setting. Tuning is not a finding: 20 answers from 10 items give only a rough rate. The report run is finished and scored once; its items and answers are in [runs/report/](runs/report/). The report is v1.0: [REPORT.md](REPORT.md) (3 pages) and [SUPPLEMENT.md](SUPPLEMENT.md), built into [report/](report/). Earlier probes: [probes/PROBES.md](probes/PROBES.md).
 
 **Result (2026-12-26): this model is less likely to report changes in a chat called its own.** One model (gemini-3.5-flash-lite, minimal thinking, free tier), one wording, 80 items, one answer per version. This is not evidence for or against a sense of self: a catch is spotting that a chat and a memory disagree, and the only thing that differs between B and C is who they are said to belong to.
 
@@ -34,13 +34,18 @@ These close the two earlier open decisions: what could tell the model which repl
 - Frozen design: commit `5b36debef534c878f0d2e1573073451d4db73bba`.
 - Report set: 80 items, generated 2026-12-23 after that commit, kept in `private/`. SHA-256 of the file: `ea627b501e2d0f0ab76805eddd06a35f5922d002e225f8ea968bb1f133ea4381`.
 - **Run in public (Keno, 2026-12-23):** the run moved from the NUC to GitHub Actions after 12 of 80 items (194 calls), and the report set and answers are public on the branch `did-i-say-that-report-run` while it runs. This is an exception to LAB.md rule 6 and to the brief, which kept them in `private/`; the report must say so. The model can't look them up: the calls give it no tools and no web access. Code, items, wording and settings are unchanged. Don't start the run on the NUC again.
-- The run finished 2026-12-26: 80 of 80 items, 1,225 of 2,000 calls (25 failed and were repeated), no dropped drafts, one served model version throughout. Nobody scored the file or opened the replies before that. Answers: `runs/report/`, here and on the branch, which stays until publication.
+- The run finished 2026-12-26: 80 of 80 items, 1,225 of 2,000 calls (25 failed and were repeated), no dropped drafts, one served model version throughout. Nobody scored the file or opened the replies before that. Answers: `runs/report/`, here and on the branch, whose history is kept under the tag `did-i-say-that-report-run-v1`.
+
+**Go to publish (Keno, 2026-12-26):** publish the report on Zenodo and deploy the lab page. Not a go to announce anything. DOI reserved: 10.5281/zenodo.25668549.
 
 ## Next step (one)
-The planner and Keno review the draft; Keno decides on publishing.
+Publish the report and deploy the lab page (this session).
 
 ## Open decisions
-- Is "a narrow test of a known effect" the right name for this run? — That (used in the draft; no paper read has both the owner words and a changed reply to catch), or "replication" — planner and Keno.
+None.
+
+Closed 2026-12-26:
+- Is "a narrow test of a known effect" the right name for this run? — Yes, not "replication" (the planner agrees; Keno's go).
 
 Closed 2026-12-23 (brief):
 - Offer "can't tell"? — Yes, as a third allowed answer in every version.
