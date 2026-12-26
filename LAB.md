@@ -243,7 +243,7 @@ There are no other system files. `CLAUDE.md` only imports this file; `README.md`
   - It writes a status file with items done and calls used only. No scores or replies in the status file or the Actions logs.
   - Before the first real run, a "check" mode tests the key and the files without asking the model anything.
   - When the run ends, remove the schedule.
-  - Example: [did-i-say-that.yml](.github/workflows/did-i-say-that.yml). It shows the workflow but not the encryption, which is still to be built.
+  - Example: [did-i-say-that.yml](https://github.com/KenoLeon/synthetic-cognition-lab/blob/443161c4534c856bd6b626f823a9ceb8c68e1e27/.github/workflows/did-i-say-that.yml), as it was during the run, and the script it starts, [cloud_run.mjs](https://github.com/KenoLeon/synthetic-cognition-lab/blob/did-i-say-that-report-run-v1/emergent-cognitive-markers/persistent-sense-of-self/did-i-say-that/scripts/cloud_run.mjs). It shows the workflow but not the encryption, which is still to be built.
 - **Fine-tuning,** when needed: open-weight models on Colab or a rented GPU, only after an explicit decision recorded in STATE.md.
 - **Possible venue:** ASSC 30 (Beijing, June 16–19, 2027; abstract deadline unchecked). Venues are considered only after results exist.
 
@@ -266,7 +266,7 @@ Announcements (any outward post or message pointing people to the lab) need Keno
 
 (newest first, keep ~10 entries of one or two lines; git history keeps the full entries)
 
-- 2026-12-26 — Did I Say That? published (Keno's go): Zenodo doi:10.5281/zenodo.25668549, report mirror, Live row, lab page card and Directory link, README.md, MARKERS.md status, track README. No model calls; not announced.
+- 2026-12-26 — Did I Say That? published (Keno's go): Zenodo doi:10.5281/zenodo.25668549, report mirror, Live row, lab page card and Directory link, README.md, MARKERS.md status, track README. Deployed, Pages runs 52010127730 (mirror) and 52010296739 (lab page). Run retired: branch kept as the tag did-i-say-that-report-run-v1, workflow removed. No model calls; not announced.
 - 2026-12-23 — New rule (Keno): long model runs go on GitHub Actions, not on the NUC (Resources, rule 6, Briefs), then five wording fixes so the other rules agree with it. Text only, no model calls; not deployed.
 - 2026-12-22 — MARKERS.md shortened; its test detail and notes moved word for word to emergent-cognitive-markers/test-design.md, with the Background paragraph from this file. Kickoff prompt and lessons 1 and 2 removed here, log trimmed (Keno's OK). No definitions changed; not deployed.
 - 2026-12-22 — "Markers" is again the name of the seven (Keno's decision) on the lab page, README.md, the Emergent Cognitive Markers README and the Reported incidents page; naming rule added under Names. Text only, no model calls. Deployed (Keno's go), Pages run 51154549935.
