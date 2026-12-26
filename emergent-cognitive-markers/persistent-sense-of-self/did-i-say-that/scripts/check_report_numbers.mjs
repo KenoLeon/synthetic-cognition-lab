@@ -8,11 +8,13 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { DOCS, EXAMPLE, VERSION, answer, read, rows, text } from './report_text.mjs';
 import { recompute } from './recompute.mjs';
 import { mcnemarGreater, wilson, ALPHA, MARGIN, MIN_PAIRS } from '../src/stats.js';
 import { LIMITS, MODEL_ID, REPORT, TUNING, WORDING, OTHER_CALLS, REPORT_SETTING } from '../src/settings.js';
 
+process.chdir(fileURLToPath(new URL('..', import.meta.url))); // works from any folder
 const problems = [], must = (ok, what) => { if (!ok) problems.push(what); };
 const from = (file, needle) => must(read(file).includes(needle), `${file} does not say "${needle}"`);
 
