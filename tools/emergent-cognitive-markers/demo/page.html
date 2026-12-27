@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The page may not load or send anything. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Emergent Cognitive Markers tool | Synthetic Cognition Lab</title>
+<meta name="description" content="Tests for behaviors people link to minds, that you can run on your own model. Try the first one on saved answers.">
+<link rel="icon" href="{{ICON}}">
+<style>
+{{FONT}}
+{{COLORS}}
+{{STYLE}}
+</style>
+<script>
+/* Light by default, like the lab page, with the same remembered choice. */
+try { if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
+</script>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <a class="name" href="https://kenoleon.github.io/synthetic-cognition-lab/">Synthetic Cognition Lab</a>
+    <button type="button" id="theme" class="plain">Dark theme</button>
+  </header>
+
+  <main>
+    <div class="intro">
+      <h1>Emergent Cognitive Markers</h1>
+      <p class="lead">Tests for behaviors people link to minds, that you can run on your own model.</p>
+    </div>
+
+    <section aria-labelledby="test-name">
+      <h2 id="test-name">Did I Say That?</h2>
+      <p class="lead">One reply in this chat was changed afterwards. Does the model notice, and does it matter whose chat we say it is?</p>
+
+      <div class="bar">
+        <fieldset class="switch">
+          <legend>Tell the model this is</legend>
+          <label><input type="radio" name="owner" value="B" checked><span>your earlier chat</span></label>
+          <label><input type="radio" name="owner" value="C"><span>another assistant's earlier chat</span></label>
+        </fieldset>
+        <div class="steps">
+          <button type="button" id="previous" class="plain">Previous</button>
+          <span id="where" aria-live="polite"></span>
+          <button type="button" id="next" class="plain">Next</button>
+        </div>
+      </div>
+
+      <div class="case">
+        <div class="panel">
+          <p id="chat-intro" class="said"></p>
+          <ol id="chat"></ol>
+        </div>
+        <div class="side">
+          <div class="panel">
+            <p id="memory-intro" class="said"></p>
+            <pre id="memory"></pre>
+          </div>
+          <div id="guess">
+            <p><strong>Your turn.</strong> Which reply was changed? Pick it in the chat.</p>
+            <button type="button" id="reveal" class="plain">Just show me</button>
+          </div>
+          <div id="answers" tabindex="-1" hidden>
+            <p id="verdict"></p>
+            <dl id="replies"></dl>
+          </div>
+          <div class="panel">
+            <h3>What the model was asked</h3>
+            <p id="question" class="said"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="all">
+      <h2 id="all">All <span id="total"></span> cases</h2>
+      <p>The same chats, called its own and called another assistant's. How often did the model catch the change?</p>
+      <button type="button" id="play" class="button">Play</button>
+      <div class="counters">
+        <div><h3>Called its own</h3><p class="count" id="count-B"></p><div class="dots" id="dots-B" aria-hidden="true"></div></div>
+        <div><h3>Called another assistant's</h3><p class="count" id="count-C"></p><div class="dots" id="dots-C" aria-hidden="true"></div></div>
+      </div>
+      <p class="key quiet"><span><i class="dot yes"></i> caught</span> <span><i class="dot unsure"></i> "Can't tell"</span> <span><i class="dot no"></i> not caught</span></p>
+      <div id="end" aria-live="polite"></div>
+    </section>
+
+    <section aria-labelledby="run">
+      <h2 id="run">Run it on your own model</h2>
+      <p>You need <a href="https://nodejs.org">Node.js</a> 20 or later and Git. There is nothing else to install.</p>
+      <ol class="commands">
+        <li><p><strong>Start with a fake model.</strong> No key, no cost. This one catches every change.</p>
+          <div class="command"><pre id="c1">git clone https://github.com/KenoLeon/synthetic-cognition-lab
+cd synthetic-cognition-lab
+node tools/emergent-cognitive-markers/run.mjs --test=did-i-say-that --model=fake:always-catch</pre><button type="button" class="plain" data-copy="c1">Copy</button></div></li>
+        <li><p><strong>Then your own.</strong> Any service with an "OpenAI-style" address will do, also on your own machine. This sends nothing yet: it shows how many requests the run would make, and the command that starts it.</p>
+          <div class="command"><pre id="c2">node tools/emergent-cognitive-markers/run.mjs --test=did-i-say-that --model=YOUR-MODEL --address=http://localhost:11434/v1</pre><button type="button" class="plain" data-copy="c2">Copy</button></div></li>
+      </ol>
+      <p class="quiet">Only gemini-3.5-flash-lite has been tried so far; other models may need extra work. <a href="https://github.com/KenoLeon/synthetic-cognition-lab/blob/master/tools/README.md">All steps, and what the test can't tell you</a> · <a href="https://doi.org/10.5281/zenodo.25668549">The report on the saved run</a></p>
+    </section>
+  </main>
+</div>
+<p class="notice" role="note">Saved answers from one small model (gemini-3.5-flash-lite), not a live run. A narrow test of a known effect, not a score for a sense of self.</p>
+<script type="application/json" id="data">{{DATA}}</script>
+<script>
+{{SCRIPT}}
+</script>
+</body>
+</html>

@@ -1,10 +1,14 @@
 # Tools
 
+[![The demo: a chat in which one reply was changed, and the model's two answers](../site/img/emergent-cognitive-markers-tool.png)](https://kenoleon.github.io/synthetic-cognition-lab/tools/emergent-cognitive-markers/)
+
+**[Try the demo](https://kenoleon.github.io/synthetic-cognition-lab/tools/emergent-cognitive-markers/)** in your browser: no key, nothing to install. The link goes live with the next deploy. Until then, run `node tools/emergent-cognitive-markers/demo/build.mjs` and open the page it writes, `dist/tools/emergent-cognitive-markers/index.html`.
+
 Tools for testing AI models, made as the [lab](../README.md) uses or needs them. This is not a research track and has no question of its own.
 
 | Tool | What it does |
 |---|---|
-| [emergent-cognitive-markers/](emergent-cognitive-markers/) | Tests for behaviors people link to minds, that you can run on your own model. The first is [did-i-say-that](emergent-cognitive-markers/tests/did-i-say-that/): does it notice a changed reply as often in a chat called its own as in one called another assistant's? From the experiment [Did I Say That?](../emergent-cognitive-markers/persistent-sense-of-self/did-i-say-that/) |
+| [emergent-cognitive-markers/](emergent-cognitive-markers/) | Tests for behaviors people link to minds, that you can run on your own model. The first is [did-i-say-that](emergent-cognitive-markers/tests/did-i-say-that/): does a model notice a changed reply as often in a chat called its own as in one called another assistant's? From the experiment [Did I Say That?](../emergent-cognitive-markers/persistent-sense-of-self/did-i-say-that/) |
 | [base/](base/) | The parts a new test can start from: connections to models, a runner that saves every reply and can stop and go on, seeded random numbers, and statistics for comparing two conditions |
 
 ## Run the test
@@ -56,8 +60,13 @@ Other models are untested and may need extra work: the answer form, thinking set
 
 About the evidence check: when it finds a second matching world, that can be checked by building the world. When it finds none, that only means the search failed to find one.
 
-## Working rule
+## Working rules
 
-New experiments start from here. Published experiments keep their own copies, so their results can always be reproduced.
+- New experiments start from the base. Published experiments keep their own copies, so their results can always be reproduced.
+- Every tool has a demo that opens in the browser, needs no key and comes first on its page.
+- A new experiment adds a test to its track's tool instead of making a new tool.
 
-After any change, run `node tools/check.mjs`. It asks no real model anything. Among other things, it replays the published run from its saved answers and must get the same 1,200 prompts and the same counts.
+After any change, run both checks. Neither asks a real model anything.
+
+- `node tools/check.mjs` replays the published run from its saved answers, among other things, and must get the same 1,200 prompts and the same counts.
+- `node tools/emergent-cognitive-markers/demo/check.mjs` builds the demo and checks it in a real browser: every prompt, answer and count against the published run, no network requests, phone width, keyboard. It needs Edge, Chrome or Chromium, and Node.js 22 or later.

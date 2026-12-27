@@ -4,6 +4,8 @@
 Run from the repo root:
   python scripts/check-links.py               internal links only (paths and #anchors); fast, no network
   python scripts/check-links.py --external    also fetches every external URL (run before every deploy)
+  python scripts/check-links.py --external --site=_site   looks up links to the lab site in the assembled site in
+                                              _site instead of online, so that a page can be linked before its first deploy
   python scripts/check-links.py --list        print every link with its status, not only failures
 
 What is checked:
@@ -11,7 +13,7 @@ What is checked:
   - every href/src in site/index.html (the lab page), including its #ids and local files;
   - relative paths must exist (relative to the file); #anchors must match a heading (GitHub's slug rule);
   - links to this repo on github.com (blob/tree/master/...) are checked as local paths;
-  - links to the lab site (kenoleon.github.io/synthetic-cognition-lab/...) are checked live with --external.
+  - links to the lab site (kenoleon.github.io/synthetic-cognition-lab/...) are checked live with --external, or in the folder given with --site.
 Hosts that refuse automated requests (BOT_BLOCKED) are reported as "blocked", not as failures.
 Exits 1 if any link fails. Standard library only.
 """
@@ -27,6 +29,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 REPO_URL = re.compile(r"^https://github\.com/KenoLeon/synthetic-cognition-lab/(?:blob|tree)/master/([^#?]*)(#.*)?$")
+LAB_SITE = "https://kenoleon.github.io/synthetic-cognition-lab/"
 BUILT_PAGES = ["site/index.html"]  # the lab page's source; the build copies site/ as it is
 # Hosts known to answer scripts with 403/429/999 while working in a browser: reported, not failed.
 BOT_BLOCKED = {"www.linkedin.com", "linkedin.com", "medium.com", "k3no.medium.com", "archive.org", "doi.org"}
@@ -148,6 +151,12 @@ def fetch(url):
     return f"HTTP {status}"
 
 
+def in_site(url, site):
+    """Is this page of the lab site in the folder that is about to be deployed?"""
+    p = site / urllib.parse.unquote(url[len(LAB_SITE):])
+    return "ok" if p.is_file() or (p / "index.html").is_file() else "not in the assembled site"
+
+
 def main():
     external = "--external" in sys.argv[1:]
     listing = "--list" in sys.argv[1:]
@@ -160,9 +169,13 @@ def main():
         elif kind == "internal":
             rows.append((src, target, val))
     results = {}
+    site = next((ROOT / a[len("--site="):] for a in sys.argv[1:] if a.startswith("--site=")), None)
+    if site:
+        results = {u: in_site(u, site) for u in urls if u.startswith(LAB_SITE)}
     if external:
+        online = [u for u in urls if u not in results]
         with ThreadPoolExecutor(8) as pool:
-            results = dict(zip(urls, pool.map(fetch, urls)))
+            results.update(zip(online, pool.map(fetch, online)))
     fails = 0
     for src, target, status in rows:
         if status is None:

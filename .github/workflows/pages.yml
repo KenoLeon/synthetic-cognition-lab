@@ -5,6 +5,7 @@
 #   /active-sensing/report/  Active Sensing report and technical supplement mirror (DOI banner; scripts/build_site.mjs; committed files only)
 #   /shutdown-after-the-task/  Shutdown After the Task: report mirror (DOI banner) and replay (scripts/build-site-shutdown-after-the-task.py; committed files only)
 #   /did-i-say-that/       Did I Say That?: report and technical supplement mirror (DOI banner; scripts/build-site-did-i-say-that.py; committed files only)
+#   /tools/emergent-cognitive-markers/  the Emergent Cognitive Markers tool's demo (one page, saved answers only; tools/emergent-cognitive-markers/demo/build.mjs, which stops if a prompt or score differs from the published run)
 # Skipped while the repository is private. The bench must pass its own checks before it is published.
 name: Pages
 
@@ -50,12 +51,14 @@ jobs:
         run: python scripts/build-site-shutdown-after-the-task.py
       - name: Did I Say That? — report mirror
         run: python scripts/build-site-did-i-say-that.py
+      - name: Tools — checks (no model calls) and the Emergent Cognitive Markers demo
+        run: |
+          node tools/check.mjs
+          node tools/emergent-cognitive-markers/demo/build.mjs
       - name: Lab page
         run: |
           python scripts/build-lab-page.py --check
           python scripts/build-lab-page.py
-      - name: Link check (every Markdown link and the lab page; fetches external URLs)
-        run: python scripts/check-links.py --external
       - name: Assemble the site
         run: |
           mkdir -p _site
@@ -65,7 +68,11 @@ jobs:
           cp -r embodiment/active-sensing/dist/report _site/active-sensing/report
           cp -r dist/shutdown-after-the-task _site/shutdown-after-the-task
           cp -r dist/did-i-say-that _site/did-i-say-that
+          mkdir -p _site/tools
+          cp -r dist/tools/emergent-cognitive-markers _site/tools/emergent-cognitive-markers
           touch _site/.nojekyll
+      - name: Link check (every Markdown link and the lab page; links to the lab site are looked up in _site, other URLs are fetched)
+        run: python scripts/check-links.py --external --site=_site
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
