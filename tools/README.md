@@ -2,7 +2,7 @@
 
 [![The demo: a chat in which one reply was changed, and the model's two answers](../site/img/emergent-cognitive-markers-tool.png)](https://kenoleon.github.io/synthetic-cognition-lab/tools/emergent-cognitive-markers/)
 
-**[Try the demo](https://kenoleon.github.io/synthetic-cognition-lab/tools/emergent-cognitive-markers/)** in your browser: no key, nothing to install. The link goes live with the next deploy. Until then, run `node tools/emergent-cognitive-markers/demo/build.mjs` and open the page it writes, `dist/tools/emergent-cognitive-markers/index.html`.
+**[Try the demo](https://kenoleon.github.io/synthetic-cognition-lab/tools/emergent-cognitive-markers/)** in your browser: no key, nothing to install. To build the page yourself, run `node tools/emergent-cognitive-markers/demo/build.mjs` and open `dist/tools/emergent-cognitive-markers/index.html`.
 
 Tools for testing AI models, made as the [lab](../README.md) uses or needs them. This is not a research track and has no question of its own.
 

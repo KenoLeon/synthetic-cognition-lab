@@ -273,7 +273,7 @@ Announcements (any outward post or message pointing people to the lab) need Keno
 
 (newest first, keep ~10 entries of one or two lines; git history keeps the full entries)
 
-- 2026-12-26 — Tools: Did I Say That? is now the first test of one Emergent Cognitive Markers tool (tools/emergent-cognitive-markers/), with a browser demo of the 80 saved cases; Tools section on the lab page, demo link in README.md, step in pages.yml. scripts/check-links.py --site checks lab links against the site about to go live. No model calls; pushed, not deployed.
+- 2026-12-26 — Tools: Did I Say That? is now the first test of one Emergent Cognitive Markers tool (tools/emergent-cognitive-markers/), with a browser demo of the 80 saved cases; Tools section on the lab page, demo link in README.md, step in pages.yml. scripts/check-links.py --site checks lab links against the site about to go live. No model calls. Deployed (Keno's go), Pages run 52045289415.
 - 2026-12-26 — Tools added (Keno's go): tools/base/ and a runnable Did I Say That? test, copied from the experiment. `node tools/check.mjs` replays the published run: all 1,200 prompts and all counts match. 151 model calls, Gemini free tier (allows training on inputs): one probe and a 10-item plumbing check, not a finding. Tools paragraph and lab implementer row here, one line in README.md; not deployed.
 - 2026-12-26 — Reported incidents: EIM-1 case added (two OpenAI reports read in the original), with a line on the lab page, README.md count and a reading-note entry (Keno's go to deploy). No model calls; not announced.
 - 2026-12-26 — README.md: experiments grouped by track, with the "one small model" line below them, like the lab page. Text only, no model calls; not deployed.
