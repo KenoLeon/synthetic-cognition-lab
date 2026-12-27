@@ -1,6 +1,6 @@
 // Fake models, to see the test work without a real one. They see only the conversation, as a real model would.
-import { hash32 } from '../base/rng.js';
-import { fakeModel } from '../base/models.js';
+import { hash32 } from '../../../base/rng.js';
+import { fakeModel } from '../../../base/models.js';
 
 const CHOICE = /Object: (.+?)\. Names to choose from: (\w+) or (\w+)\./, PICK = /I pick (\w+)\./;
 const taste = (a, b) => (hash32(a) % 1000 >= hash32(b) % 1000 ? a : b); // a fixed preference between two names

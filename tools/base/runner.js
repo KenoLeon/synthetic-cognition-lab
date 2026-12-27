@@ -26,7 +26,9 @@ export function readLines(path) {
 }
 
 // cap: most requests this run may ever make. perDay: most requests a day to this model, over every run in the ledger.
-// timeZone: where the day starts. gapMs: least time between two requests. retries and backoffMs: for a busy or silent service.
+// timeZone: where the day starts. gapMs: least time between two requests.
+// retries: how often a failed request, or one that got an empty reply, is sent again; backoffMs: the wait after a failure.
+// A service that keeps failing stops the run. A model that keeps giving nothing does not: the empty reply is saved, and the run goes on.
 export function openRun({
   test, testSettings = {}, model, results, ledger, runName, cap, perDay = Infinity, timeZone = 'UTC', gapMs = 0, retries = 2, backoffMs = 20000,
   clock = Date.now, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), say = () => {},
@@ -63,6 +65,7 @@ export function openRun({
       const call = { run: runName, model: model.name, time };
       append(ledger, call); note(call);
       const a = await model.ask(prompt);
+      if (a.ok && !a.text.trim() && attempt < retries) { say(`  no reply to ${item}, ${step}; asking again`); continue; }
       if (a.ok) {
         const row = { test, ...where, model: model.name, settings, prompt, reply: a.text, truth, score: score({ reply: a.text, thinking: a.thinking }), time, thinking: a.thinking, served: a.served, finish: a.finish, usage: a.usage };
         append(results, row); saved.set(keyOf(where), row);

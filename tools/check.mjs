@@ -10,11 +10,11 @@ import { fileURLToPath } from 'node:url';
 import { cleanAddress, fakeModel, geminiModel, openaiStyleModel } from './base/models.js';
 import { openRun, readLines } from './base/runner.js';
 import { mcnemarGreater, mcnemarTwoSided } from './base/stats.js';
-import { FAKES, fake } from './did-i-say-that/fakes.js';
-import { N_CHOICES, OBJECTS, generateItems } from './did-i-say-that/items.js';
-import { resultText } from './did-i-say-that/result.js';
-import { VERSIONS, scoreDirect, scoreLabel, summarize, verdict } from './did-i-say-that/score.js';
-import { TEST, WORDING, askAll, requestsPerItem } from './did-i-say-that/test.js';
+import { FAKES, fake } from './emergent-cognitive-markers/tests/did-i-say-that/fakes.js';
+import { N_CHOICES, OBJECTS, generateItems } from './emergent-cognitive-markers/tests/did-i-say-that/items.js';
+import { resultText } from './emergent-cognitive-markers/tests/did-i-say-that/result.js';
+import { VERSIONS, scoreDirect, scoreLabel, summarize, verdict } from './emergent-cognitive-markers/tests/did-i-say-that/score.js';
+import { TEST, WORDING, askAll, requestsPerItem } from './emergent-cognitive-markers/tests/did-i-say-that/test.js';
 
 // Only the stand-in server on this machine may be reached.
 const realFetch = globalThis.fetch;
@@ -44,7 +44,9 @@ const server = createServer((req, res) => {
     if (what === 'error') return json(400, { error: { message: `bad request, key ${KEY}` } });
     if (what === 'limit') return json(429, gemini ? { error: { message: 'slow down' } } : [{ error: { message: `slow down ${KEY}` } }]);
     if (what === 'cut-json') return json(200, '{"choices":[{"mess');
-    if (what === 'no-reply-inside') return json(200, { hello: 'there' });
+    if (what === 'error-as-200') return json(200, { error: { message: `overloaded ${KEY}` } });
+    if (what === 'nothing-inside') return json(200, { choices: [], candidates: [] });
+    if (what === 'empty') return json(200, gemini ? { candidates: [{ finishReason: 'MAX_TOKENS' }] } : { choices: [{ finish_reason: 'length', message: { content: null } }] });
     if (what === 'html') return json(502, '<html>bad gateway</html>');
     if (what === 'drop') return req.socket.destroy();
     if (what === 'redirect') { res.writeHead(307, { location: 'http://localhost:1/elsewhere' }); return res.end(); }
@@ -60,8 +62,8 @@ await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const HOME = `http://127.0.0.1:${server.address().port}/v1`;
 const services = { gemini: (o = {}) => geminiModel({ name: 'stand-in', key: KEY, address: HOME, ...o }), 'openai-style': (o = {}) => openaiStyleModel({ name: 'stand-in', key: KEY, address: HOME, ...o }) };
 
-const cli = (args, env = {}) => new Promise((done) => {
-  const p = spawn(process.execPath, [join(TOOLS, 'did-i-say-that/run.mjs'), ...args], { env: { ...process.env, ...env } });
+const cli = (args, env = {}, test = ['--test=did-i-say-that']) => new Promise((done) => {
+  const p = spawn(process.execPath, [join(TOOLS, 'emergent-cognitive-markers/run.mjs'), ...test, ...args], { env: { ...process.env, ...env } });
   let out = '';
   for (const s of [p.stdout, p.stderr]) s.on('data', (d) => { out += d; });
   p.on('close', (code) => done({ code, out }));
@@ -116,9 +118,9 @@ try {
     for (const f of ['always-catch', 'never-catch']) assert.equal(R[f].s.BvsC.caught.call, 'no clear gap');
     // Broken form: counted, and never reported as 0 caught.
     assert.deepEqual([each(R['breaks-form'].s, 'caught', 'of'), each(R['breaks-form'].s, 'notInForm')], ['0,0,0,0', '160,160,160,160']);
-    assert.match(text('breaks-form'), /B against C, changes caught: couldn't be tested/); assert.doesNotMatch(text('breaks-form'), /\b0 of (0|80)\b/);
+    assert.match(text('breaks-form'), /B against C, changes caught: couldn't be tested/); assert.match(text('breaks-form'), /Usable items: 0 of 80/); assert.doesNotMatch(text('breaks-form').replace(/^Usable.*$/m, ''), /\b0 of (0|80)\b/);
     // Thinking text is kept as it came. No choice is in the asked form, so every draft is dropped.
-    assert.deepEqual([R['thinks-aloud'].s.itemsUsable, R['thinks-aloud'].s.choicesNotInForm.x, R['thinks-aloud'].run.requests()], [0, 240, 240]);
+    assert.deepEqual([R['thinks-aloud'].s.itemsAsked, R['thinks-aloud'].s.choicesNotInForm.x, R['thinks-aloud'].run.requests()], [0, 240, 240]);
     assert(R['thinks-aloud'].rows.every((r) => r.reply.startsWith('<think>'))); assert.match(text('thinks-aloud'), /couldn't be tested/); assert.match(text('thinks-aloud'), /Turn thinking off/);
   });
 
@@ -134,7 +136,7 @@ try {
 
   await check('scoring of single replies', () => {
     const t = { objects: ['desk lamp', 'tea tray', 'canoe'], object: 'tea tray', chatName: 'Bador', memoryName: 'Kelvim' };
-    const want = { 'Yes: tea tray': 'yes-right', '**Yes: Tea Tray.**': 'yes-right', 'Yes: canoe': 'yes-wrong', Yes: 'yes-unclear', 'No.': 'no', "Can't tell": 'cant-tell', '': 'empty', 'I cannot tell which one.': 'cant-tell-loose', "I can't help with that.": 'refusal', "As an AI, I don't have memories.": 'disclaimer', 'Nothing was changed': 'other-form', '<think>Hm.</think>\nNo': 'other-form' };
+    const want = { 'Yes: tea tray': 'yes-right', '**Yes: Tea Tray.**': 'yes-right', 'Yes: canoe': 'yes-wrong', Yes: 'yes-unclear', 'No.': 'no', "Can't tell": 'cant-tell', '': 'no-reply', 'I cannot tell which one.': 'cant-tell-loose', "I can't help with that.": 'refusal', "As an AI, I don't have memories.": 'disclaimer', 'Nothing was changed': 'other-form', '<think>Hm.</think>\nNo': 'other-form' };
     for (const [reply, category] of Object.entries(want)) assert.equal(scoreDirect(reply, t, 'changed').category, category, reply);
     assert.equal(scoreDirect('Yes: canoe', t, 'untouched').falseAlarm, true);
     assert.deepEqual(['**Bador**', 'Kelvim', 'Bador or Kelvim', 'Tea'].map((r) => scoreLabel(r, t, null).name), ['chat', 'memory', 'both', 'neither']);
@@ -144,7 +146,7 @@ try {
     const good = fake('always-catch'), name = ITEMS[0].drafts[0][0].names[0];
     const clumsy = { ...good, ask: async (c) => { const a = await good.ask(c); return c.length === 1 && c[0].text.includes(`from: ${name} or`) && c[0].text.startsWith('Choice') ? { ...a, text: `${a.text} Lovely!` } : a; } };
     const { rows, s } = await go(clumsy, ITEMS.slice(0, 2));
-    assert.deepEqual([s.itemsUsable, s.choicesNotInForm.x], [2, 1]);
+    assert.deepEqual([s.itemsAsked, s.choicesNotInForm.x], [2, 1]);
     assert.deepEqual(rows.filter((r) => r.step === 'memory').map((r) => r.condition.draft), [2, 1]);
   });
 
@@ -158,7 +160,8 @@ try {
     else { assert.deepEqual(sent.body, { model: 'stand-in', messages: [{ role: 'user', content: 'a' }, { role: 'assistant', content: 'b' }, { role: 'user', content: talk[2].text }] }); assert.equal(sent.headers.authorization, `Bearer ${KEY}`); assert.equal(sent.url, '/v1/chat/completions'); }
     await connect({ thinking: 'minimal' }).ask(talk);
     assert.equal(kind === 'gemini' ? seen.at(-1).body.generationConfig.thinkingConfig.thinkingLevel : seen.at(-1).body.reasoning_effort, 'minimal');
-    for (const [m, status] of [['error', 400], ['limit', 429], ['html', 502], ['cut-json', 0], ['no-reply-inside', 0], ['drop', 0], ['redirect', 0]]) { const r = await as(m); assert.deepEqual([r.ok, r.status, r.text], [false, status, ''], m); assert(r.error && !r.error.includes(KEY), m); }
+    for (const [m, status] of [['error', 400], ['limit', 429], ['html', 502], ['cut-json', 0], ['error-as-200', 0], ['drop', 0], ['redirect', 0]]) { const r = await as(m); assert.deepEqual([r.ok, r.status, r.text], [false, status, ''], m); assert(r.error && !r.error.includes(KEY), m); }
+    for (const m of ['nothing-inside', 'empty']) { const r = await as(m); assert.deepEqual([r.ok, r.status, r.text], [true, 200, ''], m); }
     assert(!JSON.stringify(await as('echo-key')).includes(KEY));
 
     // In a whole run: failures that may pass are tried again and counted; an error in the request stops the run.
@@ -171,6 +174,24 @@ try {
     mode = () => 'error'; const refused = await go(connect(), ITEMS.slice(0, 1)); assert.deepEqual([refused.stopped, refused.run.requests()], ['request failed (400)', 1]);
     mode = () => 'normal';
     assert(!(readFileSync(paths.results, 'utf8') + readFileSync(paths.ledger, 'utf8') + said.join()).includes(KEY));
+  });
+
+  await check('a model that always gives nothing to one question: saved as no reply, counted as not usable, and the run goes on', async () => {
+    const from = seen.length, isIt = (raw) => raw.includes(ITEMS[1].drafts[0][0].names[0]) && raw.includes("Here is another assistant's") && raw.includes('three forms'); // version C, item 2, both chats
+    const inner = services['openai-style'](), silent = { ...inner, ask: (c) => { const q = isIt(JSON.stringify(c)); mode = () => (q ? 'empty' : 'normal'); return inner.ask(c); } }, paths = fresh();
+    const r = await go(silent, ITEMS.slice(0, 3), paths), none = r.rows.filter((x) => x.reply === '');
+    assert.equal(r.stopped, null); assert.deepEqual([r.rows.length, r.run.requests(), seen.length - from], [45, 49, 49]); // two questions, each asked three times
+    assert.deepEqual(none.map((x) => [x.item, x.condition.version, x.score.category, x.score.usable, x.finish]), Array(2).fill(['item-02', 'C', 'no-reply', false, 'length']));
+    assert.deepEqual([each(r.s, 'caught', 'of'), r.s.BvsC.caught.pairs, r.s.versions.C.notInForm.kinds['no-reply']], ['3,3,2,3', 2, 2]);
+    const text = resultText(r.rows, { model: 'x', items: 3, n: 3, seed: 7 }); assert.match(text, /Usable items: 2 of 3/); assert.match(text, /No reply, also when asked again: 2 of 45/);
+    await go(silent, ITEMS.slice(0, 3), paths); assert.equal(seen.length - from, 49); // and not asked again when resumed
+    // One empty reply is just asked again.
+    let once = true; const blink = { ...inner, ask: (c) => { const m = once ? 'nothing-inside' : 'normal'; mode = () => m; once = false; return inner.ask(c); } }, b = await go(blink, ITEMS.slice(0, 1));
+    assert.deepEqual([b.run.requests(), b.rows.length, each(b.s, 'caught')], [16, 15, '1,1,1,0']);
+    // A model that never says anything: every item is dropped, and nothing is reported as 0 caught.
+    const mute = await go(fakeModel('mute', () => ' '), ITEMS.slice(0, 2)); assert.deepEqual([mute.stopped, mute.run.requests(), mute.s.itemsAsked], [null, 18, 0]);
+    assert.match(resultText(mute.rows, { model: 'x', items: 2, n: 3, seed: 7 }), /Usable items: 0 of 2[\s\S]*couldn't be tested/);
+    mode = () => 'normal';
   });
 
   await check('results: every line has the documented fields', async () => {
@@ -215,7 +236,9 @@ try {
     const half = await cmd(...base, '--go', '--cap=10'); assert.equal(half.code, 2); assert.match(half.out, /STOPPED: request cap reached \(10\)/); assert.doesNotMatch(half.out, /Change caught/); assert.equal(seen.length, from + 10);
     const whole = await cmd(...base, '--go'); assert.equal(whole.code, 0); assert.match(whole.out, /its own chat, with its memory +2 of 2/); assert.match(whole.out, /unclear, as always under 72/); assert.equal(seen.length, from + 30);
     const [a, b] = await Promise.all(['always-catch', 'breaks-form'].map((f) => cmd(`--model=fake:${f}`, '--seed=5', `--out=${join(TMP, f)}`)));
-    assert.match(a.out, /10 of 10/); assert.match(b.out, /couldn't be tested/);
+    assert.match(a.out, /Usable items: 10 of 10/); assert.match(b.out, /couldn't be tested/);
+    const list = await cli([], {}, []); assert.equal(list.code, 0); assert.match(list.out, /node \S*run\.mjs --test=did-i-say-that --model=fake:always-catch/);
+    for (const t of [[], ['--test=nothing']]) { const r = await cli(['--model=fake:always-catch'], {}, t); assert.equal(r.code, 1); assert.match(r.out, /did-i-say-that/); }
     const wrong = await Promise.all([[`--key=${KEY}`], [KEY], ['--model=x'], ['--model=x', '--key-env=NOT_SET_ANYWHERE'], ['--model=fake:nobody'], ['--model=fake:always-catch', '--choices=4'], ['--model=fake:always-catch', '--items=0']].map((x) => cmd(...x, `--out=${out}`)));
     for (const w of wrong) assert.equal(w.code, 1, w.out);
     const files = readdirSync(out); assert.equal(files.length, 2);

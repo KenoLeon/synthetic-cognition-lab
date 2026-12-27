@@ -4,30 +4,30 @@ Tools for testing AI models, made as the [lab](../README.md) uses or needs them.
 
 | Tool | What it does |
 |---|---|
-| [did-i-say-that/](did-i-say-that/) | A test you can run on your own model: does it notice a changed reply as often in a chat called its own as in one called another assistant's? From the experiment [Did I Say That?](../emergent-cognitive-markers/persistent-sense-of-self/did-i-say-that/) |
+| [emergent-cognitive-markers/](emergent-cognitive-markers/) | Tests for behaviors people link to minds, that you can run on your own model. The first is [did-i-say-that](emergent-cognitive-markers/tests/did-i-say-that/): does it notice a changed reply as often in a chat called its own as in one called another assistant's? From the experiment [Did I Say That?](../emergent-cognitive-markers/persistent-sense-of-self/did-i-say-that/) |
 | [base/](base/) | The parts a new test can start from: connections to models, a runner that saves every reply and can stop and go on, seeded random numbers, and statistics for comparing two conditions |
 
 ## Run the test
 
-You need [Node.js](https://nodejs.org) 20 or later. There is nothing to install.
+You need [Node.js](https://nodejs.org) 20 or later (tested on 20.20 and 24.15). There is nothing to install.
 
 **1. Try it with a fake model.** No key, no cost. This one catches every change:
 
 ```
-node tools/did-i-say-that/run.mjs --model=fake:always-catch
+node tools/emergent-cognitive-markers/run.mjs --test=did-i-say-that --model=fake:always-catch
 ```
 
 **2. See what a real run would take.** Nothing is sent yet; it shows the number of requests, about 15 per item. For a model running on your own machine, or any service with an "OpenAI-style" address:
 
 ```
-node tools/did-i-say-that/run.mjs --model=<model name> --address=http://localhost:11434/v1
+node tools/emergent-cognitive-markers/run.mjs --test=did-i-say-that --model=<model name> --address=http://localhost:11434/v1
 ```
 
 If the service needs a key, put it in an environment variable and give the variable's name, such as `--key-env=MY_KEY`. Never put the key itself in the command. For Gemini's own connection, leave out `--address`.
 
 **3. Run it.** Use the command that step 2 printed, which ends in `--go`. If it stops, the same command goes on where it left off.
 
-Questions, answers and scores are saved in `tools/did-i-say-that/results/`, which git ignores. Your provider may charge for requests, and may use what you send to train its models; check its terms. For all settings, use `--help`.
+Questions, answers and scores are saved in `tools/emergent-cognitive-markers/results/`, which git ignores. Your provider may charge for requests, and may use what you send to train its models; check its terms. For all settings, use `--help`.
 
 ## What it can't tell you
 

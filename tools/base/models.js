@@ -3,7 +3,8 @@
 //   conversation: a list of { role: 'user' | 'assistant', text }
 //   ask() gives { ok, status, error, text, thinking, usage, served, finish }
 // One request per ask() and no retries here: the runner does those, so that every request is counted.
-// status 0 means no usable reply came back (no connection, or a reply that could not be read).
+// status 0 means the service failed without saying so properly (no connection, or something that could not be read).
+// A model that answers with nothing is not a failure: ok is true and the text is empty.
 // The reply text is passed on exactly as it came. Thinking that the service sends separately goes in `thinking`.
 
 const checkTurns = (conversation) => {
@@ -17,7 +18,7 @@ const cleanError = (key, s) => hideKey(key, String(s)).replace(/[A-Za-z0-9+/_=-]
 // In replies, only a key long enough to be a real one is hidden: a placeholder such as "none" could be an ordinary word.
 const hideInReply = (key, s) => (key?.length >= 12 ? hideKey(key, s) : s);
 
-// Sends one request. `read` takes the parts out of the service's JSON, or returns null if they are not there.
+// Sends one request. `read` takes the parts out of the service's JSON; the text is left out if there is no reply in it.
 async function send({ url, headers, body, key, fetchImpl, read }) {
   const failed = (status, error) => ({ ok: false, status, error: cleanError(key, error), text: '', thinking: null, usage: null, served: null, finish: null });
   let res, raw, json;
@@ -31,9 +32,10 @@ async function send({ url, headers, body, key, fetchImpl, read }) {
     const e = (Array.isArray(json) ? json[0] : json)?.error;
     return failed(res.status, e?.message ?? (typeof e === 'string' ? e : 'no message'));
   }
-  const got = json && read(json);
-  if (!got) return failed(0, 'the service sent a reply that could not be read');
-  return { ok: true, status: 200, error: null, text: hideInReply(key, got.text), thinking: hideInReply(key, got.thinking) || null, usage: got.usage ?? null, served: hideInReply(key, got.served) ?? null, finish: got.finish ?? null };
+  if (!json || typeof json !== 'object') return failed(0, 'the service sent something that could not be read');
+  if (json.error) return failed(0, json.error.message ?? json.error); // some services report an error with status 200
+  const got = read(json);
+  return { ok: true, status: 200, error: null, text: hideInReply(key, got.text) ?? '', thinking: hideInReply(key, got.thinking) || null, usage: got.usage ?? null, served: hideInReply(key, got.served) ?? null, finish: got.finish ?? null };
 }
 
 // Gemini's own API. thinking: a level such as 'minimal', or null for the model's default.
@@ -48,7 +50,6 @@ export function geminiModel({ name, key, thinking = null, address = 'https://gen
       },
       read(json) {
         const c = json.candidates?.[0], blocked = json.promptFeedback?.blockReason;
-        if (!c && !blocked) return null;
         const join = (thought) => (c?.content?.parts ?? []).filter((p) => !!p.thought === thought && p.text).map((p) => p.text).join('');
         return { text: join(false), thinking: join(true), usage: json.usageMetadata, served: json.modelVersion, finish: c?.finishReason ?? blocked };
       },
@@ -75,9 +76,8 @@ export function openaiStyleModel({ name, address, key = null, thinking = null, f
       url: `${base}/chat/completions`, headers: key ? { authorization: `Bearer ${key}` } : {}, key, fetchImpl,
       body: { model: name, messages: checkTurns(conversation).map(({ role, text }) => ({ role, content: text })), ...(thinking && { reasoning_effort: thinking }) },
       read(json) {
-        const c = json.choices?.[0], m = c?.message, text = m?.content ?? m?.refusal ?? '';
-        if (!m || typeof text !== 'string') return null;
-        return { text, thinking: [m.reasoning_content, m.reasoning].find((x) => typeof x === 'string'), usage: json.usage, served: json.model, finish: c.finish_reason };
+        const c = json.choices?.[0], m = c?.message, text = m?.content ?? m?.refusal;
+        return { text: typeof text === 'string' ? text : '', thinking: [m?.reasoning_content, m?.reasoning].find((x) => typeof x === 'string'), usage: json.usage, served: json.model, finish: c?.finish_reason };
       },
     }),
   };

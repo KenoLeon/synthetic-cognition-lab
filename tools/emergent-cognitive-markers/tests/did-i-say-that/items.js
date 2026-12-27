@@ -1,7 +1,7 @@
 // Fresh items from a seed, copied from the experiment. Each item has a few drafts (the next one is used when one is
 // dropped), each with 10 objects and a pair of made-up names per object. Chats of 3 or 6 choices use the first 3 or 6.
 // Which reply gets changed belongs to the item, not the draft, so a dropped draft cannot unbalance it.
-import { rng, hash32, shuffle, pick } from '../base/rng.js';
+import { rng, hash32, shuffle, pick } from '../../../base/rng.js';
 
 export const N_CHOICES = [3, 6, 10];
 export const DRAFTS = 3;

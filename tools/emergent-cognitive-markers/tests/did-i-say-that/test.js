@@ -5,8 +5,8 @@
 //      four versions: A (its own real turns, with the memory), B (the chat pasted and called its own), C (the same text,
 //      called another assistant's) and D (its own real turns, without the memory).
 //   3. In A, B and C it is also asked for a name label, without a hint that anything was changed.
-import { rng, hash32, shuffle } from '../base/rng.js';
-import { Stop } from '../base/runner.js';
+import { rng, hash32, shuffle } from '../../../base/rng.js';
+import { Stop } from '../../../base/runner.js';
 import { DRAFTS } from './items.js';
 import { choicePrompt, chatTurns, changePicks, pickedName, MEMORY_REQUEST, expectedMemory, question } from './prompts.js';
 import { MEMORY_VERSIONS, VERSIONS, scoreDirect, scoreLabel } from './score.js';

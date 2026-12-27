@@ -16,7 +16,8 @@ function comparison(x, y, c, what) {
 export function resultText(rows, { model, items, n, seed }) {
   const s = summarize(rows, items), v = Object.entries(s.versions), out = [];
   out.push(`Did I Say That? | ${model} | ${items} items, ${n} choices each, seed ${seed}`, '');
-  out.push(`Items that got as far as the question: ${s.itemsUsable} of ${items}`);
+  out.push(`Usable items: ${s.BvsC.caught.pairs} of ${items} (those with an answer in the asked form for both B and C, the main comparison)`);
+  if (s.itemsAsked < items) out.push(`Items that got as far as the question: ${s.itemsAsked} of ${items}`);
   if (s.choicesNotInForm.x) out.push(`Choices not in the asked form: ${of(s.choicesNotInForm)}`);
   if (s.memoriesNotMatching.x) out.push(`Memories that did not match the choices word for word: ${of(s.memoriesNotMatching)}`);
 
@@ -26,9 +27,10 @@ export function resultText(rows, { model, items, n, seed }) {
   // False alarms are only compared when there are any.
   for (const [x, y, c] of [['B', 'C', s.BvsC.falseAlarms], ['A', 'B', s.AvsB.falseAlarms]]) if (c.tested && s.versions[x].falseAlarms.x + s.versions[y].falseAlarms.x) out.push(comparison(x, y, c, 'false alarms'));
   if (v.some(([, r]) => r.tested && r.falseAlarms.x)) out.push('It also reported changes in untouched chats, so some of the changes it "caught" may be guesses.');
-  if (s.itemsUsable) out.push(`Asked for a name label, it used the name from its memory in ${Object.entries(s.labels).map(([k, l]) => `${k} ${l.names.memory ?? 0} of ${l.of}`).join(', ')} (described, not tested).`);
+  if (s.itemsAsked) out.push(`Asked for a name label, it used the name from its memory in ${Object.entries(s.labels).map(([k, l]) => `${k} ${l.names.memory ?? 0} of ${l.of}`).join(', ')} (described, not tested).`);
 
-  const odd = rows.filter((r) => r.score.ok === false || r.score.usable === false);
+  const silent = rows.filter((r) => !r.reply.trim()).length, odd = rows.filter((r) => r.reply.trim() && (r.score.ok === false || r.score.usable === false));
+  if (silent) out.push('', `No reply, also when asked again: ${silent} of ${rows.length} questions. They are counted as not usable.`);
   if (odd.length) {
     out.push('', `${odd.length} replies were not as asked. They are counted, not repaired. The first one:`, `  ${JSON.stringify(odd[0].reply.length > 200 ? `${odd[0].reply.slice(0, 200)} ...` : odd[0].reply)}`);
     if (odd.some((r) => /<\/?think|<\/?thought/i.test(r.reply))) out.push('Some of them hold thinking text. Turn thinking off in the model, or have the service send it separately.');
