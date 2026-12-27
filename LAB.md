@@ -31,6 +31,10 @@ For each one we write down: what it is, how you'd see it, a test question, a cas
 
 We also ask whether these capacities, trained or not, are the same thing as their biological namesakes or something else.
 
+## Tools
+
+[tools/](tools/README.md) holds tools for testing AI models, made as the lab uses or needs them. It is not a track and has no research question of its own. New experiments start from its shared base ([tools/base/](tools/base/)); published experiments keep their own copies. After any change there, run `node tools/check.mjs`.
+
 ## What we claim and what we don't
 
 - Claims are about what systems did. Never about whether they are conscious.
@@ -184,7 +188,7 @@ Working rules for every brief:
 
 | Implementer | Mainly works in | Reads |
 |---|---|---|
-| Lab | this file, `README.md` (the front page), `CLAUDE.md`, `site/` (the lab page), `scripts/build-lab-page.py`, `.github/`, moves into and out of `archive/`, the generated lists in track READMEs | every STATE.md, MARKERS.md status lines |
+| Lab | this file, `README.md` (the front page), `CLAUDE.md`, `site/` (the lab page), `scripts/build-lab-page.py`, `tools/`, `.github/`, moves into and out of `archive/`, the generated lists in track READMEs | every STATE.md, MARKERS.md status lines |
 | Embodiment | `embodiment/` | this file |
 | Emergent Cognitive Markers | `emergent-cognitive-markers/` | this file |
 
@@ -266,6 +270,7 @@ Announcements (any outward post or message pointing people to the lab) need Keno
 
 (newest first, keep ~10 entries of one or two lines; git history keeps the full entries)
 
+- 2026-12-26 — Tools added (Keno's go): tools/base/ and a runnable Did I Say That? test, copied from the experiment. `node tools/check.mjs` replays the published run: all 1,200 prompts and all counts match. 151 model calls, Gemini free tier (allows training on inputs): one probe and a 10-item plumbing check, not a finding. Tools paragraph and lab implementer row here, one line in README.md; not deployed.
 - 2026-12-26 — Reported incidents: EIM-1 case added (two OpenAI reports read in the original), with a line on the lab page, README.md count and a reading-note entry (Keno's go to deploy). No model calls; not announced.
 - 2026-12-26 — README.md: experiments grouped by track, with the "one small model" line below them, like the lab page. Text only, no model calls; not deployed.
 - 2026-12-26 — Lab page: smaller experiment cards, grouped by track; Did I Say That? picture redrawn in dark colors (Keno's go to deploy). No model calls; not announced.
@@ -276,4 +281,3 @@ Announcements (any outward post or message pointing people to the lab) need Keno
 - 2026-12-21 — Reported incidents made visible: Seen outside the lab section and Directory link on the lab page, short section in README.md. Deployed (Keno's go), Pages run 50972893210 (second attempt; the first failed on doi.org timeouts in the link check).
 - 2026-12-21 — Emergent Cognitive Markers: Reported incidents page added (emergent-cognitive-markers/incidents.md; four sources checked against the originals; Keno's approval); prior-art map page-fetch sources relabelled SNIPPET, not PARTIAL. No model calls.
 - 2026-12-21 — Light-theme lab page deployed (Keno's go, "deploy the lab page"), Pages run 50954100576.
-- 2026-12-21 — Lab page: light theme by default with a Dark theme button, Libre Franklin font (Inter and Space Grotesk removed), short teasers in the Directory. Not deployed.
