@@ -1,5 +1,9 @@
 # Tools
 
+[![The Eval Workbench: a list of scored replies, one full conversation, and the counts for two versions of the question](../site/img/eval-workbench.png)](https://kenoleon.github.io/synthetic-cognition-lab/tools/eval-workbench/)
+
+**[Try the demo](https://kenoleon.github.io/synthetic-cognition-lab/tools/eval-workbench/)** in your browser: no key, nothing to install.
+
 Tools for testing AI models, made as the [lab](../README.md) uses or needs them. This is not a research track and has no question of its own.
 
 | Tool | What it does |
@@ -52,7 +56,7 @@ Runs are saved in `tools/eval-workbench/results/`, which git ignores: one JSON l
 
 ## The website version
 
-`node tools/eval-workbench/build.mjs` writes `dist/eval-workbench/index.html`: the same page in one file, with pretend models and form tests only. It can't use the network. It can also open a run saved on your computer.
+`node tools/eval-workbench/build.mjs` writes `dist/eval-workbench/index.html`, the page behind [the demo](https://kenoleon.github.io/synthetic-cognition-lab/tools/eval-workbench/): the same workbench in one file, with pretend models and form tests only. It opens on a saved run of the example (20 replies from gemini-3.5-flash-lite), which is there to give you something real to read and is not a finding. It can't use the network. It can also open a run saved on your computer.
 
 ## What it can't tell you
 

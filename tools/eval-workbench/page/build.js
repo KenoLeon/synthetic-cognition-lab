@@ -36,6 +36,8 @@ export function pageHtml(mode) {
     ICON: `data:image/svg+xml;base64,${base64('site/img/icon.svg')}`,
     COLORS: colors.join('\n'), STYLE: text(join(HERE, 'page.css')),
     EXAMPLE: JSON.stringify(JSON.parse(text(join(HERE, '../tests/letter-count.json')))).replaceAll('<', '\\u003c'),
+    // The website version opens on a saved run of the example, so that there is something real to read.
+    RUN: JSON.stringify(mode === 'website' ? text(join(HERE, 'example-run.jsonl')).split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []).replaceAll('<', '\\u003c'),
     SCRIPT: bundle(join(HERE, 'page.js')).replaceAll('</script', '<\\/script'),
   };
   return text(join(HERE, 'page.html')).replace(/\[\[([A-Z]+)\]\]/g, (_, k) => { assert(k in parts, k); return parts[k]; });

@@ -6,6 +6,7 @@
 #   /shutdown-after-the-task/  Shutdown After the Task: report mirror (DOI banner) and replay (scripts/build-site-shutdown-after-the-task.py; committed files only)
 #   /did-i-say-that/       Did I Say That?: report and technical supplement mirror (DOI banner; scripts/build-site-did-i-say-that.py; committed files only)
 #   /did-i-say-that/workbench/  the Did I Say That? workbench (one page, saved answers only; workbench/build.mjs in the experiment, which stops if a prompt or score differs from the published run)
+#   /tools/eval-workbench/  the Eval Workbench demo (one page, pretend models and one saved run, no network; tools/eval-workbench/build.mjs)
 #   /tools/emergent-cognitive-markers/  an old address; site/ holds a page that sends visitors to the workbench above
 # Skipped while the repository is private. The bench must pass its own checks before it is published.
 name: Pages
@@ -54,8 +55,10 @@ jobs:
         run: |
           python scripts/build-site-did-i-say-that.py
           node emergent-cognitive-markers/persistent-sense-of-self/did-i-say-that/workbench/build.mjs
-      - name: Tools — checks (no model calls, no browser)
-        run: node tools/check.mjs --no-browser
+      - name: Tools — checks (no model calls, no browser) and the Eval Workbench demo
+        run: |
+          node tools/check.mjs --no-browser
+          node tools/eval-workbench/build.mjs
       - name: Lab page
         run: |
           python scripts/build-lab-page.py --check
@@ -69,6 +72,8 @@ jobs:
           cp -r embodiment/active-sensing/dist/report _site/active-sensing/report
           cp -r dist/shutdown-after-the-task _site/shutdown-after-the-task
           cp -r dist/did-i-say-that _site/did-i-say-that
+          mkdir -p _site/tools
+          cp -r dist/eval-workbench _site/tools/eval-workbench
           touch _site/.nojekyll
       - name: Link check (every Markdown link and the lab page; links to the lab site are looked up in _site, other URLs are fetched)
         run: python scripts/check-links.py --external --site=_site

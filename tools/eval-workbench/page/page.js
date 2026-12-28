@@ -5,7 +5,7 @@ import { pretendLabel, pretendNames } from '../lib/pretend.js';
 import { readRun } from '../lib/run-test.js';
 import { OUTCOMES, RULES } from '../lib/score.js';
 import { NOTHING, compare, compareText, countsOf } from '../lib/summary.js';
-import { websiteActions } from './website.js';
+import { SAVED, websiteActions } from './website.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
@@ -20,7 +20,7 @@ async function call(name, body) {
   if (!res.ok) throw new Error(got.error);
   return got;
 }
-const actions = local ? Object.fromEntries(['list', 'save', 'open', 'start', 'stop', 'progress'].map((n) => [n, (body = {}) => call(n, body)])) : websiteActions(example);
+const actions = local ? Object.fromEntries(['list', 'save', 'open', 'start', 'stop', 'progress'].map((n) => [n, (body = {}) => call(n, body)])) : websiteActions(example, JSON.parse($('example-run').textContent));
 const fail = (e) => { $('error').textContent = e ? e.message : ''; $('error').hidden = !e; };
 const guarded = (fn) => async (...a) => { fail(null); try { await fn(...a); } catch (e) { fail(e); } };
 
@@ -124,7 +124,7 @@ function showComparison() {
 
 function showBar() {
   const { head, rows, end, running, message, notes, file } = view, asked = `${rows.length} of ${head.requests} replies`;
-  $('run-bar').hidden = false;
+  $('run-bar').hidden = false; $('saved-note').hidden = file !== SAVED;
   $('run-title').textContent = `${head.test.title}, ${head.model.name}`;
   $('bar').max = head.requests; $('bar').value = end ? head.requests : rows.length;
   $('run-state').textContent = running ? `${asked}${notes?.length ? `. ${notes.at(-1)}` : ''}` : end ? `Finished: ${plural(rows.length, 'reply', 'replies')}` : `${asked}. ${message ? `Stopped: ${message}` : 'Not finished'}`;
@@ -331,5 +331,7 @@ themeName();
 guarded(async () => {
   const got = await refresh();
   if (tests.some((t) => t.name === 'letter-count' && t.form)) { edit('letter-count'); await refresh(); }
+  $('intro').hidden = local;
   if (got.running) await watch(got.running);
+  else if (!local) await watch(SAVED);
 })();

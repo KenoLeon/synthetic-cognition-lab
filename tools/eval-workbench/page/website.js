@@ -3,13 +3,15 @@
 import { memoryStore } from '../../base/runner.js';
 import { checkForm, readForm, testFromForm } from '../lib/form.js';
 import { pretendModel } from '../lib/pretend.js';
-import { headOf, planOf, runTest } from '../lib/run-test.js';
+import { headOf, planOf, readRun, runTest } from '../lib/run-test.js';
 
 const KEPT = 'eval-workbench tests';
-export function websiteActions(example) {
+export const SAVED = 'saved-example.jsonl';
+// saved: the lines of a finished run that the page brings with it.
+export function websiteActions(example, saved) {
   let mine = {}, now = null;
   try { mine = JSON.parse(localStorage.getItem(KEPT)) ?? {}; } catch { /* nothing kept */ }
-  const runs = new Map(), calls = [];
+  const { head, rows, end } = readRun(saved), runs = new Map([[SAVED, { store: { head, rows, end } }]]), calls = [];
   const all = () => ({ 'letter-count': example, ...mine });
   return {
     list: async () => ({

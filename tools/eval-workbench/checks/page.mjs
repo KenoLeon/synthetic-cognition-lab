@@ -6,8 +6,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { readLines } from '../../base/files.js';
-import { FOLDERS } from '../lib/connect.js';
-import { readRun } from '../lib/run-test.js';
+import { fakeModel } from '../../base/models.js';
+import { memoryStore } from '../../base/runner.js';
+import { FOLDERS, loadTest } from '../lib/connect.js';
+import { headOf, readRun, runTest } from '../lib/run-test.js';
 import { startServer } from '../lib/server.js';
 import { ROOT, pageHtml } from '../page/build.js';
 import { openBrowser, sleep } from './browser.mjs';
@@ -128,7 +130,7 @@ try {
   const fits = async (what) => assert.deepEqual(await js("[document.documentElement.scrollWidth <= innerWidth, [...document.querySelectorAll('body *')].filter((e) => e.checkVisibility() && !e.closest('#cases, .scroll') && e.getBoundingClientRect().right > innerWidth + 1).map((e) => e.tagName + '#' + e.id)]"), [true, []], what);
   await check('phone to wide screen: nothing sticks out sideways, in the page and in the panel', async () => {
     for (const width of [320, 390, 700, 1000, 1440]) {
-      await b.size(width, 750); await b.open(FILE); await sleep(50); await fits(`${width}, first page`); await click('try'); await ends(); await fits(`${width}, a run`);
+      await b.size(width, 750); await b.open(FILE); await sleep(50); await ends(); await fits(`${width}, the saved run`);
       await setUp(); await fits(`${width}, panel`); await choose('rule', 'list'); await js("document.getElementById('setup').scrollTo(0, 1e6)"); await fits(`${width}, end of the panel`); assert(await js("document.getElementById('run').getBoundingClientRect().bottom <= innerHeight"));
     }
     await b.size(1300);
@@ -139,6 +141,17 @@ try {
     await b.open(local.address); assert.equal(await now(), ground[0]); await click('theme'); assert.equal(await now(), ground[1]); await b.open(local.address); assert.equal(await now(), ground[1]);
     await setUp(); assert.equal(await js("getComputedStyle(document.getElementById('setup')).backgroundColor"), ground[1]); await click('close-setup'); await click('theme');
     assert(await js("[...document.fonts].some((f) => f.family.includes('Libre Franklin') && f.status === 'loaded')"));
+  });
+
+  await check('website version: opens on the saved run of the example, labeled as saved, with every reply as it was given and scored', async () => {
+    await b.open(FILE); await ends(); const { rows } = readRun(readLines(join(ROOT, 'tools/eval-workbench/page/example-run.jsonl'))), test = await loadTest('letter-count', FOLDERS.tests);
+    assert(await js("document.getElementById('saved-note').checkVisibility() && document.getElementById('intro').checkVisibility()")); assert.match(await text('saved-note'), /not a live run.*not a finding/);
+    assert.equal((await scores())[0], 'Right | 8 of 10 | 8 of 10'); assert.match(await text('comparison'), /Right only in normal: 1\. Right only in spaced out: 1\./);
+    // The saved scores are what today's scoring gives, and the prompts are what today's example asks.
+    const again = memoryStore(), answers = new Map(rows.map((r) => [JSON.stringify(r.prompt), r.reply])), model = fakeModel('replay', (p) => answers.get(JSON.stringify(p)));
+    await runTest({ test, head: headOf({ name: 'letter-count', test, settings: {}, repeats: 1, model: { name: model.name } }), model, store: again, runName: 'x', cap: 99 }); assert.deepEqual(again.rows.map((r) => [r.item, r.condition, r.prompt, r.reply, r.score]), rows.map((r) => [r.item, r.condition, r.prompt, r.reply, r.score]));
+    for (const r of rows) { assert.deepEqual((await talk()).slice(-1), [`reply: ${r.reply}`]); if (r !== rows.at(-1)) await click('next'); }
+    await setUp(); await choose('pretend', 'always-right'); await click('run'); await until("document.getElementById('run-title').textContent.includes('always-right')"); await ends(); assert.equal(await js("document.getElementById('saved-note').hidden"), true); // the label goes when another run is shown
   });
 
   await check('website version: the same steps with no network at all, pretend models and form tests only, and it opens a run saved on this computer', async () => {
@@ -157,6 +170,9 @@ try {
 
   await check('no errors on the page', () => assert.deepEqual(b.problems, []));
 
+  if (process.argv.includes('--picture')) { // for the lab page
+    await b.size(1180, 738); await b.cdp('Emulation.setScrollbarsHidden', { hidden: true }); await b.open(FILE); await ends(); await js("document.querySelector('.jump button').click(); document.activeElement.blur()"); await b.picture(join(ROOT, 'site/img/eval-workbench.png'));
+  }
   if (process.argv.includes('--look')) {
     const look = join(ROOT, 'dist/look'); mkdirSync(look, { recursive: true });
     for (const [n, w, h] of [['wide', 1440, 860], ['phone', 390, 1500]]) for (const dark of [false, true]) { await b.size(w, h); await b.open(local.address); if (dark) await click('theme'); await until("document.getElementById('run-pick').options.length > 2"); await js("(() => { const e = document.getElementById('run-pick'); e.value = [...e.options].find((o) => o.textContent.includes('stand-in'))?.value; e.onchange(); })()"); await ends(); await b.picture(join(look, `${n}-${dark ? 'dark' : 'light'}.png`)); await setUp(); await b.picture(join(look, `${n}-${dark ? 'dark' : 'light'}-panel.png`)); await click('close-setup'); if (dark) await click('theme'); }
