@@ -1,8 +1,10 @@
 """Build the Did I Say That? section of the public site: dist/did-i-say-that/ (git-ignored).
 
-  /did-i-say-that/                    a short landing page (DOI, report, data)
+  /did-i-say-that/                    a short landing page (DOI, report, workbench, data)
   /did-i-say-that/report/             mirror of report v1.0, with a banner naming the DOI as the version of record
   /did-i-say-that/report/supplement.html   mirror of the technical supplement; both PDFs are next to them
+
+The workbench (/did-i-say-that/workbench/) is built afterwards, into the same folder, by workbench/build.mjs in the experiment.
 
 Follows scripts/build-site-shutdown-after-the-task.py: every file is read from git at HEAD, so only committed files are
 published. Standard library only. Run from the repo root:  python scripts/build-site-did-i-say-that.py
@@ -51,7 +53,7 @@ main{{max-width:720px;margin:0 auto;padding:32px 16px}}h1{{font-size:24px;margin
 <p>Synthetic Cognition Lab · Emergent Cognitive Markers · Persistent sense of self</p>
 <p>Does a model catch a changed reply as often in a chat called its own as in one called another assistant's? One small model, one wording.</p>
 <p><a href="{DOI}">Report v1.0 (version of record, Zenodo)</a> · <a href="report/">Report on this site</a> · <a href="report/supplement.html">Technical supplement</a> · <a href="{GITHUB}/README.md">Code and data</a> · <a href="../">Lab page</a></p>
-<p><a href="../tools/emergent-cognitive-markers/">See the 80 cases, and run the test on your own model</a></p>
+<p><a href="workbench/">Workbench: see the 80 cases, and what the model answered</a></p>
 </main></body></html>
 """)
 print(f"built {OUT}: {sum(len(f) for _, _, f in os.walk(OUT))} files from git HEAD")

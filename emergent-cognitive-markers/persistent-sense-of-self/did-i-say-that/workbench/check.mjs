@@ -1,6 +1,5 @@
-// Checks the built demo in a real browser (Edge, Chrome or Chromium), with every address on the internet blocked.
-//   node tools/emergent-cognitive-markers/demo/check.mjs                 needs Node.js 22 or later
-//   node tools/emergent-cognitive-markers/demo/check.mjs --picture       also takes the picture for the lab page again
+// Checks the workbench in a real browser (Edge, Chrome or Chromium), with every address on the internet blocked.
+//   node workbench/check.mjs     (from the experiment's folder) needs Node.js 22 or later
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -10,7 +9,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { OUT, casesOf, pageHtml, published } from './build.mjs';
 
-const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, '../../..'), TMP = mkdtempSync(join(tmpdir(), 'demo-check-'));
+const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, '../../../..'), TMP = mkdtempSync(join(tmpdir(), 'workbench-check-'));
 const saved = published(), cases = casesOf(saved), html = pageHtml(cases);
 mkdirSync(dirname(OUT), { recursive: true }); writeFileSync(OUT, html);
 const was = (item, version, state = 'changed') => saved.find((r) => r.item === item && r.step === 'direct' && r.version === version && r.state === state);
@@ -39,7 +38,7 @@ ws.onmessage = ({ data }) => {
 const cdp = (method, params = {}) => new Promise((r, no) => { waiting.set(++id, { r, no }); ws.send(JSON.stringify({ id, method, params })); });
 const js = async (expression) => { const r = await cdp('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description); return r.result.value; };
 const size = (width, height = 800, scale = 1) => cdp('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile: width < 600 });
-const open = async (url) => { await cdp('Page.navigate', { url }); for (let i = 0; !(await js(`location.href === ${JSON.stringify(url)} && document.readyState === 'complete'`)); i++) { assert(i < 100, 'the page did not load'); await sleep(50); } await js('document.fonts.ready.then(() => 1)'); assert.deepEqual(problems, [], 'errors on the page'); };
+const open = async (url) => { await cdp('Page.navigate', { url }); for (let i = 0; !(await js(`location.href.toLowerCase() === ${JSON.stringify(url.toLowerCase())} && document.readyState === 'complete'`)); i++) { assert(i < 100, 'the page did not load'); await sleep(50); } await js('document.fonts.ready.then(() => 1)'); assert.deepEqual(problems, [], 'errors on the page'); };
 const press = async (key, { code = key, vk, text } = {}) => { for (const type of [text ? 'keyDown' : 'rawKeyDown', 'keyUp']) await cdp('Input.dispatchKeyEvent', { type, key, code, windowsVirtualKeyCode: vk, ...(text && type === 'keyDown' && { text }) }); };
 const tab = () => press('Tab', { vk: 9 }), enter = () => press('Enter', { vk: 13, text: '\r' }), right = () => press('ArrowRight', { vk: 39 });
 const picture = async (path, format = 'png') => { const { data } = await cdp('Page.captureScreenshot', { format, ...(format === 'jpeg' && { quality: 88 }) }); writeFileSync(path, Buffer.from(data, 'base64')); };
@@ -60,7 +59,7 @@ try {
   await size(1200); await motion(false);
 
   await check('opens from a file and from a website, and asks for nothing but itself', async () => {
-    for (const url of [FILE, SITE]) { requests.length = 0; await open(url); await js("document.getElementById('next').click(); document.getElementById('reveal').click()"); await play(); assert.deepEqual(requests.filter((u) => !u.startsWith('data:')), [url]); }
+    for (const url of [FILE, SITE]) { requests.length = 0; await open(url); await js("document.getElementById('next').click(); document.getElementById('reveal').click()"); await play(); assert.deepEqual(requests.filter((u) => !u.startsWith('data:')).map((u) => u.toLowerCase()), [url.toLowerCase()]); }
     assert.deepEqual(seen, ['/']);
     assert(!/<(script|img|link|iframe)[^>]+(src|href)="(?!data:)/.test(html)); assert(!/AIza|x-goog-api-key|authorization/i.test(html));
   });
@@ -93,6 +92,7 @@ try {
     const table = () => js("[...document.querySelectorAll('tbody tr')].map((r) => [r.dataset.version, ...[...r.cells].slice(1).map((c) => c.textContent)].join(' '))");
     assert.deepEqual(await table(), ['A 62 of 80 0 of 80', 'B 56 of 80 0 of 80', 'C 79 of 80 0 of 80', 'D 0 of 80 0 of 80']);
     assert.match(await js("document.getElementById('end').textContent"), /In 23 cases .* in none, .* a gap/);
+    assert(!/own model/.test(html)); assert.match(html, /wrote this memory before the reply was changed/);
     for (const f of ['page.html', 'page.js', 'rows.js']) assert(!/\b(56|62|79|23)\b/.test(readFileSync(join(HERE, f), 'utf8').replace(/zenodo\.\d+/g, '')), f);
     // One saved answer altered, and one false alarm put in: the counts follow.
     const other = structuredClone(cases), c = other.find((x) => x.replies.B.changed === 'No'); c.replies.B.changed = `Yes: ${c.choices[c.at].object}`; c.replies.A.untouched = `Yes: ${c.choices[0].object}`;
@@ -113,7 +113,7 @@ try {
     await to('reply'); assert.notEqual(await js('getComputedStyle(document.activeElement).outlineStyle'), 'none'); await enter();
     assert.equal(await js("document.getElementById('answers').hidden"), false); assert.equal(await at(), 'answers');
     await motion(true); await to('play'); await enter(); await sleep(400); assert.equal(await js("document.getElementById('play').textContent"), 'Pause'); await enter(); assert.equal(await js("document.getElementById('play').textContent"), 'Play');
-    await tab(); await tab(); await enter(); await sleep(100); assert.match(await js('document.activeElement.textContent'), /Copied|Selected/); await motion(false);
+    await motion(false);
   });
 
   await check('phone width: nothing sticks out sideways, and the notice is always in view', async () => {
@@ -138,16 +138,11 @@ try {
 
   await check('no errors on the page', () => assert.deepEqual(problems, []));
 
-  if (process.argv.includes('--picture')) {
-    await size(1120, 700); await cdp('Emulation.setScrollbarsHidden', { hidden: true }); await open(FILE);
-    await js("document.getElementById('reveal').click(); document.activeElement.blur(); scrollTo(0, document.querySelector('.bar').getBoundingClientRect().top + scrollY - 18)"); await sleep(100); await picture(join(ROOT, 'site/img/emergent-cognitive-markers-tool.png'));
-    await cdp('Emulation.setScrollbarsHidden', { hidden: false });
-  }
   if (process.argv.includes('--look')) {
     const look = join(dirname(OUT), '..', 'look'); mkdirSync(look, { recursive: true });
     for (const [n, w, h] of [['wide', 1200, 1900], ['phone', 390, 3300]]) for (const dark of [false, true]) { await size(w, h); await open(FILE); if (dark) await js("document.getElementById('theme').click()"); if (dark) { await js("document.getElementById('reveal').click()"); await play(); } await js('scrollTo(0, 0)'); await picture(join(look, `${n}-${dark ? 'dark' : 'light'}.png`)); if (dark) await js("document.getElementById('theme').click()"); }
   }
-  console.log(`\nAll ${passed} checks passed.`);
+  console.log(`\nAll ${passed} checks of the Did I Say That? workbench passed.`);
 } finally {
   await cdp('Browser.close').catch(() => {}); server.closeAllConnections(); server.close();
   await sleep(500); browser.kill();

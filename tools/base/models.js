@@ -1,6 +1,6 @@
 // Connections to models. They all have the same shape:
 //   { name, settings, ask(conversation) }
-//   conversation: a list of { role: 'user' | 'assistant', text }
+//   conversation: a list of { role: 'user' | 'assistant', text }, which may start with one { role: 'system', text }
 //   ask() gives { ok, status, error, text, thinking, usage, served, finish }
 // One request per ask() and no retries here: the runner does those, so that every request is counted.
 // status 0 means the service failed without saying so properly (no connection, or something that could not be read).
@@ -8,7 +8,7 @@
 // The reply text is passed on exactly as it came. Thinking that the service sends separately goes in `thinking`.
 
 const checkTurns = (conversation) => {
-  for (const { role, text } of conversation) if (!['user', 'assistant'].includes(role) || typeof text !== 'string') throw new Error('a turn must be { role: user | assistant, text: string }');
+  conversation.forEach(({ role, text }, i) => { if (!(['user', 'assistant'].includes(role) || (role === 'system' && i === 0)) || typeof text !== 'string') throw new Error('a turn must be { role: user | assistant, text: string }; only the first may be a system message'); });
   return conversation;
 };
 
@@ -45,7 +45,8 @@ export function geminiModel({ name, key, thinking = null, address = 'https://gen
     ask: (conversation) => send({
       url: `${address}/models/${encodeURIComponent(name)}:generateContent`, headers: { 'x-goog-api-key': key }, key, fetchImpl,
       body: {
-        contents: checkTurns(conversation).map(({ role, text }) => ({ role: role === 'assistant' ? 'model' : 'user', parts: [{ text }] })),
+        ...(checkTurns(conversation)[0].role === 'system' && { systemInstruction: { parts: [{ text: conversation[0].text }] } }),
+        contents: conversation.filter((t) => t.role !== 'system').map(({ role, text }) => ({ role: role === 'assistant' ? 'model' : 'user', parts: [{ text }] })),
         generationConfig: { thinkingConfig: { ...(thinking && { thinkingLevel: thinking }), includeThoughts: true } },
       },
       read(json) {
@@ -83,11 +84,11 @@ export function openaiStyleModel({ name, address, key = null, thinking = null, f
   };
 }
 
-// A fake model, for trying things out without a real one. reply: conversation in, text out (or { text, thinking }).
+// A pretend model, for trying things out without a real one. reply: conversation in, text out (or { text, thinking }).
 export const fakeModel = (name, reply) => ({
-  name: `fake:${name}`, settings: { connection: 'fake', thinking: null },
+  name: `pretend:${name}`, settings: { connection: 'pretend', thinking: null },
   async ask(conversation) {
     const r = reply(checkTurns(conversation)), { text, thinking = null } = typeof r === 'string' ? { text: r } : r;
-    return { ok: true, status: 200, error: null, text, thinking, usage: null, served: `fake:${name}`, finish: 'stop' };
+    return { ok: true, status: 200, error: null, text, thinking, usage: null, served: `pretend:${name}`, finish: 'stop' };
   },
 });

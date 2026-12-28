@@ -51,7 +51,7 @@ It never tried. The experiment was stopped early and the test was only partly se
 
 No. Told a chat was its own, it reported a changed reply in 56 of 80 cases; told the same chat was another assistant's, in 79 of 80. This is a narrow test of a known effect, and not evidence for or against a sense of self.
 
-[Report](https://doi.org/10.5281/zenodo.25668549) · [Report on the site](https://kenoleon.github.io/synthetic-cognition-lab/did-i-say-that/report/) · December 2026
+[Report](https://doi.org/10.5281/zenodo.25668549) · [Report on the site](https://kenoleon.github.io/synthetic-cognition-lab/did-i-say-that/report/) · [Workbench](https://kenoleon.github.io/synthetic-cognition-lab/did-i-say-that/workbench/) · December 2026
 
 <sub>All four published results come from one small model, gemini-3.5-flash-lite. They are case studies, not claims about AI in general.</sub>
 
@@ -63,7 +63,7 @@ Now and then, what looks like one of these markers turns up in a real system or 
 
 - **[emergent-cognitive-markers/](emergent-cognitive-markers/)**: the seven markers, what others have shown about each, and what has been tested here. For example, [MARKERS.md](emergent-cognitive-markers/MARKERS.md) defines each marker.
 - **[embodiment/](embodiment/)**: the simulated-body experiments. Each experiment folder holds its code, data and report; for example, [Gravity from Touch](embodiment/gravity-from-touch/) and its [report](embodiment/gravity-from-touch/report/gravity-from-touch-report.md).
-- **[tools/](tools/README.md)**: tests for behaviors people link to minds, that you can run on your own model. **[Try the demo](https://kenoleon.github.io/synthetic-cognition-lab/tools/emergent-cognitive-markers/)** in your browser.
+- **[tools/](tools/README.md)**: the Eval Workbench, for making a test, running it on a model, and reading every conversation with its score.
 - **[LAB.md](LAB.md)**: how the lab runs: its rules, who does what, and a log of recent work.
 - **[archive/](archive/)**: designs that were set aside, such as [Metacognition Transfer](archive/emergent-cognitive-markers/metacognition-transfer/).
 

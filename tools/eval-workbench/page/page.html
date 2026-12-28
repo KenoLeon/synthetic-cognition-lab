@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="[[MODE]]">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The page loads nothing. On your own computer it may only talk to the program that serves it; on a website, to nothing. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:;[[CONNECT]] base-uri 'none'; form-action 'none'">
+<title>Eval Workbench | Synthetic Cognition Lab</title>
+<meta name="description" content="Make a test for a language model, run it, and read every conversation with its score.">
+<link rel="icon" href="[[ICON]]">
+<style>
+[[FONT]]
+[[COLORS]]
+[[STYLE]]
+</style>
+<script>
+try { if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
+</script>
+</head>
+<body>
+<header class="top">
+  <h1>Eval Workbench</h1>
+  <button type="button" id="open-setup" class="button">Set up a test</button>
+  <label class="pick">Saved runs <select id="run-pick"></select></label>
+  <span class="file"><input type="file" id="file" accept=".jsonl,.json"><label for="file" class="plain">Open a file</label></span>
+  <button type="button" id="theme" class="plain">Dark theme</button>
+</header>
+<p id="error" role="alert" hidden></p>
+
+<section id="run-bar" aria-label="This run" hidden>
+  <p id="run-title"></p>
+  <progress id="bar" aria-label="Replies so far"></progress>
+  <p id="run-state" role="status"></p>
+  <button type="button" id="stop" class="plain">Stop</button>
+  <button type="button" id="go-on" class="plain">Go on</button>
+  <button type="button" id="download-run" class="plain">Download</button>
+</section>
+
+<main id="empty">
+  <p class="lead">Make a test for a language model, run it, and read every conversation with its score.</p>
+  <p>A test has a question with blanks, a list of cases that fill them in, and the right answers. Ask it in two versions to see whether the wording matters.</p>
+  <p><button type="button" id="try" class="button">Run the example</button></p>
+  <p class="quiet">It counts letters in words, with a pretend model that is always right. No key, no cost.</p>
+</main>
+
+<main id="columns" hidden>
+  <section id="left" aria-labelledby="h-list">
+    <h2 id="h-list">Replies</h2>
+    <div class="filters">
+      <label>Score <select id="by-score"></select></label>
+      <label>Version <select id="by-version"></select></label>
+      <label>Case <select id="by-case"></select></label>
+    </div>
+    <p id="shown" class="quiet"></p>
+    <ol id="list"></ol>
+  </section>
+  <section id="middle" aria-labelledby="h-talk">
+    <div class="talk-head">
+      <h2 id="h-talk" tabindex="-1">Conversation</h2>
+      <button type="button" id="previous" class="plain">Previous</button>
+      <button type="button" id="next" class="plain">Next</button>
+    </div>
+    <div id="talk"></div>
+  </section>
+  <section id="right" aria-labelledby="h-scores">
+    <h2 id="h-scores">Scores</h2>
+    <div id="scores"></div>
+    <div id="compare" hidden>
+      <h2>Compare</h2>
+      <div class="filters"><label>This version <select id="first"></select></label><label>with <select id="second"></select></label></div>
+      <div id="comparison"></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="setup" aria-labelledby="h-setup">
+  <div class="dialog-head"><h2 id="h-setup">Set up a test</h2><button type="button" id="to-model" class="plain">Go to the model</button><button type="button" id="close-setup" class="plain">Close</button></div>
+  <div class="setup">
+    <section aria-labelledby="h-test">
+      <h3 id="h-test">1. The test</h3>
+      <div class="row">
+        <label>Test <select id="test-pick"></select></label>
+        <button type="button" id="new-test" class="plain">New test</button>
+        <button type="button" id="save" class="plain">Save</button>
+        <button type="button" id="download-test" class="plain">Download</button>
+        <span id="saved" role="status" class="quiet"></span>
+      </div>
+      <div id="code-test" hidden><p id="code-about"></p><div id="settings" class="row"></div></div>
+      <div id="editor">
+        <label>Name <input id="title" type="text" autocomplete="off"></label>
+        <label>What it asks <input id="about" type="text" autocomplete="off"></label>
+        <h4>Versions of the conversation</h4>
+        <p class="quiet">Write a blank as {{word}}; each case fills it in. Tell the model how to answer, for example "Reply with the number only", and that it may say "Can't tell".</p>
+        <div id="versions"></div>
+        <button type="button" id="add-version" class="plain">Add a version</button>
+        <h4>Scoring</h4>
+        <div class="row">
+          <label>Right answers are <select id="rule"></select></label>
+          <label id="for-tolerance">Tolerance <input id="tolerance" type="text" inputmode="decimal" size="5"></label>
+          <label>Words for "can't tell" <input id="cant-tell" type="text" size="12"></label>
+          <label id="for-strict" class="tick"><input id="strict" type="checkbox"> Capitals and punctuation count</label>
+        </div>
+        <label id="for-options">Allowed answers, one per line <textarea id="options" rows="3"></textarea></label>
+        <p id="rule-note" class="quiet"></p>
+        <h4>Cases</h4>
+        <div id="cases"></div>
+        <button type="button" id="add-case" class="plain">Add a case</button>
+      </div>
+    </section>
+    <section aria-labelledby="h-model">
+      <h3 id="h-model">2. The model</h3>
+      <label>Kind of model <select id="kind"></select></label>
+      <label id="for-pretend">Pretend model <select id="pretend"></select></label>
+      <div id="for-real">
+        <label>Model name <input id="model" type="text" autocomplete="off" spellcheck="false"></label>
+        <label id="for-address">Address <input id="address" type="text" autocomplete="off" spellcheck="false" placeholder="http://localhost:11434/v1"></label>
+        <label>Key <select id="key"></select></label>
+        <p class="quiet">Keys stay with the program on this computer. This page only sees their names. A key must have a name ending in _KEY, in the environment or in .env.local.</p>
+        <label>Thinking level, if the model has one <input id="thinking" type="text" autocomplete="off" size="10" placeholder="minimal"></label>
+      </div>
+      <div class="row">
+        <label>Times each question is asked <input id="repeats" type="number" min="1" max="100"></label>
+        <label>Seconds between requests <input id="wait" type="number" min="0" step="any" placeholder="usual"></label>
+      </div>
+      <div class="row" id="for-limits">
+        <label>Most requests in all <input id="cap" type="number" min="1" placeholder="a third more"></label>
+        <label>Most requests a day <input id="per-day" type="number" min="1" placeholder="no limit"></label>
+      </div>
+      <p id="website-note" class="quiet">On this page there are only pretend models, and nothing you type leaves your browser. To ask a real model, <a href="https://github.com/KenoLeon/synthetic-cognition-lab/blob/master/tools/README.md">run the workbench on your own computer</a>.</p>
+      <div id="problems" role="alert"></div>
+      <button type="button" id="run" class="button">Run</button>
+    </section>
+  </div>
+</dialog>
+
+<dialog id="confirm" aria-labelledby="h-confirm">
+  <h2 id="h-confirm">Ask a real model?</h2>
+  <p id="confirm-text"></p>
+  <p class="quiet">Your provider may charge for this, and may use what you send to train its models.</p>
+  <div class="row"><button type="button" id="yes" class="button">Send them</button><button type="button" id="no" class="plain">Cancel</button></div>
+</dialog>
+<script type="application/json" id="example">[[EXAMPLE]]</script>
+<script>
+[[SCRIPT]]
+</script>
+</body>
+</html>

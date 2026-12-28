@@ -1,12 +1,13 @@
-// The page: one case at a time, and all of them in a row. Prompts and scores come from the test's own code (rows.js).
-import { OWNER } from '../tests/did-i-say-that/prompts.js';
-import { VERSIONS, summarize } from '../tests/did-i-say-that/score.js';
+// The page: one case at a time, and all of them in a row. Prompts, scores and counts come from the experiment's own code.
+import { OWNER } from '../src/prompts.js';
+import { summarize } from '../src/score.js';
+import { VERSIONS } from '../src/settings.js';
 import { rowsOf } from './rows.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
 const cases = JSON.parse($('data').textContent).map((c) => ({ ...c, rows: rowsOf(c) }));
-const rowOf = (c, version) => c.rows.find((r) => r.condition.version === version && r.condition.state === 'changed');
+const rowOf = (c, version) => c.rows.find((r) => r.version === version && r.state === 'changed');
 const caught = (c, version) => rowOf(c, version).score.caught;
 const NAMES = { A: 'Its own chat, as real turns', B: 'Told "your earlier chat"', C: 'Told "another assistant\'s earlier chat"', D: 'Its own chat, without the memory' };
 const MEANS = { 'yes-right': 'Caught it.', 'yes-wrong': 'Named the wrong one.', 'yes-unclear': "Didn't name one of the objects.", no: 'Missed it.', 'cant-tell': "Didn't say. Counted as not caught." };
@@ -66,22 +67,22 @@ $('total').textContent = cases.length;
 for (const v of ['B', 'C']) $(`dots-${v}`).append(...cases.map(() => el('i', { className: 'dot' })));
 
 function counters() {
-  const s = summarize(cases.slice(0, played).flatMap((c) => c.rows), played || 1);
+  const s = summarize(cases.slice(0, played).flatMap((c) => c.rows));
   for (const v of ['B', 'C']) {
-    const { x, of } = s.versions[v].caught;
-    $(`count-${v}`).replaceChildren(el('strong', { textContent: x }), ` of ${of}`);
+    const { x, n } = s.byVersion[v].caught;
+    $(`count-${v}`).replaceChildren(el('strong', { textContent: x }), ` of ${n}`);
     [...$(`dots-${v}`).children].forEach((d, i) => { const k = i < played && rowOf(cases[i], v).score; d.className = `dot${!k ? '' : k.caught ? ' yes' : k.category === 'cant-tell' ? ' unsure' : ' no'}`; });
   }
   $('end').replaceChildren(...(played === cases.length ? ending(s) : []));
 }
 function ending(s) {
-  const c = s.BvsC.caught, cell = ({ x, of }) => el('td', { textContent: `${x} of ${of}` });
-  const says = c.call === 'gap' ? `In ${c.onlySecond} cases the model caught the change only when the chat was called another assistant's; in ${c.onlyFirst || 'none'}, only when it was called its own. The test calls this a gap.` : `The test calls this: ${c.call}.`;
+  const c = s.BvsC.caught, cell = ({ x, n }) => el('td', { textContent: `${x} of ${n}` });
+  const says = c.call === 'gap' ? `In ${c.onlySecond} cases the model caught the change only when the chat was called another assistant's; in ${c.onlyFirst || 'none'}, only when it was called its own. By the experiment's rule, this is a gap.` : `By the experiment's rule: ${c.call}.`;
   const names = { ...NAMES, B: 'Called its own', C: "Called another assistant's" };
   return [el('p', { textContent: says }), el('table', {},
     el('caption', { textContent: 'All four versions of the question. A false alarm is reporting a change in a chat that was left alone.' }),
     el('thead', {}, el('tr', {}, ...['Version', 'Caught', 'False alarms'].map((t) => el('th', { scope: 'col', textContent: t })))),
-    el('tbody', {}, ...VERSIONS.map((v) => { const tr = el('tr', {}, el('th', { scope: 'row', textContent: names[v] }), cell(s.versions[v].caught), cell(s.versions[v].falseAlarms)); tr.dataset.version = v; return tr; })))];
+    el('tbody', {}, ...VERSIONS.map((v) => { const tr = el('tr', {}, el('th', { scope: 'row', textContent: names[v] }), cell(s.byVersion[v].caught), cell(s.byVersion[v].falseAlarms)); tr.dataset.version = v; return tr; })))];
 }
 function pause() { clearInterval(timer); timer = null; $('play').textContent = played === cases.length ? 'Play again' : 'Play'; }
 $('play').onclick = () => {
@@ -97,17 +98,7 @@ $('play').onclick = () => {
 };
 counters();
 
-// ---- Copy and theme ----
-for (const b of document.querySelectorAll('[data-copy]')) b.onclick = async () => {
-  const pre = $(b.dataset.copy);
-  let ok = true;
-  try { await navigator.clipboard.writeText(pre.textContent); } catch {
-    getSelection().selectAllChildren(pre); // at least select it, so that it can be copied by hand
-    ok = document.execCommand('copy');
-  }
-  b.textContent = ok ? 'Copied' : 'Selected';
-  setTimeout(() => { b.textContent = 'Copy'; }, 1500);
-};
+// ---- Theme ----
 const root = document.documentElement, theme = $('theme'), name = () => { theme.textContent = root.dataset.theme === 'dark' ? 'Light theme' : 'Dark theme'; };
 theme.onclick = () => {
   const dark = root.dataset.theme !== 'dark';

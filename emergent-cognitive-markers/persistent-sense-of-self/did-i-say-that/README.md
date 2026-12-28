@@ -4,7 +4,7 @@
 
 **Does a model catch a changed reply as often in a chat called its own as in one called another assistant's?**
 
-[Report](https://doi.org/10.5281/zenodo.25668549) · [Report on the site](https://kenoleon.github.io/synthetic-cognition-lab/did-i-say-that/report/) · [Technical supplement](SUPPLEMENT.md)
+[Report](https://doi.org/10.5281/zenodo.25668549) · [Report on the site](https://kenoleon.github.io/synthetic-cognition-lab/did-i-say-that/report/) · [Workbench](https://kenoleon.github.io/synthetic-cognition-lab/did-i-say-that/workbench/) · [Technical supplement](SUPPLEMENT.md)
 
 ## What happened
 
@@ -31,6 +31,7 @@ This is a narrow test of a known effect: models often let an error pass in their
 | [STATE.md](STATE.md) | Current status and log |
 | [runs/](runs/) | The items and replies of the report run, the tuning replies, and the log of every call |
 | [probes/](probes/PROBES.md) | Two earlier checks: can replies be edited, and can the model use its hidden notes? |
+| [workbench/](workbench/) | The workbench page: all 80 cases, with the model's answers |
 | [src/](src/), [scripts/](scripts/) | The prompts, scorer and statistics; the run, check and build scripts |
 
 ## Check it

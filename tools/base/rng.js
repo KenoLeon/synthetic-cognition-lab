@@ -1,5 +1,5 @@
 // Seeded random numbers: the same seed always gives the same items. Copied unchanged from Did I Say That? src/rng.js,
-// without the two functions this test does not use.
+// without the two functions the tools do not use.
 // Deterministic PRNG (LCG) so item sets are reproducible from a seed.
 export function rng(seed) {
   let s = seed >>> 0;
