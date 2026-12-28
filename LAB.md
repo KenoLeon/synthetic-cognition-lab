@@ -33,7 +33,7 @@ We also ask whether these capacities, trained or not, are the same thing as thei
 
 ## Tools
 
-[tools/](tools/README.md) holds tools for testing AI models, made as the lab uses or needs them: the Eval Workbench ([tools/eval-workbench/](tools/eval-workbench/)), for any plain test, and the shared base it is built on ([tools/base/](tools/base/)). It is not a track and has no research question of its own. After any change there, run `node tools/check.mjs`.
+[tools/](tools/README.md) holds the Eval Workbench ([tools/eval-workbench/](tools/eval-workbench/)), for any plain test, and the base it is built on ([tools/base/](tools/base/)). It is not a track and has no research question of its own. After any change there, run `node tools/check.mjs`.
 
 - New plain tests start in the Eval Workbench. Published experiments keep their own copies of the code they ran.
 - Every experiment ships with a workbench before it is published: a page where anyone can open its logged conversations or trials with their scores.
@@ -273,6 +273,7 @@ Announcements (any outward post or message pointing people to the lab) need Keno
 
 (newest first, keep ~10 entries of one or two lines; git history keeps the full entries)
 
+- 2026-12-27 — The tools section now holds only the Eval Workbench: tools/README.md is its page, and the earlier tool's old address is gone from the site. No model calls. Deployed (Keno's go); not announced.
 - 2026-12-27 — Eval Workbench approved for the lab page (Keno's go to deploy): browser demo at /tools/eval-workbench/, opening on a saved run of the example; Tools section, Directory link and README.md link. Did I Say That?'s workbench goes live with it. Deployed, Pages run 52216592654. No model calls; not announced.
 - 2026-12-27 — Eval Workbench (tools/eval-workbench/, Keno's go to push): make a plain test without code, run it from a page on your own computer or by command, read every conversation with its score. It replaces the Emergent Cognitive Markers tool, whose page is now Did I Say That?'s own workbench; no Tools section on the lab page until Keno approves the new one. New rule: every experiment ships with a workbench. As a check, Did I Say That? runs in it as an ordinary code test and gives its 1,200 prompts and published counts. 21 model calls, Gemini free tier (allows training on inputs): a plumbing check, not a finding. Not deployed.
 - 2026-12-26 — Tools: Did I Say That? is now the first test of one Emergent Cognitive Markers tool (tools/emergent-cognitive-markers/), with a browser demo of the 80 saved cases; Tools section on the lab page, demo link in README.md, step in pages.yml. scripts/check-links.py --site checks lab links against the site about to go live. No model calls. Deployed (Keno's go), Pages run 52045289415.

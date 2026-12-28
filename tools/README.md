@@ -1,17 +1,12 @@
-# Tools
+# Eval Workbench
 
 [![The Eval Workbench: a list of scored replies, one full conversation, and the counts for two versions of the question](../site/img/eval-workbench.png)](https://kenoleon.github.io/synthetic-cognition-lab/tools/eval-workbench/)
 
 **[Try the demo](https://kenoleon.github.io/synthetic-cognition-lab/tools/eval-workbench/)** in your browser: no key, nothing to install.
 
-Tools for testing AI models, made as the [lab](../README.md) uses or needs them. This is not a research track and has no question of its own.
+Make a test for a language model, run it, and read every conversation with its score. This is the [lab](../README.md)'s own workbench for plain tests. Its code is in [eval-workbench/](eval-workbench/), built on [base/](base/): the connections to models, the runner, and the statistics.
 
-| Tool | What it does |
-|---|---|
-| [eval-workbench/](eval-workbench/) | The lab's own workbench for plain tests of language models: define a test, run it, and read every conversation with its score |
-| [base/](base/) | The parts a new test can start from: connections to models, a runner that saves every reply and can stop and go on, seeded random numbers, and statistics for comparing two versions |
-
-## Start the Eval Workbench
+## Start it
 
 You need [Node.js](https://nodejs.org) 20 or later (tested on 20.20 and 24.15). There is nothing to install. From the repo root:
 
@@ -37,7 +32,7 @@ Every scored reply is **right**, **wrong**, **can't tell**, **not in the asked f
 
 Try a new test on the four pretend models first: always right, always wrong, breaks the form, says nothing. If the scores aren't what you expect, the test needs fixing.
 
-**Tests that need code.** For cases made from a seed, an earlier reply used in a later question, or scoring of its own, put a `.js` file in the tests folder. It exports one object; [run-test.js](eval-workbench/lib/run-test.js) lists its parts at the top. For a full example, see the one the checks use, [Did I Say That? as a code test](eval-workbench/checks/did-i-say-that/test.js).
+**Tests that need code.** For cases made from a seed, an earlier reply used in a later question, or scoring of its own, put a `.js` file in the tests folder. It exports one object; [run-test.js](eval-workbench/lib/run-test.js) lists its parts at the top.
 
 ## Ask a real model
 
@@ -72,22 +67,9 @@ Runs are saved in `tools/eval-workbench/results/`, which git ignores: one JSON l
 | Model | How | When |
 |---|---|---|
 | gemini-3.5-flash-lite | Gemini's own connection, started from the page, thinking at minimal, free tier (the example, 20 requests, to check that the tool works; not a finding) | 2026-12-27 |
-| gemini-3.5-flash-lite | Gemini's "OpenAI-style" address, with an earlier version of this tool (10 items, to check that it works; not a finding) | 2026-12-26 |
 
-Other models, and models running on your own computer, are untested and may need extra work: the answer form, thinking settings, or request limits.
+The "OpenAI-style" connection has only been tried with Gemini's own address of that kind. Other models, and models running on your own computer, are untested and may need extra work: the answer form, thinking settings, or request limits.
 
-## Reusable code still inside its experiment
+## Check it
 
-| Code | What it does | What ties it there |
-|---|---|---|
-| Active Sensing's evidence check ([evidence.js](../embodiment/active-sensing/src/evidence.js)) | Searches for a second world that would give the same readings but a different answer, to decide whether a question could be answered at all | Its worlds, ranges and tolerances are for one ball on one flat surface, and it uses that experiment's motion model and scenes |
-| Gravity from Touch's simulated body ([sim.js](../embodiment/gravity-from-touch/src/sim.js)) | A ball with touch sensors and an inner sense, on a floor or between walls | It needs the Rapier physics package, and its sensors and scenes are set up for that experiment |
-
-About the evidence check: when it finds a second matching world, that can be checked by building the world. When it finds none, that only means the search failed to find one.
-
-## Working rules
-
-- New plain tests start in the Eval Workbench.
-- Published experiments keep their own copies of the code they ran, so their results can always be reproduced.
-
-After any change, run `node tools/check.mjs`. It asks no real model anything. Among other things it runs Did I Say That? as an ordinary code test on the published run's saved answers, which must give the same 1,200 prompts and the same counts, and it uses the page in a real browser. The browser part needs Edge, Chrome or Chromium, and Node.js 22 or later; without them it says so and runs the rest.
+After any change, run `node tools/check.mjs`. It asks no real model anything. It covers the scoring, saved runs, keys and the local program, and uses the page in a real browser. The browser part needs Edge, Chrome or Chromium, and Node.js 22 or later; without them it says so and runs the rest.
