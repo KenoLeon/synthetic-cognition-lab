@@ -147,6 +147,7 @@ try {
     await b.open(FILE); await ends(); const { rows } = readRun(readLines(join(ROOT, 'tools/eval-workbench/page/example-run.jsonl'))), test = await loadTest('letter-count', FOLDERS.tests);
     assert(await js("document.getElementById('saved-note').checkVisibility() && document.getElementById('intro').checkVisibility()")); assert.match(await text('saved-note'), /not a live run.*not a finding/);
     assert.equal((await scores())[0], 'Right | 8 of 10 | 8 of 10'); assert.match(await text('comparison'), /Right only in normal: 1\. Right only in spaced out: 1\./);
+    assert.deepEqual(await js("[...document.querySelectorAll('.lab, #intro a')].filter((a) => a.checkVisibility()).map((a) => a.href)"), ['https://kenoleon.github.io/synthetic-cognition-lab/', 'https://kenoleon.github.io/synthetic-cognition-lab/', 'https://github.com/KenoLeon/synthetic-cognition-lab/blob/master/tools/README.md']);
     // The saved scores are what today's scoring gives, and the prompts are what today's example asks.
     const again = memoryStore(), answers = new Map(rows.map((r) => [JSON.stringify(r.prompt), r.reply])), model = fakeModel('replay', (p) => answers.get(JSON.stringify(p)));
     await runTest({ test, head: headOf({ name: 'letter-count', test, settings: {}, repeats: 1, model: { name: model.name } }), model, store: again, runName: 'x', cap: 99 }); assert.deepEqual(again.rows.map((r) => [r.item, r.condition, r.prompt, r.reply, r.score]), rows.map((r) => [r.item, r.condition, r.prompt, r.reply, r.score]));
