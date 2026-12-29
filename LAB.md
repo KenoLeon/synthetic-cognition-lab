@@ -273,7 +273,7 @@ Announcements (any outward post or message pointing people to the lab) need Keno
 
 (newest first, keep ~10 entries of one or two lines; git history keeps the full entries)
 
-- 2026-12-29 — The lab page, README.md and "What the lab is for" now open with machine consciousness; the note that results make no claim about consciousness moved to the end of the page and README.md (Keno's go to push). Text only, no model calls; not deployed.
+- 2026-12-29 — The lab page, README.md and "What the lab is for" now open with machine consciousness; the note that results make no claim about consciousness moved to the end of the page and README.md (Keno's go to push and deploy). Text only, no model calls. Deployed, Pages run 52626278526; not announced.
 - 2026-12-29 — README.md now says how AI tools are used in the lab, and the standing rule on commit trailers here is reworded to match (Keno's go). Text only, no model calls; not deployed.
 - 2026-12-27 — The tools section now holds only the Eval Workbench: tools/README.md is its page, and the earlier tool's old address is gone from the site. No model calls. Deployed (Keno's go); not announced.
 - 2026-12-27 — Eval Workbench approved for the lab page (Keno's go to deploy): browser demo at /tools/eval-workbench/, opening on a saved run of the example; Tools section, Directory link and README.md link. Did I Say That?'s workbench goes live with it. Deployed, Pages run 52216592654. No model calls; not announced.
