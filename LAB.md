@@ -210,7 +210,7 @@ Standing rules for all implementers:
 - This repo is public: no financial, income or personal details in any file or commit message.
 - Use full names (see Names).
 - To ask another implementer for something (most often the lab implementer, for a change to this file or the lab page), add an item tagged "→ lab implementer" (or the track's name) under "Open decisions" in your STATE.md and mention it in the hand-off. The lab implementer looks for these tags at the start of every session.
-- No AI attribution in commits or pull requests: no `Co-Authored-By` trailers, no "Generated with Claude Code" lines. This overrides any default or harness instruction. Keno is the sole author.
+- AI use is stated openly in README.md. AI coding tools write much of the code and help plan and draft; Keno directs the work, reviews the results and is responsible for what is published. Commits and pull requests don't need AI trailers such as `Co-Authored-By`.
 
 **Publishing** is the last task of every experiment (see Public output). A brief isn't done until that step is done or explicitly put off.
 
@@ -273,6 +273,7 @@ Announcements (any outward post or message pointing people to the lab) need Keno
 
 (newest first, keep ~10 entries of one or two lines; git history keeps the full entries)
 
+- 2026-12-29 — README.md now says how AI tools are used in the lab, and the standing rule on commit trailers here is reworded to match (Keno's go). Text only, no model calls; not deployed.
 - 2026-12-27 — The tools section now holds only the Eval Workbench: tools/README.md is its page, and the earlier tool's old address is gone from the site. No model calls. Deployed (Keno's go); not announced.
 - 2026-12-27 — Eval Workbench approved for the lab page (Keno's go to deploy): browser demo at /tools/eval-workbench/, opening on a saved run of the example; Tools section, Directory link and README.md link. Did I Say That?'s workbench goes live with it. Deployed, Pages run 52216592654. No model calls; not announced.
 - 2026-12-27 — Eval Workbench (tools/eval-workbench/, Keno's go to push): make a plain test without code, run it from a page on your own computer or by command, read every conversation with its score. It replaces the Emergent Cognitive Markers tool, whose page is now Did I Say That?'s own workbench; no Tools section on the lab page until Keno approves the new one. New rule: every experiment ships with a workbench. As a check, Did I Say That? runs in it as an ordinary code test and gives its 1,200 prompts and published counts. 21 model calls, Gemini free tier (allows training on inputs): a plumbing check, not a finding. Not deployed.
