@@ -1,10 +1,6 @@
 # Synthetic Cognition Lab
 
-Some AI systems now do things people link to minds: they say when they don't know something, keep track of themselves, or work out where they are from what they sense. This lab checks whether those behaviors are really there, and where they come from.
-
-It tests one behavior at a time, mostly in small simulated worlds built so that the right answer is known. Every experiment comes with a short report and something you can open and check yourself.
-
-Results describe what a system did. They make no claim that any system is, or isn't, conscious.
+The Synthetic Cognition Lab studies machine consciousness. It breaks the big question into things you can actually test, and tests them one at a time on today's AI models. Every experiment comes with a report and something you can open and check yourself.
 
 AI coding tools write much of the lab's code and help plan and draft. Keno Leon directs the work, reviews the results and is responsible for what is published.
 
@@ -72,3 +68,5 @@ Now and then, what looks like one of these markers turns up in a real system or 
 ## Contact
 
 The lab is one person, [Keno Leon](https://k3no.com), working on free API tiers. To have a model tested, to collaborate, or to report a mistake, [open an issue](https://github.com/KenoLeon/synthetic-cognition-lab/issues) or get in touch through [k3no.com](https://k3no.com).
+
+<sub>Note: results describe what a system did. They make no claim that any system is, or isn't, conscious.</sub>

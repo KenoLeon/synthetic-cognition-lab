@@ -4,7 +4,7 @@ New here? Start with [README.md](README.md): what the lab is, its tracks and its
 
 ## What the lab is for
 
-Can a machine be conscious? Nobody can answer that yet, partly because nobody agrees on what consciousness is. But some things can be checked. Minds do certain things: they notice when they don't know something, they keep track of themselves over time, they work out where they are from what they sense. Some AI systems now do some of these things.
+The lab studies machine consciousness. Can a machine be conscious? Nobody can answer that yet, partly because nobody agrees on what consciousness is. But some things can be checked. Minds do certain things: they notice when they don't know something, they keep track of themselves over time, they work out where they are from what they sense. Some AI systems now do some of these things.
 
 There is a catch. These systems were trained on a huge amount of human writing, including descriptions of these same behaviors. So a system can produce a behavior by imitation, without whatever produces it in a person. Seeing the behavior is not enough; we need to know where it comes from.
 
@@ -273,6 +273,7 @@ Announcements (any outward post or message pointing people to the lab) need Keno
 
 (newest first, keep ~10 entries of one or two lines; git history keeps the full entries)
 
+- 2026-12-29 — The lab page, README.md and "What the lab is for" now open with machine consciousness; the note that results make no claim about consciousness moved to the end of the page and README.md (Keno's go to push). Text only, no model calls; not deployed.
 - 2026-12-29 — README.md now says how AI tools are used in the lab, and the standing rule on commit trailers here is reworded to match (Keno's go). Text only, no model calls; not deployed.
 - 2026-12-27 — The tools section now holds only the Eval Workbench: tools/README.md is its page, and the earlier tool's old address is gone from the site. No model calls. Deployed (Keno's go); not announced.
 - 2026-12-27 — Eval Workbench approved for the lab page (Keno's go to deploy): browser demo at /tools/eval-workbench/, opening on a saved run of the example; Tools section, Directory link and README.md link. Did I Say That?'s workbench goes live with it. Deployed, Pages run 52216592654. No model calls; not announced.
