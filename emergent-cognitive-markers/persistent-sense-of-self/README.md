@@ -31,4 +31,4 @@ The label says how much of each was read; [LAB.md](../../LAB.md#keeping-ourselve
 - Carissa Philippi and others, [Preserved Self-Awareness following Extensive Bilateral Brain Damage](https://pmc.ncbi.nlm.nih.gov/articles/PMC3425501/), *PLoS ONE* 7 (2012), e38413. FULL (all but part of the methods). The patient with amnesia, and a basic self as the foundation for the rest.
 - Peter Moseley, Charles Fernyhough and Amanda Ellison, [Auditory verbal hallucinations as atypical inner speech monitoring](https://pmc.ncbi.nlm.nih.gov/articles/PMC3870271/), *Neuroscience and Biobehavioral Reviews* (2013). PARTIAL (sections 1-3 and part of the rest). Inner speech and hearing voices, with the objections.
 - John R. Searle, [Dualism revisited](https://doi.org/10.1016/j.jphysparis.2007.11.003), *Journal of Physiology - Paris* 101 (2007), 169-178. PARTIAL (abstract and section 1). Consciousness, as he defines it, does not imply self-consciousness.
-- Keno Leon, *Conscious Artificial Intelligence: Part 1. Foundations* (2018). FULL, read by the lab planner on 2026-12-29.
+- Keno Leon, *Conscious Artificial Intelligence: Part 1. Foundations* (2018).

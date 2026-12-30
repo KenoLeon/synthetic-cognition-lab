@@ -30,4 +30,4 @@ The label says how much of each was read; [LAB.md](LAB.md#keeping-ourselves-hone
 
 - John R. Searle, [Minding the Brain](https://www.nybooks.com/articles/2006/11/02/minding-the-brain/), *The New York Review of Books*, November 2, 2006. PARTIAL (section 1 and part of section 5). The everyday definition is in section 1. The anesthesia example is the lab's.
 - John R. Searle, [Minds, brains, and programs](https://doi.org/10.1017/S0140525X00005756), *Behavioral and Brain Sciences* 3 (1980), 417-457. PARTIAL (the abstract and the end of his reply to the commentaries). His argument that no program is enough, by itself, for thinking.
-- Keno Leon, *Conscious Artificial Intelligence: Part 1. Foundations* (2018). FULL, read by the lab planner on 2026-12-29.
+- Keno Leon, *Conscious Artificial Intelligence: Part 1. Foundations* (2018).
