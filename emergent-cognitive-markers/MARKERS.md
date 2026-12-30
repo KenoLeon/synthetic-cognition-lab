@@ -1,6 +1,8 @@
 # Emergent Cognitive Markers — the seven markers
 
-A marker is a possible sign of a mental capacity or tendency, tied to behavior that a test can check. This page defines the seven. How to test each one, with its controls and confounds, is in [test-design.md](test-design.md).
+A marker is a possible sign of consciousness: a mental capacity or tendency, tied to behavior that a test can check. Showing one doesn't mean a system is conscious. What the lab means by consciousness, and how the markers connect to it: [What we mean by consciousness and embodiment](../consciousness-and-embodiment.md).
+
+This page defines the seven. How to test each one, with its controls and confounds, is in [test-design.md](test-design.md).
 
 **Scope.** This document defines seven candidate behavioral markers for studying cognitive capacities and tendencies in artificial systems. The set is a working basis, not a validated taxonomy: markers may be revised, split, merged, added or removed as the literature review and evaluations progress. Origin: Keno's index cards, August 2026 (transcription: research/index-cards-transcription.md).
 
@@ -41,7 +43,7 @@ The public line is the one-line summary; the **Definition** under each marker is
 - **Test question:** Does the system track which past actions were its own beyond matching style, and does it predict its own later behavior better than an outside predictor given the same information?
 - **Status:** partly shown by others (prior-art map 2026-12); our test: gemini-3.5-flash-lite reported fewer changes in a chat called its own ([Did I Say That?](persistent-sense-of-self/did-i-say-that/)).
 - **Reported outside the lab:** see [incidents.md](incidents.md).
-- **More:** [how to test it](test-design.md#2-persistent-sense-of-self) · [reading note](reading-notes/persistent-sense-of-self.md)
+- **More:** [why it may matter](persistent-sense-of-self/README.md) · [how to test it](test-design.md#2-persistent-sense-of-self) · [reading note](reading-notes/persistent-sense-of-self.md)
 
 ## 3. Rich world modeling
 

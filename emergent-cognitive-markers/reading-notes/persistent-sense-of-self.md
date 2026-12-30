@@ -1,5 +1,5 @@
 # Persistent sense of self — reading note (first pass, 2026-10-20)
-All sources are at SNIPPET depth unless marked otherwise. Seven are FULL. Read 2026-12-23: Prefill Awareness (arXiv 2606.12747), Training Prefill-Awareness in Small Models, Self-Attribution Bias (arXiv 2603.04582) and CIAware-Bench (arXiv 2606.11063). Read 2026-12-26: Self-Correction Bench (arXiv 2507.02778), The Self-Correction Illusion (arXiv 2606.05976) and Self- and Other-Labels (arXiv 2608.18091). Paraphrase only.
+All sources are at SNIPPET depth unless marked otherwise. Eight are FULL. Read 2026-12-23: Prefill Awareness (arXiv 2606.12747), Training Prefill-Awareness in Small Models, Self-Attribution Bias (arXiv 2603.04582) and CIAware-Bench (arXiv 2606.11063). Read 2026-12-26: Self-Correction Bench (arXiv 2507.02778), The Self-Correction Illusion (arXiv 2606.05976) and Self- and Other-Labels (arXiv 2608.18091). Read 2026-12-29: Philippi et al. 2012 (the self in people). Paraphrase only.
 
 ## Sources
 - Li et al. Measuring and Controlling Persona Drift in Language Model Dialogs. arXiv 2402.10962 (2024; v1 title; current arXiv title: Measuring and Controlling Instruction (In)Stability in Language Model Dialogs). SNIPPET. Assigned personas drift within about eight rounds of self-chat; attention decay proposed as a cause.
@@ -99,3 +99,18 @@ From the prior-art map in ../prior-art.md ("Prior-art map (2026-12)"), where eac
 4. follow-ups to the self-correction blind spot, claimed authorship against conversational role
 5. LLM judge, "your own" answer against "another model's" answer, identical answer, error correction rate
 6. self-attribution or ownership framing, fewer errors found when told the text is its own
+
+## Sources added 2026-12-29: the self in people
+Read for the marker's page, [persistent-sense-of-self/README.md](../persistent-sense-of-self/README.md). None is about AI. Paraphrase only.
+
+- Gallagher. Philosophical conceptions of the self: implications for cognitive science. Trends in Cognitive Sciences 4 (2000), 14-21. PubMed 10637618, doi:10.1016/s1364-6613(99)01417-5. ABSTRACT (paywalled; no open copy found). Two concepts of self: a minimal self with no extension in time, and a narrative self with identity and continuity over time. Within the minimal self it separates a sense of agency from a sense of ownership for actions.
+- Philippi, Feinstein, Khalsa, Damasio, Tranel, Landini, Williford, Rudrauf. Preserved Self-Awareness following Extensive Bilateral Brain Damage to the Insula, Anterior Cingulate, and Medial Prefrontal Cortices. PLoS ONE 7 (2012), e38413. PMC3425501. FULL (abstract, introduction, results, discussion, conclusion; methods in part; figures not viewed). One patient, R, with severe amnesia.
+  - Kept: he passed the mirror test, picked himself out of 32 whole photographs without a mistake on both days, and judged his own control over an action as healthy people do. His idea of his own personality was stable over a year.
+  - Affected: the authors suggest that each time he thinks about who he is, he returns to a picture from before his illness. His family rated him more outgoing than he rated himself.
+  - Limits: the authors call his self-awareness largely intact, so the two layers come only partly apart. With faces cropped out of the photographs he recognized himself in 8 of 16. He did not know he had lost his sense of smell.
+  - Also used for: the basic self as the foundation for the other kinds (introduction). It says nothing about the order in which they develop.
+- Moseley, Fernyhough, Ellison. Auditory verbal hallucinations as atypical inner speech monitoring, and the potential of neurostimulation as a treatment option. Neuroscience and Biobehavioral Reviews (2013). PMC3870271, doi:10.1016/j.neubiorev.2013.10.001. PARTIAL (abstract, sections 1-3; the rest in part). Calls misattributed inner events, such as inner speech, arguably the most popular cognitive account of hearing voices. The authors say it fits at least some types, that probably not all voices come from inner speech, and that more research is needed before firm conclusions.
+- Searle. Dualism revisited. Journal of Physiology - Paris 101 (2007), 169-178. doi:10.1016/j.jphysparis.2007.11.003. PARTIAL (abstract, introduction, section 1), from an [open copy](https://www.acsu.buffalo.edu/~dh25/seminarofthesoul/Searle%20-%20Dualism%20Revisited.pdf). Consciousness, as he defines it, does not imply self-consciousness: one can be conscious without being conscious of being conscious. He still holds that experience always belongs to some "I", so this is an argument against needing to think about yourself, not against needing a subject.
+- Leon. Conscious Artificial Intelligence: Part 1. Foundations (2018). FULL, read by the lab planner on 2026-12-29, not by the implementer. Used for: the order from sensing to knowing that you exist over time (pp. 115-124), and inner speech as private reflection (pp. 127-128). By the lab's founder, so not independent support.
+
+Searle's everyday definition of consciousness and his argument about programs are cited in [consciousness-and-embodiment.md](../../consciousness-and-embodiment.md).

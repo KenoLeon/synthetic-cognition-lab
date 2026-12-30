@@ -8,7 +8,7 @@ The Synthetic Cognition Lab studies machine consciousness and embodiment. It bre
 
 The lab has two tracks. Emergent Cognitive Markers looks for possible signs of consciousness, one at a time. Embodiment gives models a simulated body and explores what having one changes. The lab also documents novel behavior reported elsewhere.
 
-Can a machine be conscious? Nobody can answer that yet, partly because nobody agrees on what consciousness is. But some things can be checked. Minds do certain things: they notice when they don't know something, they keep track of themselves over time, they work out where they are from what they sense. Some AI systems now do some of these things.
+Can a machine be conscious? Nobody can answer that yet, partly because nobody agrees on what consciousness is ([what we mean by it](consciousness-and-embodiment.md)). But some things can be checked. Minds do certain things: they notice when they don't know something, they keep track of themselves over time, they work out where they are from what they sense. Some AI systems now do some of these things.
 
 There is a catch. These systems were trained on a huge amount of human writing, including descriptions of these same behaviors. So a system can produce a behavior by imitation, without whatever produces it in a person. Seeing the behavior is not enough; we need to know where it comes from.
 
@@ -277,7 +277,8 @@ Announcements (any outward post or message pointing people to the lab) need Keno
 
 (newest first, keep ~10 entries of one or two lines; git history keeps the full entries)
 
-- 2026-12-29 — Standard wording for the lab (Keno's go to push): the same description opens the lab page, README.md and this file, and the one line is in the page descriptions and GitHub "About". Known answers are now one method among several, not what defines the lab; rule 3 rewritten to match, with terms for open observation. No model calls; not deployed.
+- 2026-12-29 — What the lab means by consciousness and embodiment: new page consciousness-and-embodiment.md with a working map of the tracks, a page on why persistent sense of self may matter, and one marker definition everywhere ("a possible sign of consciousness"). Sources labeled by depth; the 2018 book was read by the lab planner. Changes in emergent-cognitive-markers/ too. No model calls; on the branch what-we-mean, not merged or deployed.
+- 2026-12-29 — Standard wording for the lab (Keno's go to push): the same description opens the lab page, README.md and this file, and the one line is in the page descriptions and GitHub "About". Known answers are now one method among several, not what defines the lab; rule 3 rewritten to match, with terms for open observation. No model calls. Deployed (Keno's go), Pages run 52663457585; not announced.
 - 2026-12-29 — The lab page, README.md and "What the lab is for" now open with machine consciousness; the note that results make no claim about consciousness moved to the end of the page and README.md (Keno's go to push and deploy). Text only, no model calls. Deployed, Pages run 52626278526; not announced.
 - 2026-12-29 — README.md now says how AI tools are used in the lab, and the standing rule on commit trailers here is reworded to match (Keno's go). Text only, no model calls; not deployed.
 - 2026-12-27 — The tools section now holds only the Eval Workbench: tools/README.md is its page, and the earlier tool's old address is gone from the site. No model calls. Deployed (Keno's go); not announced.

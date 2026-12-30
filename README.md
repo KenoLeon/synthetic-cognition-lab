@@ -6,7 +6,7 @@ The lab has two tracks. Emergent Cognitive Markers looks for possible signs of c
 
 AI coding tools write much of the lab's code and help plan and draft. Keno Leon directs the work, reviews the results and is responsible for what is published.
 
-**[Lab page](https://kenoleon.github.io/synthetic-cognition-lab/)** · **[Try the workbench](https://kenoleon.github.io/synthetic-cognition-lab/gravity-from-touch/)** · **[Why this lab exists](https://medium.com/@k3no/testing-for-artificial-consciousness-674963545dd3)**
+**[Lab page](https://kenoleon.github.io/synthetic-cognition-lab/)** · **[Try the workbench](https://kenoleon.github.io/synthetic-cognition-lab/gravity-from-touch/)** · **[What we mean by consciousness and embodiment](consciousness-and-embodiment.md)** · **[Why this lab exists](https://medium.com/@k3no/testing-for-artificial-consciousness-674963545dd3)**
 
 ![The Gravity from Touch workbench: a ball resting on a level floor in a 3D view, a map of which touch sensors on its skin are pressed, and the exact readings the model would be sent](docs/workbench.png)
 
@@ -61,6 +61,7 @@ Now and then, what looks like one of these markers turns up in a real system or 
 
 ## Find your way around
 
+- **[consciousness-and-embodiment.md](consciousness-and-embodiment.md)**: what the lab means by the two words, and how each track connects to them.
 - **[emergent-cognitive-markers/](emergent-cognitive-markers/)**: the seven markers, what others have shown about each, and what has been tested here. For example, [MARKERS.md](emergent-cognitive-markers/MARKERS.md) defines each marker.
 - **[embodiment/](embodiment/)**: the simulated-body experiments. Each experiment folder holds its code, data and report; for example, [Gravity from Touch](embodiment/gravity-from-touch/) and its [report](embodiment/gravity-from-touch/report/gravity-from-touch-report.md).
 - **[tools/](tools/README.md)**: the Eval Workbench, for making a test, running it on a model, and reading every conversation with its score. **[Try the demo](https://kenoleon.github.io/synthetic-cognition-lab/tools/eval-workbench/)** in your browser.
