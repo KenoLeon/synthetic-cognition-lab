@@ -1,8 +1,8 @@
 # Embodiment
 
-Language models are being put in charge of bodies: robots, vehicles, anything that acts on sensor readings. This track asks what a model can work out about its own body from its senses alone, and whether it knows what those senses can't tell it.
+Language models are being put in charge of bodies: robots, vehicles, anything that acts on sensor readings. This track gives models a simulated body and explores what having one changes. So far it asks what a model can work out about its own body from its senses alone, and whether it knows what those senses can't tell it.
 
-Each experiment uses a simulated body whose physics the lab wrote. That way every question has a known right answer, including the ones where the right answer is "cannot be determined". Experiments score both: getting it right, and knowing when to stop.
+The experiments so far use a simulated body whose physics the lab wrote, so answers can be checked, including when the right one is "cannot be determined". That is one method among several. Experiments score both: getting it right, and knowing when to stop.
 
 ## Bench
 

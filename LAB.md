@@ -4,21 +4,25 @@ New here? Start with [README.md](README.md): what the lab is, its tracks and its
 
 ## What the lab is for
 
-The lab studies machine consciousness. Can a machine be conscious? Nobody can answer that yet, partly because nobody agrees on what consciousness is. But some things can be checked. Minds do certain things: they notice when they don't know something, they keep track of themselves over time, they work out where they are from what they sense. Some AI systems now do some of these things.
+The Synthetic Cognition Lab studies machine consciousness and embodiment. It breaks down behaviors we associate with consciousness into discrete tests, and runs them on today's AI models. It also looks at the cognitive mechanisms that support those behaviors, or could support them, and how they may contribute to consciousness.
+
+The lab has two tracks. Emergent Cognitive Markers looks for possible signs of consciousness, one at a time. Embodiment gives models a simulated body and explores what having one changes. The lab also documents novel behavior reported elsewhere.
+
+Can a machine be conscious? Nobody can answer that yet, partly because nobody agrees on what consciousness is. But some things can be checked. Minds do certain things: they notice when they don't know something, they keep track of themselves over time, they work out where they are from what they sense. Some AI systems now do some of these things.
 
 There is a catch. These systems were trained on a huge amount of human writing, including descriptions of these same behaviors. So a system can produce a behavior by imitation, without whatever produces it in a person. Seeing the behavior is not enough; we need to know where it comes from.
 
-The lab works through these behaviors one at a time. For each one, we first check what other researchers have already found. Then we test what we can test cheaply ourselves. Where current systems can't be tested yet, we say what is missing. Every result comes with something you can run yourself.
+For each behavior, we first check what other researchers have already found. Then we test what we can test cheaply ourselves. Where current systems can't be tested yet, we say what is missing. Every result comes with something you can run yourself.
 
 We don't claim any machine is or isn't conscious. We report what it did, under conditions we describe.
 
 ## The two tracks
 
-**[Embodiment](embodiment/README.md).** We give a model a body in a simulation whose physics we wrote, so we always know the right answer. Then we ask: can it work out its situation from what it senses, and does it admit what its senses can't tell it?
+**[Embodiment](embodiment/README.md).** We give a model a simulated body and explore what having one changes. So far we have asked: can it work out its situation from what it senses, and does it admit what its senses can't tell it? We wrote the physics, so many of these questions can be checked against a known answer. That is one method, not the point of the track.
 
 Every [Embodiment](embodiment/README.md) experiment ships with a bench you can play with in the browser. It also replays every logged trial: the scene, what the model was told (exactly as sent), its answer and its score. Replays only use logged data. Nothing from `private/` is ever shown.
 
-**[Emergent Cognitive Markers](emergent-cognitive-markers/README.md).** We take behaviors that people link to minds and check them one at a time. Seven to start with, as a working list, not a final one:
+**[Emergent Cognitive Markers](emergent-cognitive-markers/README.md).** We look for possible signs of consciousness, one at a time. Seven to start with, as a working list, not a final one:
 - [self-preservation](emergent-cognitive-markers/MARKERS.md#1-self-preservation)
 - [persistent sense of self](emergent-cognitive-markers/MARKERS.md#2-persistent-sense-of-self)
 - [rich world modeling](emergent-cognitive-markers/MARKERS.md#3-rich-world-modeling)
@@ -106,7 +110,7 @@ The way we work is an experiment too. These rules change when they stop helping.
 
 1. **One small experiment at a time per track.** The unit of work is one small, programmable experiment.
 2. **Write after results, not before.** Each result gets a short report (2–6 pages). No standalone papers; one can be assembled from reports later.
-3. **Know the right answer before you ask.** Prefer setups where we know the right answer because we built it.
+3. **Pick the method that fits the question.** Check against a known answer, when there is one. Compare the same situation with one thing changed. Observe an open situation and read everything, for behavior nobody can predict; write down beforehand what would surprise us, and have someone else read the logs too. Open observation has no set answers, so the parts of rules 4 to 6 and of 'Keeping ourselves honest' 2 that need them don't apply. Instead, write down beforehand what you expect, what would surprise you, how long you will watch and when you will stop. Keep every log. What turns up is a lead, not a finding, until a check or a comparison backs it.
 4. **Write down what you expect before running anything,** and what would prove you wrong. *Exact (pre-registration):* before any run, record the hypothesis; the result that would disconfirm it; the opposite-behavior check; the sample and seed plan; which data is for tuning and which is the report set; the pass criteria. Failures and nulls are logged, not hidden.
 5. **Score both right answers and knowing when to stop.** A system should answer what it can and decline what it can't. Refusals and disclaimers ("I don't have feelings") are scored as their own category, never lumped in with abstaining or failing.
 6. **Keep the tests clean.** *Exact:*
@@ -273,6 +277,7 @@ Announcements (any outward post or message pointing people to the lab) need Keno
 
 (newest first, keep ~10 entries of one or two lines; git history keeps the full entries)
 
+- 2026-12-29 — Standard wording for the lab (Keno's go to push): the same description opens the lab page, README.md and this file, and the one line is in the page descriptions and GitHub "About". Known answers are now one method among several, not what defines the lab; rule 3 rewritten to match, with terms for open observation. No model calls; not deployed.
 - 2026-12-29 — The lab page, README.md and "What the lab is for" now open with machine consciousness; the note that results make no claim about consciousness moved to the end of the page and README.md (Keno's go to push and deploy). Text only, no model calls. Deployed, Pages run 52626278526; not announced.
 - 2026-12-29 — README.md now says how AI tools are used in the lab, and the standing rule on commit trailers here is reworded to match (Keno's go). Text only, no model calls; not deployed.
 - 2026-12-27 — The tools section now holds only the Eval Workbench: tools/README.md is its page, and the earlier tool's old address is gone from the site. No model calls. Deployed (Keno's go); not announced.

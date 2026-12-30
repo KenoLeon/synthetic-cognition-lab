@@ -1,6 +1,8 @@
 # Synthetic Cognition Lab
 
-The Synthetic Cognition Lab studies machine consciousness. It breaks the big question into things you can actually test, and tests them one at a time on today's AI models. Every experiment comes with a report and something you can open and check yourself.
+The Synthetic Cognition Lab studies machine consciousness and embodiment. It breaks down behaviors we associate with consciousness into discrete tests, and runs them on today's AI models. It also looks at the cognitive mechanisms that support those behaviors, or could support them, and how they may contribute to consciousness.
+
+The lab has two tracks. Emergent Cognitive Markers looks for possible signs of consciousness, one at a time. Embodiment gives models a simulated body and explores what having one changes. The lab also documents novel behavior reported elsewhere.
 
 AI coding tools write much of the lab's code and help plan and draft. Keno Leon directs the work, reviews the results and is responsible for what is published.
 
@@ -10,8 +12,8 @@ AI coding tools write much of the lab's code and help plan and draft. Keno Leon 
 
 ## The two tracks
 
-- **[Embodiment](embodiment/)** asks *where to look*. A model gets a simulated body, and the experiments check what it can work out from its senses.
-- **[Emergent Cognitive Markers](emergent-cognitive-markers/)** asks *what to look for*. It covers seven markers: possible signs of a mental capacity or tendency, each tied to behavior that a test can check.
+- **[Embodiment](embodiment/):** a model gets a simulated body and only what that body senses. The experiments so far check what it can work out about its own situation, and whether it admits what its senses can't tell it.
+- **[Emergent Cognitive Markers](emergent-cognitive-markers/):** seven markers to start with, such as self-preservation, metacognition and curiosity, each tied to behavior that a test can check.
 
 ## Experiments
 
@@ -69,4 +71,4 @@ Now and then, what looks like one of these markers turns up in a real system or 
 
 The lab is one person, [Keno Leon](https://k3no.com), working on free API tiers. To have a model tested, to collaborate, or to report a mistake, [open an issue](https://github.com/KenoLeon/synthetic-cognition-lab/issues) or get in touch through [k3no.com](https://k3no.com).
 
-<sub>Note: results describe what a system did. They make no claim that any system is, or isn't, conscious.</sub>
+<sub>Results describe what a system did. They make no claim that any system is, or isn't, conscious.</sub>
